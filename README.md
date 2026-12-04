@@ -10,7 +10,7 @@ to your money. Pure Python, nothing to install (charts are optional).
 - **Card counting:** the same hands replayed by a silent Hi-Lo counter who bets more when the count is high, so you can see how much counting changes the edge, plus **Kelly sizing** (betting a share of your bankroll) as an alternative to a fixed bet spread.
 - **Charts:** optional matplotlib charts of bankroll paths, final results and the betting methods (`--plot`).
 - **Validated:** the simulated house edge matches published figures for 6 rule sets, within statistical noise ([details](docs/monte-carlo.md#does-it-match-published-figures)).
-- **Tested:** 178 pytest tests, run on Python 3.9-3.13 by GitHub Actions.
+- **Tested:** 178 pytest tests, run on Python 3.10-3.14 by GitHub Actions.
 
 **Jump to:** [Play now](#play-now) - [Rules](#rules) - [Monte Carlo](#monte-carlo-what-could-happen-to-my-money) - [Tests and development](#tests-and-development)
 
@@ -18,7 +18,7 @@ to your money. Pure Python, nothing to install (charts are optional).
 
 ## Play now
 
-You need Python 3.9 or newer (check with `python3 --version`). There is nothing else to install.
+You need Python 3.10 or newer (check with `python3 --version`). There is nothing else to install.
 
 ```
 git clone https://github.com/KS20000/blackjack_game.git
@@ -222,7 +222,7 @@ python3 -m pytest                      # about 2 seconds; add -m "not slow" to s
 python3 tests/validate_house_edge.py   # slow (minutes): house edge vs published figures
 ```
 
-GitHub Actions runs the suite on Python 3.9-3.13 for every push and pull request.
+GitHub Actions runs the suite on Python 3.10-3.14 for every push and pull request.
 
 Every code file starts with a CONTENTS list; search `SECTION` inside a file to jump between its parts.
 
