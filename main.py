@@ -99,7 +99,7 @@ class Console:
         err = montecarlo.validate(r, hands, pool)
         if err:
             print(f"  {err}\n{usage}"); return
-        secs = max(pool, hands) * 1.4e-4 + 3          # rough: ~14 s per 100,000 pool hands
+        secs = max(pool, hands) * 4.5e-5 + 4          # rough: ~9 s for 100,000 pool hands, ~50 s for 1,000,000
         print(f"  Running Monte Carlo ({hands:,} hands, pool {max(pool, hands):,}, start ${r.starting_bankroll:,}, "
               f"flat bet ${r.flat_bet})... about {secs:.0f} seconds.", flush=True)
         res = montecarlo.run(r, hands, pool, keep_paths=want_plot)

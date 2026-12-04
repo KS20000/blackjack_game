@@ -2,7 +2,28 @@
 
 The details behind the `/montecarlo` command. For how to run it, see the [README](../README.md#monte-carlo-what-could-happen-to-my-money).
 
-**Contents:** [Reading the report](#reading-the-report) - [Card counting and Kelly (steps 3 and 4)](#card-counting-and-kelly-sizing-steps-3-and-4) - [Charts](#charts) - [How it works: the pool and the noise](#how-it-works-the-pool-and-the-noise) - [Does it match published figures?](#does-it-match-published-figures) - [Limits](#limits-to-know-about)
+**Contents:** [How to use it](#how-to-use-it) - [Reading the report](#reading-the-report) - [Card counting and Kelly (steps 3 and 4)](#card-counting-and-kelly-sizing-steps-3-and-4) - [Charts](#charts) - [How it works: the pool and the noise](#how-it-works-the-pool-and-the-noise) - [Does it match published figures?](#does-it-match-published-figures) - [Limits](#limits-to-know-about)
+
+## How to use it
+
+1. In the lobby set up your game and your money, for example `/set starting_bankroll 2500` and `/set flat_bet 25`.
+2. Run `/montecarlo`, or `/montecarlo [hands] [pool]` (examples: `/montecarlo 50000`, `/montecarlo 10000 1000000`).
+3. Change a rule and run it **again**: from the second run on it prints a **comparison with your previous run** and says
+   whether the change is bigger than the noise.
+
+From the command line, without starting the game:
+`python3 montecarlo.py -n 50000 --pool 200000 --set starting_bankroll=2500 --set flat_bet=25 --set decks=2 --seed 1`
+
+| Setting | Where it comes from | Allowed | Default |
+|---|---|---|---|
+| **hands** - length of one imaginary session | the command | 1,000 - 100,000 | 10,000 |
+| **pool** - real hands measured first | the command | 10,000 - 1,000,000 | 100,000 (about 10 s; 1,000,000 takes about 50 s) |
+| starting money | rule `starting_bankroll` | $10 - $1,000,000 | $1,000 |
+| flat bet per hand | rule `flat_bet` (must sit between `min_bet` and `max_bet`) | $1 - $100,000 | $10 |
+| everything else (decks, payouts, dealer, role...) | your current rules | | |
+
+*hands* is how long one pretend session of **your** play is, so it changes your outcome. *pool* is how many real hands are
+played first to learn how the game behaves, so it changes how trustworthy the house edge is.
 
 ## Reading the report
 
