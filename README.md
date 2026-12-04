@@ -8,7 +8,7 @@ to your money. Pure Python, nothing to install.
 - **Configurable:** 25 rules, from decks and dealer soft-17 to blackjack payout, all changed in-game with `/set`.
 - **Simulated:** millions of hands with perfect basic strategy give the house edge, risk of going broke and the spread of outcomes.
 - **Validated:** the simulated house edge matches published figures for 6 rule sets, within statistical noise ([details](docs/monte-carlo.md#does-it-match-published-figures)).
-- **Tested:** 132 pytest tests, run on Python 3.9-3.13 by GitHub Actions.
+- **Tested:** 134 pytest tests, run on Python 3.9-3.13 by GitHub Actions.
 
 **Jump to:** [Play now](#play-now) - [Rules](#rules) - [Monte Carlo](#monte-carlo-what-could-happen-to-my-money) - [Tests and development](#tests-and-development)
 
@@ -117,7 +117,8 @@ two-card 21 is a **blackjack** and pays 3:2 by default. Not sure what to do? Typ
 
 The table has `table_seats` betting spots. AI players (`bots`) and **your** hands (`hands`) share them, so
 `bots + hands <= table_seats`. The bots play basic strategy beside you and their results never touch your bankroll. To play as
-the **dealer**, type `/set role house`: the bots bet against you and you make the dealer's decisions.
+the **dealer**, type `/set starting_bankroll 5000` and then `/set role house`: the bots bet against you and you make the
+dealer's decisions. The house needs at least $5,000 to start, and if you lose it all the game ends.
 
 `/?` lists every rule and `/set <rule> <value>` changes one (for example `/set decks 2` or `/set dealer_hits_soft_17 on`).
 Rules are **locked during a game**: type `/end`, change what you like, then `/start` again.

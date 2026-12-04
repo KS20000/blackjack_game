@@ -361,7 +361,7 @@ class Game:
             if self.log is not None and (s.human or self.house):
                 self.log.append(net / s.bet)    # result in bet units: your hands (or the bots', if you are the house)
             if s.human: self.bank += net                # your own hands change your bankroll
-            elif self.house: self.bank -= net           # as the house you win what the bots lose
+            elif self.house: self.bank = max(self.bank - net, 0)   # as the house you win what the bots lose (and can lose it all, never more)
             # (bots next to you in the player role never touch your bankroll)
         con.say(f"\n{IND}Bankroll: ${self.bank:.2f}\n")
 

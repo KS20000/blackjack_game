@@ -85,7 +85,7 @@ def test_same_seed_gives_identical_results():
 @pytest.mark.slow
 @pytest.mark.parametrize("role", ["player", "house"])
 def test_report_contains_the_key_sections_and_no_negative_bankroll(role):
-    out = montecarlo.run_report(make_rules(role=role), 1_000, pool=3_000, sessions=50, seed=1)
+    out = montecarlo.run_report(make_rules(starting_bankroll=5000, role=role), 1_000, pool=3_000, sessions=50, seed=1)
     assert "HOUSE EDGE" in out and "Went BROKE" in out
     assert "$-" not in out
 

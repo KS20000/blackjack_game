@@ -69,3 +69,14 @@ def test_a_busted_player_does_not_make_the_dealer_draw():
     g = rigged_game(["10♠", "6♥", "10♣", "2♦", "10♦"], surrender="none")   # 16 vs 10: hit, bust with 26
     g.round()
     assert g.bank == 990 and len(g.shoe.cards) == 0    # dealer drew nothing beyond the deal
+
+
+def test_house_bankroll_stops_at_zero_instead_of_going_negative():
+    from conftest import SilentConsole, make_rules
+    from game import Game, Hand
+    g = Game(make_rules(starting_bankroll=5000, role="house"), SilentConsole(), auto=True)
+    g.bank = 5
+    bot = g.bots[0]
+    bot.hands = [Hand(["10♠", "9♥"], 50)]                      # bot wins $50 from a house holding $5
+    g.settle([bot], ["10♦", "7♣"], dbj=False)
+    assert g.bank == 0

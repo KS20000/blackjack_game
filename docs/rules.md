@@ -12,7 +12,7 @@ Type `/?` in the game for this list with your current values. Rules are locked d
 | Rule | Options | Default | What it does |
 |---|---|---|---|
 | **Table & Role** | | | |
-| `role` | player / house | player | Play as the player or as the house (dealer) |
+| `role` | player / house | player | Play as the player or as the house (dealer). The house needs a `starting_bankroll` of at least $5,000: raise it first |
 | `decks` | 1-8 | 6 | Number of decks in the shoe |
 | `penetration` | 20-95 | 75 | Percent of the shoe dealt before reshuffling |
 | `shuffle_every_hand` | on / off | off | Reshuffle before every round |

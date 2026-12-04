@@ -14,10 +14,10 @@ from rules import Rules, set_rule
 
 SCENARIOS = [
     [],
-    [("role", "house")],
+    [("starting_bankroll", "5000"), ("role", "house")],
     [("bots", "1"), ("hands", "2")],                                   # 1 bot, 2 hands at a 5-seat table
     [("bots", "0"), ("hands", "5")],
-    [("role", "house"), ("table_seats", "7"), ("bots", "6")],
+    [("starting_bankroll", "5000"), ("role", "house"), ("table_seats", "7"), ("bots", "6")],
     [("max_splits", "0"), ("surrender", "none"), ("insurance", "off")],
     [("decks", "1"), ("dealer_hits_soft_17", "on"), ("dealer_peeks", "off"), ("five_card_charlie", "on"),
      ("split_by", "value"), ("resplit_aces", "on"), ("hit_split_aces", "on"),
@@ -60,11 +60,9 @@ def play(monkeypatch, changes, max_prompts=400):
 
 @pytest.mark.parametrize("seed", range(5))
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda s: ",".join(f"{k}={v}" for k, v in s) or "defaults")
-def test_random_games_never_crash_and_keep_the_player_bankroll_sane(monkeypatch, seed, scenario):
+def test_random_games_never_crash_and_keep_the_bankroll_sane(monkeypatch, seed, scenario):
     random.seed(seed)
     game = play(monkeypatch, scenario)
     assert game.rounds > 0
-    if game.r.role == "player":
-        assert game.bank >= 0          # bets are capped by the bankroll, so the player can never go below zero
-    # (as the HOUSE the bankroll can end below zero: the bots bet on credit - see the README note)
+    assert game.bank >= 0              # neither role can ever end with a negative bankroll
     assert "GAME OVER" in game.summary()

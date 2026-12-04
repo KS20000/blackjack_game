@@ -9,6 +9,7 @@ CONTENTS (press Ctrl+F and search the section name):
 """
 
 WIDTH = 62  # width of the divider lines used by every screen in the program
+HOUSE_MIN_BANKROLL = 5000  # the house pays every winner, so it needs a deep bankroll
 
 
 # =====================================================================
@@ -20,7 +21,7 @@ WIDTH = 62  # width of the divider lines used by every screen in the program
 # =====================================================================
 RULES = [
     # ---- table & role
-    ("TABLE & ROLE", "role", "player", ("player", "house"), "Play as the player or as the house (dealer)"),
+    ("TABLE & ROLE", "role", "player", ("player", "house"), "Play as player or house (dealer). House needs starting_bankroll >= $5,000: raise it first"),
     ("TABLE & ROLE", "decks", 6, (1, 8), "Number of decks in the shoe"),
     ("TABLE & ROLE", "penetration", 75, (20, 95), "Percent of the shoe dealt before reshuffling"),
     ("TABLE & ROLE", "shuffle_every_hand", False, None, "Reshuffle before every round"),
@@ -124,6 +125,9 @@ def _cross_check(r):
     if r.min_bet > r.max_bet or r.min_bet > r.starting_bankroll:
         return "min bet must be <= max bet and <= bankroll."
     if r.role == "house":
+        if r.starting_bankroll < HOUSE_MIN_BANKROLL:
+            return (f"the house needs a starting bankroll of at least ${HOUSE_MIN_BANKROLL:,} "
+                    f"(try /set starting_bankroll {HOUSE_MIN_BANKROLL}).")
         if r.bots < 1:
             return "the house role needs at least 1 AI player (try /set bots 1)."
         if r.bots > r.table_seats:
@@ -157,6 +161,7 @@ def quick_start(r):
         row("3.", "Set how many AI players (bots)", "/set bots 1", f"(now: {r.bots})"),
         row("  ", "Set seats at the table", "/set table_seats 5", f"(now: {r.table_seats})"),
         "     (bots + your hands must fit in the seats; /set players works too)",
+        f"     To play as the dealer: /set starting_bankroll {HOUSE_MIN_BANKROLL}  (minimum), then /set role house",
         row("4.", "See every rule you can change", "/?"),
         row("5.", "Re-read these rules any time", "/rules"),
         row("6.", "Finish a game (unlocks rules)", "/end"),

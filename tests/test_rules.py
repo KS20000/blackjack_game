@@ -50,8 +50,19 @@ def test_bots_plus_hands_must_fit_the_table():
 def test_house_role_needs_a_bot():
     r = Rules()
     r.bots = 0
-    assert set_rule(r, "role", "house")
+    r.starting_bankroll = 5000
+    assert "AI player" in set_rule(r, "role", "house")
     assert r.role == "player"
+
+
+def test_house_needs_a_deep_bankroll():
+    r = Rules()                                                  # default bankroll is $1,000
+    assert "5,000" in set_rule(r, "role", "house")
+    assert r.role == "player"
+    assert set_rule(r, "starting_bankroll", "5000") is None
+    assert set_rule(r, "role", "house") is None
+    assert "5,000" in set_rule(r, "starting_bankroll", "4999")   # cannot shrink it again as the house
+    assert r.starting_bankroll == 5000
 
 
 def test_min_bet_cannot_exceed_max_bet():
@@ -63,8 +74,15 @@ def test_min_bet_cannot_exceed_max_bet():
 def test_screens_render_for_every_role():
     for role in ("player", "house"):
         r = Rules()
+        set_rule(r, "starting_bankroll", "5000")
         set_rule(r, "role", role)
         assert "CURRENT RULES" in describe(r)
         assert "QUICK START" in describe(r) and "QUICK START" not in describe(r, in_game=True)
         text = list_rules(r)
         assert all(name in text for _, name, *_ in RULES)
+
+
+def test_players_are_told_about_the_house_bankroll_before_they_try():
+    r = Rules()
+    assert "5,000" in list_rules(r)                              # in /?
+    assert "starting_bankroll 5000" in describe(r)               # in the lobby quick start
