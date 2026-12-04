@@ -16,7 +16,7 @@ CONTENTS (press Ctrl+F and search the section name):
   SECTION 1: SETTINGS AND CHECKS
   SECTION 2: STEP 1 - MEASURE THE GAME
   SECTION 3: STEP 2 - REPLAY MANY SESSIONS
-  SECTION 4: RUN IT                 run() collects every number into one result dictionary
+  SECTION 4: RUN IT                 run() collects every number (incl. STEP 3, the card counter) into one dictionary
   SECTION 5: THE REPORTS            report() prints one run, compare() shows two runs side by side
   SECTION 6: COMMAND LINE           python montecarlo.py -n 50000
 """
@@ -26,7 +26,7 @@ import random
 import time
 from bisect import bisect
 from collections import Counter
-from itertools import accumulate
+from itertools import accumulate, repeat
 
 from game import Game
 from rules import Rules, set_rule, WIDTH
@@ -38,7 +38,19 @@ from rules import Rules, set_rule, WIDTH
 MIN_HANDS, MAX_HANDS = 1_000, 100_000     # session lengths you can ask for
 MIN_POOL, MAX_POOL = 10_000, 1_000_000   # pool sizes you can ask for
 POOL_HANDS = 100_000                      # default pool: real hands measured in step 1 (more = less noise, slower)
+# The counting player's bet spread: (true count at least, bet in units of flat_bet). Below +2 it bets 1 unit.
+# Every unit is flat_bet dollars, and the spread is limited by max_bet.
+SPREAD = [(5, 8), (4, 6), (3, 4), (2, 2)]
 DRAW_BUDGET = 20_000_000                  # caps step 2: sessions * hands <= this, to keep runs short
+
+
+def bet_units(true_count, max_units=8):
+    """How many units a Hi-Lo counter bets at this true count (1 unit when the count is low or negative)."""
+    n = math.floor(true_count)
+    for at_least, units in SPREAD:
+        if n >= at_least:
+            return min(units, max_units)
+    return 1
 
 
 class NullConsole:
@@ -64,30 +76,33 @@ def validate(rules, hands, pool=POOL_HANDS):
 # =====================================================================
 # SECTION 2: STEP 1 - MEASURE THE GAME
 # =====================================================================
-def measure_game(rules, pool):
+def measure_game(rules, pool, with_counts=False):
     """
     Play real rounds on auto-pilot (basic strategy, flat bet) until `pool` hands are recorded.
     Returns a list with each hand's result in bet units (+1.5 = blackjack paid 3:2, -1 = lost one bet, ...).
+    With with_counts=True it returns (results, true_counts): the Hi-Lo true count just before each hand was bet.
     """
     g = Game(rules, NullConsole(), auto=True)
     g.bank = 1e15                      # never run out of money while measuring
     g.log = []                         # ask the engine to record every measured hand
     while len(g.log) < pool:
         g.round()
-    return g.log[:pool]
+    return (g.log[:pool], g.log_tc[:pool]) if with_counts else g.log[:pool]
 
 
 # =====================================================================
 # SECTION 3: STEP 2 - REPLAY MANY SESSIONS
 # =====================================================================
-def replay_sessions(results, hands, bankroll, bet, sessions, sign):
+def replay_sessions(results, hands, bankroll, bet, sessions, sign, units=None):
     """
     Build `sessions` imaginary sessions of `hands` hands by random draws from `results`.
     sign = +1 if you are the player, -1 if you are the house (you win what the players lose).
+    units = optional list (same length as results) of how many `bet`s were wagered on each hand; a hand is then
+    drawn together with its bet size, so a counter's big bets stay attached to the hands they were placed on.
     Returns (finals, lows, highs, broke_count). A session ends early if you cannot cover a bet.
     """
-    counts = Counter(results)
-    values = [sign * u * bet for u in counts]               # each distinct result, in dollars to you
+    counts = Counter(zip(results, units if units is not None else repeat(1)))
+    values = [sign * u * m * bet for u, m in counts]        # each distinct (result, bet size), in dollars to you
     cum = list(accumulate(counts.values()))                  # cumulative weights for fast drawing
     total = cum[-1]
     finals, lows, highs, broke = [], [], [], 0
@@ -123,7 +138,7 @@ def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None):
     sign = -1 if rules.role == "house" else 1
     t0 = time.perf_counter()
 
-    results = measure_game(rules, pool)                                           # STEP 1
+    results, tcs = measure_game(rules, pool, with_counts=True)                    # STEP 1
     n = len(results)
     mean = sum(results) / n                                  # average result per hand, in bet units
     sd = math.sqrt(max(sum(u * u for u in results) / n - mean * mean, 0))
@@ -136,6 +151,7 @@ def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None):
 
     finals, lows, highs, broke = replay_sessions(results, hands, bankroll, bet, sessions, sign)  # STEP 2
     fs = sorted(finals)
+    count = _counting(rules, results, tcs, hands, bankroll, bet, sessions) if sign == 1 else None   # STEP 3
     return {
         "rules": dict(vars(rules)), "role": rules.role,
         "hands": hands, "bankroll": bankroll, "bet": bet, "sessions": sessions, "pool": n,
@@ -147,13 +163,39 @@ def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None):
         "pct": {p: _percentile(fs, p / 100) for p in (5, 25, 50, 75, 95)},
         "mean_final": sum(finals) / sessions, "mean_low": sum(lows) / sessions, "mean_high": sum(highs) / sessions,
         "ahead": sum(f > bankroll for f in finals) / sessions, "broke": broke / sessions,
-        "finals": finals, "secs": time.perf_counter() - t0,
+        "finals": finals, "count": count, "secs": time.perf_counter() - t0,
     }
 
 
 # =====================================================================
 # SECTION 5: THE REPORTS
 # =====================================================================
+def _counting(rules, results, tcs, hands, bankroll, bet, sessions):
+    """
+    STEP 3: the same real hands, but a silent Hi-Lo counter bets more when the true count is high.
+    Returns the counter's edge per dollar wagered, its sessions, and how much it gains over flat betting.
+    """
+    n = len(results)
+    units = [bet_units(tc, max(1, rules.max_bet // bet)) for tc in tcs]
+    wagered = sum(units)                                       # total bet, in units
+    won = sum(u * m for u, m in zip(results, units))           # total result, in units
+    ratio = won / wagered                                      # average result per unit wagered
+    se = math.sqrt(sum((u * m - ratio * m) ** 2 for u, m in zip(results, units))) / wagered
+    extra = [u * (m - 1) for u, m in zip(results, units)]      # what each hand gained over betting 1 unit
+    extra_mean = sum(extra) / n
+    extra_sd = math.sqrt(max(sum(x * x for x in extra) / n - extra_mean ** 2, 0))
+    finals, lows, highs, broke = replay_sessions(results, hands, bankroll, bet, sessions, 1, units)
+    fs = sorted(finals)
+    return {
+        "edge": -ratio, "ci": 1.96 * se,                        # house edge per dollar wagered, and its 95% noise
+        "avg_bet": bet * wagered / n, "raised": sum(m > 1 for m in units) / n,
+        "per_hand": won / n * bet,                              # average result per hand in dollars
+        "gain": extra_mean * bet, "gain_ci": 1.96 * extra_sd / math.sqrt(n) * bet,   # paired: same hands as flat
+        "median": _percentile(fs, 0.5), "mean_final": sum(finals) / sessions,
+        "ahead": sum(f > bankroll for f in finals) / sessions, "broke": broke / sessions, "finals": finals,
+    }
+
+
 def _money(x, decimals=0):
     """-1234.5 -> '-$1,235'; 50 -> '+$50' (always shows the sign)."""
     return f"{'-' if x < 0 else '+'}${abs(x):,.{decimals}f}"
@@ -171,6 +213,29 @@ def _histogram(finals, bins=10, width=30):
     top = max(counts)
     return [f"      ${lo + i * step:>10,.0f} to ${lo + (i + 1) * step:>10,.0f}  "
             f"{'#' * round(c / top * width):<{width}} {c / len(finals):5.1%}" for i, c in enumerate(counts)]
+
+
+def _counting_lines(res):
+    """The STEP 3 block: flat betting and card counting on the very same hands, side by side."""
+    c = res["count"]
+    steps = list(reversed(SPREAD))
+    spread = ", ".join(f"{u} at +{t}" + (" or higher" if (t, u) == SPREAD[0] else "") for t, u in steps)
+    row = lambda label, a, b: f"    {label:<28}{a:>14}{b:>14}"
+    return ["", f"  STEP 3 - THE SAME {res['pool']:,} HANDS, BUT BETTING BY THE COUNT (silent Hi-Lo card counting)",
+            f"    The counter bets ${res['bet']} (1 unit) normally, and more when the shoe is rich in tens and aces:",
+            f"    {spread} (units, capped by max_bet). It bets more than 1 unit on {c['raised']:.1%} of",
+            f"    hands; its average bet is ${c['avg_bet']:.2f}.", "",
+            row("", "flat bet", "counting"),
+            row("House edge (- = you win)", f"{res['edge']:+.2%}", f"{c['edge']:+.2%}"),
+            row("  95% noise", f"+/-{res['ci']:.2%}", f"+/-{c['ci']:.2%}"),
+            row("Your result per hand", _money(res["per_hand"], 3), _money(c["per_hand"], 3)),
+            row("Median final bankroll", f"${res['pct'][50]:,.0f}", f"${c['median']:,.0f}"),
+            row("Finished ahead", f"{res['ahead']:.1%}", f"{c['ahead']:.1%}"),
+            row("Went broke", f"{res['broke']:.1%}", f"{c['broke']:.1%}"), "",
+            f"    Counting changed your result by {_money(c['gain'], 3)} per hand vs flat betting on these same hands "
+            f"(95% range: {_money(c['gain'] - c['gain_ci'], 3)} to {_money(c['gain'] + c['gain_ci'], 3)}).",
+            "    " + ("That gain is bigger than the noise, so the count really helps." if c["gain"] - c["gain_ci"] > 0
+                      else "That is within the noise - use a bigger pool to see it clearly: /montecarlo 10000 1000000.")]
 
 
 def report(res):
@@ -207,6 +272,8 @@ def report(res):
     hist = _histogram(res["finals"])
     if hist:
         L += ["", "    Where sessions ended (final bankroll):"] + hist
+    if res.get("count"):
+        L += _counting_lines(res)
     L += ["", "  HOW TO READ THIS",
           "    * The house edge is tiny per hand, but it is charged on every hand, so long sessions",
           "      drift downhill while short sessions are mostly luck - see the wide spread above.",

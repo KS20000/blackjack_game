@@ -23,6 +23,7 @@ from strategy import basic_action
 RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
 SUITS = "♠♥♦♣"
 PAY = {"3:2": 1.5, "6:5": 1.2, "1:1": 1.0, "2:1": 2.0}  # blackjack payout multipliers
+HILO = {"2": 1, "3": 1, "4": 1, "5": 1, "6": 1, "10": -1, "J": -1, "Q": -1, "K": -1, "A": -1}  # Hi-Lo tags; 7-9 are 0
 IND = "  "  # indent for everything shown inside a round
 
 
@@ -72,16 +73,26 @@ class Shoe:
         random.shuffle(self.cards)
         self.cut = int(len(self.cards) * self.pen / 100)  # reshuffle after this many cards
         self.dealt = 0
+        self.running = 0                                  # Hi-Lo running count of every card dealt so far
 
     def draw(self):
         """Deal one card (rebuilds the shoe mid-round in the rare case it runs dry)."""
         if not self.cards:
             self.build()
         self.dealt += 1
-        return self.cards.pop()
+        card = self.cards.pop()
+        self.running += HILO.get(rank(card), 0)
+        return card
 
     def needs_shuffle(self):
         return self.dealt >= self.cut
+
+    def true_count(self):
+        """
+        Hi-Lo running count divided by the decks still in the shoe. Positive = the cards left are rich in
+        tens and aces, which favours the player. Only used by montecarlo.py; the game never shows it.
+        """
+        return self.running / max(len(self.cards) / 52, 0.5)
 
 
 # ===== SECTION 3: HANDS AND SEATS =====
@@ -143,6 +154,8 @@ class Game:
         self.last_bets = [0] * n
         self.rounds = 0
         self.log = None   # set to [] to record every measured hand's result (used by montecarlo.py)
+        self.log_tc = []  # the true count when each logged hand was bet (filled alongside self.log)
+        self.round_tc = 0.0
 
     # --- 4a. session (run, summary) ---
     def run(self):
@@ -176,6 +189,7 @@ class Game:
         self.rounds += 1
         if r.shuffle_every_hand or self.shoe.needs_shuffle():
             self.shoe.build(); con.say(f"\n{IND}~ Shuffling the shoe ~")
+        self.round_tc = self.shoe.true_count()           # what a card counter would see before betting
         seats = self.take_bets()          # also returns the playing order
         for s in seats:
             s.hands = [Hand([self.shoe.draw(), self.shoe.draw()], s.bet)]; s.ins = 0
@@ -359,6 +373,7 @@ class Game:
                 con.say(f"{IND}{s.name:<6} insurance: {'won' if dbj else 'lost'}")
             s.net += net
             if self.log is not None and (s.human or self.house):
+                self.log_tc.append(self.round_tc)
                 self.log.append(net / s.bet)    # result in bet units: your hands (or the bots', if you are the house)
             if s.human: self.bank += net                # your own hands change your bankroll
             elif self.house: self.bank = max(self.bank - net, 0)   # as the house you win what the bots lose (and can lose it all, never more)
