@@ -21,23 +21,23 @@ HOUSE_MIN_BANKROLL = 5000  # the house pays every winner, so it needs a deep ban
 # =====================================================================
 RULES = [
     # ---- table & role
-    ("TABLE & ROLE", "role", "player", ("player", "house"), "Play as player or house (dealer). House needs starting_bankroll >= $5,000: raise it first"),
+    ("TABLE & ROLE", "role", "player", ("player", "house"), "Play as player or house (dealer). House needs bots >= 1 and starting_bankroll >= $5,000: set those first"),
     ("TABLE & ROLE", "decks", 6, (1, 8), "Number of decks in the shoe"),
     ("TABLE & ROLE", "penetration", 75, (20, 95), "Percent of the shoe dealt before reshuffling"),
     ("TABLE & ROLE", "shuffle_every_hand", False, None, "Reshuffle before every round"),
     ("TABLE & ROLE", "table_seats", 5, (1, 7), "Betting spots at the table (bots + your hands must fit)"),
-    ("TABLE & ROLE", "bots", 3, (0, 6), "AI players sitting at the table (they play basic strategy)"),
+    ("TABLE & ROLE", "bots", 0, (0, 6), "AI players sitting at the table (they play basic strategy)"),
     ("TABLE & ROLE", "hands", 1, (1, 7), "Hands YOU play each round, each with its own bet (player role)"),
     # ---- dealer
     ("DEALER", "dealer_hits_soft_17", False, None, "Dealer hits on soft 17 (H17) instead of standing (S17)"),
-    ("DEALER", "dealer_peeks", True, None, "Dealer peeks for blackjack when showing an Ace or 10-value"),
+    ("DEALER", "dealer_peeks", False, None, "Dealer peeks for blackjack when showing an Ace or 10-value"),
     ("DEALER", "dealer_22_pushes", False, None, "Dealer total of exactly 22 pushes instead of busting"),
     ("DEALER", "house_must_follow_rules", False, None, "House role: dealer is forced to hit/stand by the rules"),
     # ---- payouts & side rules
     ("PAYOUTS & SIDE RULES", "blackjack_payout", "3:2", ("3:2", "6:5", "1:1", "2:1"), "Payout for a natural blackjack"),
     ("PAYOUTS & SIDE RULES", "insurance", True, None, "Offer insurance when the dealer shows an Ace"),
     ("PAYOUTS & SIDE RULES", "five_card_charlie", False, None, "5 cards totalling 21 or less wins automatically"),
-    ("PAYOUTS & SIDE RULES", "surrender", "late", ("none", "late"), "Allow surrender (forfeit half your bet)"),
+    ("PAYOUTS & SIDE RULES", "surrender", "none", ("none", "late"), "Allow surrender (forfeit half your bet)"),
     # ---- doubling & splitting
     ("DOUBLING & SPLITTING", "double_on", "any", ("any", "9-11", "10-11"), "Hard totals you may double on"),
     ("DOUBLING & SPLITTING", "double_after_split", True, None, "Allow doubling after a split"),
@@ -127,7 +127,7 @@ def _cross_check(r):
     if r.role == "house":
         if r.starting_bankroll < HOUSE_MIN_BANKROLL:
             return (f"the house needs a starting bankroll of at least ${HOUSE_MIN_BANKROLL:,} "
-                    f"(try /set starting_bankroll {HOUSE_MIN_BANKROLL}).")
+                    f"(try /set starting_bankroll {HOUSE_MIN_BANKROLL}; it also needs AI players: /set bots 1).")
         if r.bots < 1:
             return "the house role needs at least 1 AI player (try /set bots 1)."
         if r.bots > r.table_seats:
@@ -161,7 +161,7 @@ def quick_start(r):
         row("3.", "Set how many AI players (bots)", "/set bots 1", f"(now: {r.bots})"),
         row("  ", "Set seats at the table", "/set table_seats 5", f"(now: {r.table_seats})"),
         "     (bots + your hands must fit in the seats; /set players works too)",
-        f"     To play as the dealer: /set starting_bankroll {HOUSE_MIN_BANKROLL}  (minimum), then /set role house",
+        f"     To play as the dealer: /set bots 1, /set starting_bankroll {HOUSE_MIN_BANKROLL} (minimum), then /set role house",
         row("4.", "See every rule you can change", "/?"),
         row("5.", "Re-read these rules any time", "/rules"),
         row("6.", "Finish a game (unlocks rules)", "/end"),

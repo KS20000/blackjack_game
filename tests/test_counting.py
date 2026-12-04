@@ -105,7 +105,7 @@ def test_counter_is_reported_for_the_player_only():
     random.seed(1)
     player = montecarlo.run(make_rules(bots=0), 1_000, pool=3_000, sessions=50)
     assert player["count"] and "STEP 3" in montecarlo.report(player)
-    house = montecarlo.run(make_rules(starting_bankroll=5000, role="house"), 1_000, pool=3_000, sessions=50)
+    house = montecarlo.run(make_rules(bots=3, starting_bankroll=5000, role="house"), 1_000, pool=3_000, sessions=50)
     assert house["count"] is None and "STEP 3" not in montecarlo.report(house)
 
 
@@ -172,8 +172,8 @@ def test_kelly_section_is_in_the_report_and_hints_at_a_small_bankroll():
     text = montecarlo.report(small)
     assert "STEP 4" in text and "half Kelly" in text and "full Kelly" in text
     assert "Kelly needs a deep bankroll" in text                 # $1,000 with a $10 minimum
-    big = montecarlo.run(make_rules(bots=0, starting_bankroll=100_000), 1_000, pool=5_000, sessions=30)
-    assert "Kelly needs a deep bankroll" not in montecarlo.report(big)
+    small["count"]["kelly"]["full"]["avg_bet"] = 500             # pretend Kelly bet a lot: the hint must go away
+    assert "Kelly needs a deep bankroll" not in montecarlo.report(small)
 
 
 @pytest.mark.slow

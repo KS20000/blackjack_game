@@ -21,8 +21,16 @@ def cell(t, soft, pair, u, rules):
     ((16, False, 8, 10), "P"),        # always split 8,8
     ((12, True, 11, 11), "P"),        # always split aces
 ])
-def test_chart_cells_default_rules(args, expected):
-    assert cell(*args, make_rules()) == expected
+def test_chart_cells_with_late_surrender(args, expected):
+    assert cell(*args, make_rules(surrender="late")) == expected
+
+
+def test_without_surrender_the_chart_just_plays_the_hand():
+    r = make_rules()                                             # the default table has no surrender
+    assert cell(16, False, 0, 10, r) == "H"
+    assert cell(15, False, 0, 10, r) == "H"
+    assert cell(17, False, 0, 11, make_rules(dealer_hits_soft_17=True)) == "S"
+    assert cell(16, False, 8, 11, make_rules(dealer_hits_soft_17=True)) == "P"
 
 
 @pytest.mark.parametrize("args, expected", [
@@ -31,7 +39,7 @@ def test_chart_cells_default_rules(args, expected):
     ((16, False, 8, 11), "Rp"),       # H17: surrender 8,8 vs Ace
 ])
 def test_chart_cells_when_dealer_hits_soft_17(args, expected):
-    assert cell(*args, make_rules(dealer_hits_soft_17=True)) == expected
+    assert cell(*args, make_rules(dealer_hits_soft_17=True, surrender="late")) == expected
 
 
 def test_never_split_tens_or_fives():

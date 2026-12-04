@@ -33,7 +33,7 @@ PUBLISHED = [
     ("2 decks, dealer stands soft 17, 3:2", [("decks", "2")], 0.26, 0.25, 0.28),
     ("1 deck, dealer stands soft 17, 3:2", [("decks", "1")], 0.01, -0.01, 0.03),
 ]
-BASE = [("surrender", "none"), ("bots", "0")]       # match the published rules; no bots = faster
+BASE = [("surrender", "none"), ("dealer_peeks", "on"), ("bots", "0")]   # match the published rules; no bots = faster
 
 
 def measure(changes, hands, chunk=250_000):

@@ -37,7 +37,8 @@ They work at any prompt.
 ## What a round looks like
 
 You bet, the cards are dealt, you choose what to do with each hand, the AI players and dealer play, and everything is settled.
-(What you type is shown after each prompt.)
+(What you type is shown after each prompt. This example uses `/set bots 2`, `/set dealer_peeks on` and `/set surrender late`;
+the default table has no bots, no surrender and a dealer who does not peek.)
 
 ```
   Place your bet ($10-$500): 10
@@ -82,7 +83,7 @@ You bet, the cards are dealt, you choose what to do with each hand, the AI playe
 
 The table has `table_seats` betting spots. AI players (`bots`) and **your** hands (`hands`) share them, so
 `bots + hands <= table_seats`. The bots play basic strategy beside you and their results never touch your bankroll. To play as
-the **dealer**, type `/set starting_bankroll 5000` and then `/set role house`: the bots bet against you and you make the
+the **dealer**, type `/set bots 1`, `/set starting_bankroll 5000` and then `/set role house`: the bots bet against you and you make the
 dealer's decisions. The house needs at least $5,000 to start, and if you lose it all the game ends.
 
 `/?` lists every rule and `/set <rule> <value>` changes one (for example `/set decks 2` or `/set dealer_hits_soft_17 on`).

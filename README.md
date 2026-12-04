@@ -45,8 +45,8 @@ Change any rule with `/set <rule> <value>` between games (for example `/set deck
 | `decks` | 1-8 | 6 | Number of decks in the shoe |
 | `dealer_hits_soft_17` | on / off | off | Dealer hits on soft 17 instead of standing |
 | `blackjack_payout` | 3:2 / 6:5 / 1:1 / 2:1 | 3:2 | Payout for a natural blackjack |
-| `surrender` | none / late | late | Allow surrender (forfeit half your bet) |
-| `role` | player / house | player | Play as the player or as the dealer (the house needs `starting_bankroll` of at least 5000) |
+| `surrender` | none / late | none | Allow surrender (forfeit half your bet) |
+| `role` | player / house | player | Play as the player or as the dealer (the house needs `/set bots 1` and a `starting_bankroll` of at least 5000) |
 
 All 25 rules and the basic-strategy chart are in **[docs/rules.md](docs/rules.md)**.
 
@@ -63,13 +63,13 @@ and how often you would finish ahead or go broke. Run it again after changing a 
 python3 montecarlo.py -n 10000  # or from the command line
 ```
 
-![Twenty imaginary sessions from a $1,000 bankroll: most drift down, some soar, and about half go broke](docs/images/bankroll-paths.png)
+![Twenty imaginary sessions from a $1,000 bankroll: most drift down, some soar, and more than half go broke](docs/images/bankroll-paths.png)
 
 The same hands are also replayed by a silent **Hi-Lo card counter** and by **Kelly** bet sizing (a share of your bankroll), so
 you can compare betting methods. Add `plot` for PNG charts (`/montecarlo 10000 100000 plot`; needs the optional
 `pip install -r requirements-plot.txt`).
 
-![Flat, spread, half Kelly and full Kelly compared on a $10,000 bankroll: Kelly grows faster in a typical session and falls further in an unlucky one](docs/images/bet-sizing.png)
+![Flat, spread, half Kelly and full Kelly on a $10,000 bankroll and a friendlier table (late surrender, dealer peeks): Kelly grows faster in a typical session and falls further in an unlucky one](docs/images/bet-sizing.png)
 
 **Takeaway:** the house edge is small but relentless. Counting cards can turn it around, but only with a deep bankroll and
 perfect play, and even then a single session can end badly.

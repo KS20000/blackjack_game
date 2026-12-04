@@ -104,18 +104,19 @@ Neither is better; it is a trade-off between **growth** and **swings**.
 - **Full Kelly** grows fastest in the long run, *if your edge estimate is exactly right*, but it is very swingy.
 - **Half Kelly** bets half as much. In theory it keeps about **75% of the growth with about half the swings**.
 
-An example run ($10,000 bankroll, 10,000 hands per session, seed 1):
+An example run ($10,000 bankroll, a friendlier table with late surrender and a peeking dealer, 10,000 hands per session, seed 1):
 
 | | Median final bankroll | Worst 5% of sessions ended at |
 |---|---:|---:|
-| flat bet | $9,895 | $7,895 |
-| spread | $11,565 | $7,765 |
-| half Kelly | $13,248 | $7,100 |
-| full Kelly | $15,352 | $5,232 |
+| flat bet | $9,445 | $7,590 |
+| spread | $10,625 | $7,045 |
+| half Kelly | $10,902 | $6,442 |
+| full Kelly | $11,954 | $4,790 |
 
 ![flat, spread, half Kelly and full Kelly: typical and unlucky sessions](images/bet-sizing.png)
 
-Full Kelly ended higher in the middle, and lower in bad luck. Half Kelly gave up some upside to avoid the worst outcomes.
+Full Kelly ended higher in the middle (about $1,000 more than half Kelly), and lower in bad luck (about $1,650 less). Half Kelly
+gave up some upside to avoid the worst outcomes.
 
 **The bigger reason to use half Kelly is estimation error.** Real edges are never known exactly. If you overestimate your edge
 and bet twice the right amount, your long-run growth falls to about zero, and bets beyond that lose money. Half Kelly turns
@@ -143,15 +144,20 @@ In the game lobby:
 
 ```
 /set starting_bankroll 10000
+/set surrender late
+/set dealer_peeks on
 /montecarlo 10000 300000
 ```
 
 or from the command line:
 
 ```
-python3 montecarlo.py -n 10000 --pool 300000 --set starting_bankroll=10000 --seed 1
+python3 montecarlo.py -n 10000 --pool 300000 --set starting_bankroll=10000 --set surrender=late --set dealer_peeks=on --seed 1
 ```
 
+Late surrender and a peeking dealer are not the default. They are there because **the table matters more than the counting**: on
+the default table (no surrender, no peek) the counter only breaks even or edges slightly ahead, so Kelly has little to work
+with. Try the run without those two settings and compare.
 Read STEP 3 for flat vs counting, and STEP 4 for the four bet sizes. A bigger pool (the second number) makes the comparison
 clearer; at the default pool the gain from counting is often "within the noise".
 

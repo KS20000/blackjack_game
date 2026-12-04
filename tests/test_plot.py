@@ -50,7 +50,7 @@ def test_kelly_paths_follow_the_bankroll():
 
 def test_house_role_keeps_only_the_flat_path():
     random.seed(1)
-    res = montecarlo.run(make_rules(starting_bankroll=5000, role="house"), 1_000, pool=2_000, sessions=10, keep_paths=True)
+    res = montecarlo.run(make_rules(bots=3, starting_bankroll=5000, role="house"), 1_000, pool=2_000, sessions=10, keep_paths=True)
     assert set(res["paths"]) == {"every", "flat"}
 
 
@@ -101,7 +101,7 @@ def test_player_run_makes_all_three_charts(tmp_path):
 @needs_matplotlib
 def test_house_run_skips_the_counting_chart(tmp_path):
     random.seed(1)
-    res = montecarlo.run(make_rules(starting_bankroll=5000, role="house"), 1_000, pool=3_000, sessions=20, keep_paths=True)
+    res = montecarlo.run(make_rules(bots=3, starting_bankroll=5000, role="house"), 1_000, pool=3_000, sessions=20, keep_paths=True)
     plot.make_charts(res, str(tmp_path))
     assert set(png_files(tmp_path)) == {"bankroll-paths.png", "final-bankroll.png"}
 

@@ -14,10 +14,11 @@ from rules import Rules, set_rule
 
 SCENARIOS = [
     [],
-    [("starting_bankroll", "5000"), ("role", "house")],
+    [("bots", "3"), ("starting_bankroll", "5000"), ("role", "house")],
     [("bots", "1"), ("hands", "2")],                                   # 1 bot, 2 hands at a 5-seat table
     [("bots", "0"), ("hands", "5")],
-    [("starting_bankroll", "5000"), ("role", "house"), ("table_seats", "7"), ("bots", "6")],
+    [("table_seats", "7"), ("bots", "6"), ("starting_bankroll", "5000"), ("role", "house")],
+    [("bots", "3"), ("surrender", "late"), ("dealer_peeks", "on")],     # the classic casino table
     [("max_splits", "0"), ("surrender", "none"), ("insurance", "off")],
     [("decks", "1"), ("dealer_hits_soft_17", "on"), ("dealer_peeks", "off"), ("five_card_charlie", "on"),
      ("split_by", "value"), ("resplit_aces", "on"), ("hit_split_aces", "on"),

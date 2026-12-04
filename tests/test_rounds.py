@@ -19,7 +19,7 @@ def test_player_blackjack_vs_dealer_blackjack_pushes():
 
 
 def test_dealer_blackjack_is_found_by_the_peek_before_the_player_acts():
-    g = play(["K♠", "Q♥", "A♦", "K♣"])                 # player 20 loses to a dealer natural
+    g = play(["K♠", "Q♥", "A♦", "K♣"], dealer_peeks=True)                 # player 20 loses to a dealer natural
     assert g.bank == 990 and g.log == [-1]
 
 
@@ -40,7 +40,7 @@ def test_doubling_11_against_6_wins_double_when_dealer_busts():
 
 
 def test_late_surrender_16_vs_10_costs_half_a_bet():
-    g = play(["10♠", "6♥", "10♣", "7♦"])
+    g = play(["10♠", "6♥", "10♣", "7♦"], surrender="late")
     assert g.bank == 995 and g.log == [-0.5]
 
 
@@ -74,9 +74,21 @@ def test_a_busted_player_does_not_make_the_dealer_draw():
 def test_house_bankroll_stops_at_zero_instead_of_going_negative():
     from conftest import SilentConsole, make_rules
     from game import Game, Hand
-    g = Game(make_rules(starting_bankroll=5000, role="house"), SilentConsole(), auto=True)
+    g = Game(make_rules(bots=3, starting_bankroll=5000, role="house"), SilentConsole(), auto=True)
     g.bank = 5
     bot = g.bots[0]
     bot.hands = [Hand(["10♠", "9♥"], 50)]                      # bot wins $50 from a house holding $5
     g.settle([bot], ["10♦", "7♣"], dbj=False)
     assert g.bank == 0
+
+
+def test_with_no_surrender_a_16_against_10_is_played_out_instead():
+    # the default table has no surrender: basic strategy hits 16 vs 10. Draws 5 -> 21, dealer 17 -> win.
+    g = play(["10♠", "6♥", "10♣", "7♦", "5♠"])
+    assert g.bank == 1010
+
+
+def test_without_a_peek_a_dealer_blackjack_takes_a_doubled_bet_too():
+    # the default table does not peek. Dealer hits soft 17, so you double 11 against the Ace, then lose twice your bet
+    g = play(["5♠", "6♥", "A♦", "K♣", "10♠"], dealer_hits_soft_17=True)
+    assert g.bank == 980

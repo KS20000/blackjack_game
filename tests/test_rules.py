@@ -41,7 +41,8 @@ def test_aliases():
 
 
 def test_bots_plus_hands_must_fit_the_table():
-    r = Rules()                                                  # 5 seats, 3 bots, 1 hand
+    r = Rules()
+    assert set_rule(r, "bots", "3") is None                      # 5 seats, 3 bots, 1 hand
     assert "Rejected" in set_rule(r, "hands", "5")
     assert r.hands == 1
     assert set_rule(r, "bots", "1") is None and set_rule(r, "hands", "2") is None
@@ -57,6 +58,7 @@ def test_house_role_needs_a_bot():
 
 def test_house_needs_a_deep_bankroll():
     r = Rules()                                                  # default bankroll is $1,000
+    r.bots = 3
     assert "5,000" in set_rule(r, "role", "house")
     assert r.role == "player"
     assert set_rule(r, "starting_bankroll", "5000") is None
@@ -74,6 +76,7 @@ def test_min_bet_cannot_exceed_max_bet():
 def test_screens_render_for_every_role():
     for role in ("player", "house"):
         r = Rules()
+        set_rule(r, "bots", "3")
         set_rule(r, "starting_bankroll", "5000")
         set_rule(r, "role", role)
         assert "CURRENT RULES" in describe(r)
@@ -85,4 +88,9 @@ def test_screens_render_for_every_role():
 def test_players_are_told_about_the_house_bankroll_before_they_try():
     r = Rules()
     assert "5,000" in list_rules(r)                              # in /?
-    assert "starting_bankroll 5000" in describe(r)               # in the lobby quick start
+    assert "/set bots 1" in describe(r) and "starting_bankroll 5000" in describe(r)   # in the lobby quick start
+
+
+def test_the_default_table_has_no_surrender_no_peek_and_no_bots():
+    r = Rules()
+    assert (r.surrender, r.dealer_peeks, r.bots) == ("none", False, 0)

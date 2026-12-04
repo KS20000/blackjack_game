@@ -346,7 +346,8 @@ def report(res):
     L = ["", "=" * WIDTH, "  MONTE CARLO - WHAT COULD HAPPEN TO YOUR MONEY", "=" * WIDTH, "",
          "  SETUP (your current rules)",
          f"    Rules      : {r['decks']} deck(s), dealer {'hits' if r['dealer_hits_soft_17'] else 'stands on'} soft 17, "
-         f"blackjack {r['blackjack_payout']}, surrender {r['surrender']}, double after split {'on' if r['double_after_split'] else 'off'}",
+         f"blackjack {r['blackjack_payout']}, surrender {r['surrender']}, dealer {'peeks' if r['dealer_peeks'] else 'does not peek'}, "
+         f"double after split {'on' if r['double_after_split'] else 'off'}",
          f"    You are    : the {res['role'].upper()}, playing basic strategy",
          f"    Money      : start with ${res['bankroll']:,} (starting_bankroll), flat bet ${res['bet']} per hand (flat_bet)",
          f"    Session    : {res['hands']:,} hands      Sessions simulated: {res['sessions']:,}", "",
