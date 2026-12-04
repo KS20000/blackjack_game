@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""
+montecarlo.py - "what could actually happen to MY money under these rules?"
+
+Plays blackjack by perfect basic strategy under the rules you have set, then shows the house
+edge and the whole range of outcomes if you sat down with a bankroll (default $1,000) and
+played N hands. Change a rule, run it again, and it shows what changed.
+
+How it works (a "bootstrap" Monte Carlo):
+  STEP 1  Play a large POOL of REAL hands with the real game engine and record each hand's
+          result. This measures the house edge under your current rules.
+  STEP 2  Build many imaginary sessions of N hands by drawing results at random from that pool,
+          tracking the bankroll hand by hand. This shows the range of possible outcomes.
+
+CONTENTS (press Ctrl+F and search the section name):
+  SECTION 1: SETTINGS AND CHECKS
+  SECTION 2: STEP 1 - MEASURE THE GAME
+  SECTION 3: STEP 2 - REPLAY MANY SESSIONS
+  SECTION 4: RUN IT                 run() collects every number into one result dictionary
+  SECTION 5: THE REPORTS            report() prints one run, compare() shows two runs side by side
+  SECTION 6: COMMAND LINE           python montecarlo.py -n 50000
+"""
+import argparse
+import math
+import random
+import time
+from bisect import bisect
+from collections import Counter
+from itertools import accumulate
+
+from game import Game
+from rules import Rules, set_rule, WIDTH
+
+
+# =====================================================================
+# SECTION 1: SETTINGS AND CHECKS
+# =====================================================================
+MIN_HANDS, MAX_HANDS = 1_000, 100_000     # session lengths you can ask for
+MIN_POOL, MAX_POOL = 10_000, 1_000_000   # pool sizes you can ask for
+POOL_HANDS = 100_000                      # default pool: real hands measured in step 1 (more = less noise, slower)
+DRAW_BUDGET = 20_000_000                  # caps step 2: sessions * hands <= this, to keep runs short
+
+
+class NullConsole:
+    """A silent stand-in for the keyboard and screen, so the game engine can play with no typing."""
+    def say(self, *a): pass
+    def ask(self, prompt): return ""
+
+
+def validate(rules, hands, pool=POOL_HANDS):
+    """Return an error message if the inputs make no sense, else None."""
+    bankroll, bet = rules.starting_bankroll, rules.flat_bet
+    if not MIN_HANDS <= hands <= MAX_HANDS:
+        return f"hands must be between {MIN_HANDS:,} and {MAX_HANDS:,}."
+    if not MIN_POOL <= pool <= MAX_POOL:
+        return f"pool must be between {MIN_POOL:,} and {MAX_POOL:,}."
+    if not rules.min_bet <= bet <= rules.max_bet:
+        return f"your flat_bet (${bet}) must be between the table limits ${rules.min_bet} and ${rules.max_bet}."
+    if bankroll < bet:
+        return f"your starting_bankroll (${bankroll:,}) must cover at least one flat_bet (${bet})."
+    return None
+
+
+# =====================================================================
+# SECTION 2: STEP 1 - MEASURE THE GAME
+# =====================================================================
+def measure_game(rules, pool):
+    """
+    Play real rounds on auto-pilot (basic strategy, flat bet) until `pool` hands are recorded.
+    Returns a list with each hand's result in bet units (+1.5 = blackjack paid 3:2, -1 = lost one bet, ...).
+    """
+    g = Game(rules, NullConsole(), auto=True)
+    g.bank = 1e15                      # never run out of money while measuring
+    g.log = []                         # ask the engine to record every measured hand
+    while len(g.log) < pool:
+        g.round()
+    return g.log[:pool]
+
+
+# =====================================================================
+# SECTION 3: STEP 2 - REPLAY MANY SESSIONS
+# =====================================================================
+def replay_sessions(results, hands, bankroll, bet, sessions, sign):
+    """
+    Build `sessions` imaginary sessions of `hands` hands by random draws from `results`.
+    sign = +1 if you are the player, -1 if you are the house (you win what the players lose).
+    Returns (finals, lows, highs, broke_count). A session ends early if you cannot cover a bet.
+    """
+    counts = Counter(results)
+    values = [sign * u * bet for u in counts]               # each distinct result, in dollars to you
+    cum = list(accumulate(counts.values()))                  # cumulative weights for fast drawing
+    total = cum[-1]
+    finals, lows, highs, broke = [], [], [], 0
+    for _ in range(sessions):
+        draws = [values[bisect(cum, random.random() * total)] for _ in range(hands)]
+        path = list(accumulate(draws, initial=bankroll))     # bankroll after every hand
+        if min(path) < bet:                                  # went broke at some point
+            stop = next(i for i, v in enumerate(path) if v < bet)
+            path = path[:stop + 1]
+            path[-1] = max(path[-1], 0)                      # you cannot lose more than you have
+            broke += 1
+        finals.append(path[-1]); lows.append(min(path)); highs.append(max(path))
+    return finals, lows, highs, broke
+
+
+# =====================================================================
+# SECTION 4: RUN IT
+# =====================================================================
+def _percentile(sorted_list, p):
+    return sorted_list[int(p * (len(sorted_list) - 1))]
+
+
+def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None):
+    """
+    Run both steps for the CURRENT rules and return every number in one dictionary.
+    Your bankroll is the starting_bankroll rule and your bet is the flat_bet rule.
+    """
+    bankroll, bet = rules.starting_bankroll, rules.flat_bet
+    sessions = sessions or max(100, min(1000, DRAW_BUDGET // hands))
+    pool = max(pool, hands)
+    if seed is not None:
+        random.seed(seed)
+    sign = -1 if rules.role == "house" else 1
+    t0 = time.perf_counter()
+
+    results = measure_game(rules, pool)                                           # STEP 1
+    n = len(results)
+    mean = sum(results) / n                                  # average result per hand, in bet units
+    sd = math.sqrt(max(sum(u * u for u in results) / n - mean * mean, 0))
+    ci = 1.96 * sd / math.sqrt(n)                            # 95% "noise" on that average
+
+    real = [bankroll]                                        # the first real session, hand by hand
+    for u in results[:hands]:
+        if real[-1] < bet: break
+        real.append(max(real[-1] + sign * u * bet, 0))
+
+    finals, lows, highs, broke = replay_sessions(results, hands, bankroll, bet, sessions, sign)  # STEP 2
+    fs = sorted(finals)
+    return {
+        "rules": dict(vars(rules)), "role": rules.role,
+        "hands": hands, "bankroll": bankroll, "bet": bet, "sessions": sessions, "pool": n,
+        "win": sum(u > 0 for u in results) / n, "lose": sum(u < 0 for u in results) / n,
+        "edge": -mean, "ci": ci,                             # house edge and its 95% noise
+        "per_hand": sign * mean * bet,                       # your average result per hand ($)
+        "exp_range": sorted(sign * (mean + e * ci) * bet * hands for e in (-1, 1)),
+        "real": (real[-1], min(real), max(real), real[-1] < bet),
+        "pct": {p: _percentile(fs, p / 100) for p in (5, 25, 50, 75, 95)},
+        "mean_final": sum(finals) / sessions, "mean_low": sum(lows) / sessions, "mean_high": sum(highs) / sessions,
+        "ahead": sum(f > bankroll for f in finals) / sessions, "broke": broke / sessions,
+        "finals": finals, "secs": time.perf_counter() - t0,
+    }
+
+
+# =====================================================================
+# SECTION 5: THE REPORTS
+# =====================================================================
+def _money(x, decimals=0):
+    """-1234.5 -> '-$1,235'; 50 -> '+$50' (always shows the sign)."""
+    return f"{'-' if x < 0 else '+'}${abs(x):,.{decimals}f}"
+
+
+def _histogram(finals, bins=10, width=30):
+    """Text bar chart of final bankrolls."""
+    lo, hi = min(finals), max(finals)
+    if hi - lo < 1e-9:
+        return []
+    step = (hi - lo) / bins
+    counts = [0] * bins
+    for f in finals:
+        counts[min(int((f - lo) / step), bins - 1)] += 1
+    top = max(counts)
+    return [f"      ${lo + i * step:>10,.0f} to ${lo + (i + 1) * step:>10,.0f}  "
+            f"{'#' * round(c / top * width):<{width}} {c / len(finals):5.1%}" for i, c in enumerate(counts)]
+
+
+def report(res):
+    """Turn one run() result into the full report text."""
+    r, p = res["rules"], res["pct"]
+    end, low, high, broke_real = res["real"]
+    lo, hi = res["exp_range"]
+    who = "your" if res["role"] == "player" else "your (as the house)"
+    L = ["", "=" * WIDTH, "  MONTE CARLO - WHAT COULD HAPPEN TO YOUR MONEY", "=" * WIDTH, "",
+         "  SETUP (your current rules)",
+         f"    Rules      : {r['decks']} deck(s), dealer {'hits' if r['dealer_hits_soft_17'] else 'stands on'} soft 17, "
+         f"blackjack {r['blackjack_payout']}, surrender {r['surrender']}, double after split {'on' if r['double_after_split'] else 'off'}",
+         f"    You are    : the {res['role'].upper()}, playing basic strategy",
+         f"    Money      : start with ${res['bankroll']:,} (starting_bankroll), flat bet ${res['bet']} per hand (flat_bet)",
+         f"    Session    : {res['hands']:,} hands      Sessions simulated: {res['sessions']:,}", "",
+         f"  STEP 1 - THE GAME ITSELF ({res['pool']:,} real hands played by the engine)",
+         f"    Player wins {res['win']:.1%}   House wins {res['lose']:.1%}   Pushes {1 - res['win'] - res['lose']:.1%}",
+         f"    HOUSE EDGE  {res['edge']:+.2%}   (95% range: {res['edge'] - res['ci']:+.2%} to {res['edge'] + res['ci']:+.2%})",
+         f"    On average {who} result per hand: {_money(res['per_hand'], 3)}",
+         f"    So over {res['hands']:,} hands the expected result is {_money(res['per_hand'] * res['hands'])}"
+         f"   (95% range: {_money(lo)} to {_money(hi)})", "",
+         "  THE FIRST REAL SESSION (hand by hand, from the real hands above)",
+         f"    Ended with ${end:,.0f}   lowest ${low:,.0f}   highest ${high:,.0f}" + ("   - WENT BROKE" if broke_real else ""), "",
+         f"  STEP 2 - {res['sessions']:,} IMAGINARY SESSIONS OF {res['hands']:,} HANDS (starting with ${res['bankroll']:,})",
+         f"    Worst 5% of sessions ended at or below  ${p[5]:>12,.0f}",
+         f"    25% ended at or below                   ${p[25]:>12,.0f}",
+         f"    Median (the middle session)             ${p[50]:>12,.0f}",
+         f"    75% ended at or below                   ${p[75]:>12,.0f}",
+         f"    Best 5% of sessions ended at or above   ${p[95]:>12,.0f}",
+         f"    Average final bankroll                  ${res['mean_final']:>12,.0f}", "",
+         f"    Finished AHEAD of the starting ${res['bankroll']:,}: {res['ahead']:.1%} of sessions",
+         f"    Went BROKE (couldn't cover another ${res['bet']} bet): {res['broke']:.1%} of sessions",
+         f"    Average lowest point ${res['mean_low']:,.0f}   Average highest point ${res['mean_high']:,.0f}"]
+    hist = _histogram(res["finals"])
+    if hist:
+        L += ["", "    Where sessions ended (final bankroll):"] + hist
+    L += ["", "  HOW TO READ THIS",
+          "    * The house edge is tiny per hand, but it is charged on every hand, so long sessions",
+          "      drift downhill while short sessions are mostly luck - see the wide spread above.",
+          f"    * The edge is measured from {res['pool']:,} real hands, so it carries noise of about "
+          f"+/-{res['ci']:.2%}. See the 95% range.",
+          "    * Hands are treated as separate flat bets in a row. If you play several hands per",
+          "      round they share one dealer, so real swings can be a little bigger than shown.",
+          f"    * Total run time: {res['secs']:.1f} s", ""]
+    return "\n".join(L)
+
+
+def compare(prev, res):
+    """Show two runs side by side (the previous run and this one) and what changed between them."""
+    changes = [f"{k}: {prev['rules'][k]} -> {res['rules'][k]}" for k in res["rules"] if prev["rules"][k] != res["rules"][k]]
+    changes += [f"{k}: {prev[k]:,} -> {res[k]:,}" for k in ("hands", "pool") if prev[k] != res[k]]
+    d = res["edge"] - prev["edge"]
+    noise = math.hypot(prev["ci"], res["ci"])               # noise of a difference of two noisy numbers
+
+    def row(label, a, b, fmt):
+        return f"    {label:<24}{fmt(a):>14}{fmt(b):>14}"
+    pct = lambda x: f"{x:+.2%}"
+    L = ["", "=" * WIDTH, "  COMPARED WITH YOUR PREVIOUS RUN", "=" * WIDTH, "",
+         "  WHAT YOU CHANGED",
+         "    " + ("; ".join(changes) if changes else "nothing - the differences below are pure randomness"), "",
+         f"    {'':<24}{'previous':>14}{'this run':>14}",
+         row("House edge", prev["edge"], res["edge"], pct),
+         row("Your result per hand", prev["per_hand"], res["per_hand"], lambda x: _money(x, 3)),
+         row("Median final bankroll", prev["pct"][50], res["pct"][50], lambda x: f"${x:,.0f}"),
+         row("Finished ahead", prev["ahead"], res["ahead"], lambda x: f"{x:.1%}"),
+         row("Went broke", prev["broke"], res["broke"], lambda x: f"{x:.1%}"), "",
+         f"    The house edge moved by {d:+.2%}; the measurement noise on that difference is about +/-{noise:.2%},",
+         "    so this change is " + ("probably REAL." if abs(d) > noise else
+                                    "within the noise - it may just be luck. Re-run it with a bigger pool, e.g. /montecarlo 10000 1000000.") , ""]
+    return "\n".join(L)
+
+
+def run_report(rules, hands, pool=POOL_HANDS, sessions=None, seed=None):
+    """Convenience: run() then report(), returning the text."""
+    return report(run(rules, hands, pool, sessions, seed))
+
+
+# =====================================================================
+# SECTION 6: COMMAND LINE
+# =====================================================================
+def main():
+    ap = argparse.ArgumentParser(description="Monte Carlo: what could happen to your bankroll?",
+                                 epilog="Change money and bet with --set starting_bankroll=2500 --set flat_bet=25")
+    ap.add_argument("-n", "--hands", type=int, default=10_000, help=f"hands per session ({MIN_HANDS:,}-{MAX_HANDS:,})")
+    ap.add_argument("--pool", type=int, default=POOL_HANDS, help=f"real hands to measure the game with ({MIN_POOL:,}-{MAX_POOL:,}, default {POOL_HANDS:,})")
+    ap.add_argument("--sessions", type=int, default=None, help="imaginary sessions to simulate")
+    ap.add_argument("--set", action="append", default=[], metavar="RULE=VALUE", help="set a rule (repeatable)")
+    ap.add_argument("--seed", type=int, default=None, help="fixed seed for repeatable results")
+    a = ap.parse_args()
+    rules = Rules()
+    for item in a.set:
+        name, _, value = item.partition("=")
+        err = set_rule(rules, name.strip(), value.strip())
+        if err:
+            ap.error(f"{item}: {err}")
+    err = validate(rules, a.hands, a.pool)
+    if err:
+        ap.error(err)
+    print(run_report(rules, a.hands, a.pool, a.sessions, a.seed))
+
+
+if __name__ == "__main__":
+    main()

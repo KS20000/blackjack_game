@@ -1,0 +1,21 @@
+# Python bytecode caches (created automatically when you run the game)
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Output of tests/validate_house_edge.py --accumulate results.json
+results.json
+
+# Test / tool caches
+.pytest_cache/
+.coverage
+.mypy_cache/
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/

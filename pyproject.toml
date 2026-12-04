@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]   # collect only test_*.py; validate_house_edge.py is a script, not a test
+pythonpath = ["."]             # lets tests do `import game`, `import rules`, ... from the project root
+addopts = "-ra"
+markers = [
+    "slow: plays thousands of hands (a few seconds); skip with -m 'not slow'",
+]

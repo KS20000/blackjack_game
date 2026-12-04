@@ -1,0 +1,71 @@
+"""Whole rounds played against a rigged (stacked) shoe, so every outcome is known in advance."""
+from conftest import rigged_game
+
+
+def play(sequence, **rules):
+    g = rigged_game(sequence, **rules)
+    g.round()
+    return g
+
+
+def test_player_blackjack_pays_3_to_2():
+    g = play(["A♠", "K♥", "9♣", "8♦"])
+    assert g.bank == 1015 and g.log == [1.5]
+
+
+def test_player_blackjack_vs_dealer_blackjack_pushes():
+    g = play(["A♠", "K♥", "A♦", "Q♣"])
+    assert g.bank == 1000 and g.log == [0]
+
+
+def test_dealer_blackjack_is_found_by_the_peek_before_the_player_acts():
+    g = play(["K♠", "Q♥", "A♦", "K♣"])                 # player 20 loses to a dealer natural
+    assert g.bank == 990 and g.log == [-1]
+
+
+def test_no_peek_means_the_player_still_plays_and_can_win_a_stand_off():
+    g = play(["K♠", "Q♥", "A♦", "K♣"], dealer_peeks=False)
+    assert g.bank == 990                               # dealer 21 still beats 20
+
+
+def test_stand_on_20_beats_dealer_17():
+    g = play(["K♠", "Q♥", "10♦", "7♣"])
+    assert g.bank == 1010
+
+
+def test_doubling_11_against_6_wins_double_when_dealer_busts():
+    # you: 5+6 doubles, draws 10 (21). Dealer 6+10 = 16 must hit, draws 8 -> 24.
+    g = play(["5♠", "6♥", "6♣", "10♦", "10♠", "8♦"])
+    assert g.bank == 1020 and g.log == [2.0]
+
+
+def test_late_surrender_16_vs_10_costs_half_a_bet():
+    g = play(["10♠", "6♥", "10♣", "7♦"])
+    assert g.bank == 995 and g.log == [-0.5]
+
+
+def test_surrender_is_not_used_when_it_is_switched_off():
+    # 16 vs 10 with no surrender: basic strategy hits. Draws 5 -> 21, dealer 17 -> win.
+    g = play(["10♠", "6♥", "10♣", "7♦", "5♠"], surrender="none")
+    assert g.bank == 1010
+
+
+def test_split_aces_get_one_card_each_and_21_is_not_a_blackjack():
+    # A,A vs 6: split; hand 1 gets 9 (soft 20), hand 2 gets K (21, but only pays 1:1).
+    # Dealer 6+10 = 16 draws 10 -> bust. Both hands win 1 bet.
+    g = play(["A♠", "A♥", "6♣", "10♦", "9♠", "K♦", "10♣"])
+    assert g.bank == 1020 and g.log == [2.0]
+
+
+def test_dealer_hits_soft_17_only_when_the_rule_is_on():
+    # you stand on 18; dealer has soft 17 (A+6)
+    seq = ["10♠", "8♥", "A♣", "6♦", "10♥"]
+    assert play(seq).bank == 1010                      # S17: dealer stands on 17, you win with 18
+    g = play(seq, dealer_hits_soft_17=True)            # H17: dealer hits, A+6+10 = hard 17, you still win
+    assert g.bank == 1010
+
+
+def test_a_busted_player_does_not_make_the_dealer_draw():
+    g = rigged_game(["10♠", "6♥", "10♣", "2♦", "10♦"], surrender="none")   # 16 vs 10: hit, bust with 26
+    g.round()
+    assert g.bank == 990 and len(g.shoe.cards) == 0    # dealer drew nothing beyond the deal
