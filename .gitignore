@@ -19,3 +19,6 @@ results.json
 .DS_Store
 .idea/
 .vscode/
+
+# Charts you generate with --plot (the README images live in docs/images/)
+plots/

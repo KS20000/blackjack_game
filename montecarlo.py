@@ -18,7 +18,7 @@ CONTENTS (press Ctrl+F and search the section name):
   SECTION 3: STEP 2 - REPLAY MANY SESSIONS
   SECTION 4: RUN IT                 run() collects every number (incl. STEP 3, the card counter) into one dictionary
   SECTION 5: THE REPORTS            report() prints one run, compare() shows two runs side by side
-  SECTION 6: COMMAND LINE           python montecarlo.py -n 50000
+  SECTION 6: COMMAND LINE           python montecarlo.py -n 50000   (add --plot for PNG charts)
 """
 import argparse
 import math
@@ -96,12 +96,22 @@ def measure_game(rules, pool, with_counts=False):
 # =====================================================================
 # SECTION 3: STEP 2 - REPLAY MANY SESSIONS
 # =====================================================================
-def replay_sessions(results, hands, bankroll, bet, sessions, sign, units=None):
+TRACE_POINTS = 100        # a chart needs about this many points per line, not every one of 10,000 hands
+
+
+def _trace_every(hands):
+    """Record a bankroll point every this many hands, so a traced session has about TRACE_POINTS + 1 points."""
+    return max(1, hands // TRACE_POINTS)
+
+
+def replay_sessions(results, hands, bankroll, bet, sessions, sign, units=None, trace=None):
     """
     Build `sessions` imaginary sessions of `hands` hands by random draws from `results`.
     sign = +1 if you are the player, -1 if you are the house (you win what the players lose).
     units = optional list (same length as results) of how many `bet`s were wagered on each hand; a hand is then
     drawn together with its bet size, so a counter's big bets stay attached to the hands they were placed on.
+    trace = optional list: every session's bankroll after every `trace_every` hands is appended to it as a list
+    (see _trace_every); a session that went broke stays at its last value. Only used to draw charts.
     Returns (finals, lows, highs, broke_count). A session ends early if you cannot cover a bet.
     """
     counts = Counter(zip(results, units if units is not None else repeat(1)))
@@ -118,26 +128,33 @@ def replay_sessions(results, hands, bankroll, bet, sessions, sign, units=None):
             path[-1] = max(path[-1], 0)                      # you cannot lose more than you have
             broke += 1
         finals.append(path[-1]); lows.append(min(path)); highs.append(max(path))
+        if trace is not None:
+            every = _trace_every(hands)
+            points = path[::every]
+            trace.append(points + [path[-1]] * (hands // every + 1 - len(points)))
     return finals, lows, highs, broke
 
 
 # =====================================================================
 # SECTION 4: RUN IT
 # =====================================================================
-def replay_kelly(results, fractions, hands, bankroll, sessions, min_bet, max_bet):
+def replay_kelly(results, fractions, hands, bankroll, sessions, min_bet, max_bet, trace=None):
     """
     Like replay_sessions, but every bet is a fraction of the CURRENT bankroll (Kelly sizing), so the hands must be
     played one after another. fractions[i] is the share of the bankroll to bet on hand i (0 = no edge: bet the minimum).
     Each bet is rounded to whole dollars, kept between min_bet and max_bet, and never more than the bankroll.
     A session ends if the bankroll cannot cover min_bet. Returns (finals, lows, highs, broke_count, average_bet).
+    trace works as in replay_sessions.
     """
+    every = _trace_every(hands)
     counts = Counter(zip(results, fractions))
     pairs = list(counts)
     cum = list(accumulate(counts.values()))
     finals, lows, highs, broke, wagered, played = [], [], [], 0, 0.0, 0
     for _ in range(sessions):
         bank = low = high = bankroll
-        for u, f in random.choices(pairs, cum_weights=cum, k=hands):
+        points = [bank] if trace is not None else None
+        for i, (u, f) in enumerate(random.choices(pairs, cum_weights=cum, k=hands), 1):
             if bank < min_bet:
                 broke += 1
                 break
@@ -150,7 +167,11 @@ def replay_kelly(results, fractions, hands, bankroll, sessions, min_bet, max_bet
             bank += u * bet
             if bank < low: low = bank
             elif bank > high: high = bank
+            if points is not None and i % every == 0:
+                points.append(bank)
         finals.append(bank); lows.append(low); highs.append(high)
+        if trace is not None:
+            trace.append(points + [bank] * (hands // every + 1 - len(points)))
     return finals, lows, highs, broke, wagered / max(played, 1)
 
 
@@ -158,10 +179,12 @@ def _percentile(sorted_list, p):
     return sorted_list[int(p * (len(sorted_list) - 1))]
 
 
-def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None):
+def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None, keep_paths=False):
     """
     Run both steps for the CURRENT rules and return every number in one dictionary.
     Your bankroll is the starting_bankroll rule and your bet is the flat_bet rule.
+    keep_paths=True also keeps every session's bankroll over time (for plot.py): res["paths"]["flat" / "spread" /
+    "half" / "full"] is a list of sessions, each a list of bankrolls after every res["paths"]["every"] hands.
     """
     bankroll, bet = rules.starting_bankroll, rules.flat_bet
     sessions = sessions or max(100, min(1000, DRAW_BUDGET // hands))
@@ -182,9 +205,11 @@ def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None):
         if real[-1] < bet: break
         real.append(max(real[-1] + sign * u * bet, 0))
 
-    finals, lows, highs, broke = replay_sessions(results, hands, bankroll, bet, sessions, sign)  # STEP 2
+    traces = {k: [] for k in ("flat", "spread", "half", "full")} if keep_paths else None
+    finals, lows, highs, broke = replay_sessions(results, hands, bankroll, bet, sessions, sign,
+                                                 trace=traces["flat"] if traces else None)  # STEP 2
     fs = sorted(finals)
-    count = _counting(rules, results, tcs, hands, bankroll, bet, sessions) if sign == 1 else None   # STEP 3
+    count = _counting(rules, results, tcs, hands, bankroll, bet, sessions, traces) if sign == 1 else None   # STEP 3
     return {
         "rules": dict(vars(rules)), "role": rules.role,
         "hands": hands, "bankroll": bankroll, "bet": bet, "sessions": sessions, "pool": n,
@@ -197,13 +222,14 @@ def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None):
         "mean_final": sum(finals) / sessions, "mean_low": sum(lows) / sessions, "mean_high": sum(highs) / sessions,
         "ahead": sum(f > bankroll for f in finals) / sessions, "broke": broke / sessions,
         "finals": finals, "count": count, "secs": time.perf_counter() - t0,
+        "paths": {"every": _trace_every(hands), **{k: v for k, v in traces.items() if v}} if traces else None,
     }
 
 
 # =====================================================================
 # SECTION 5: THE REPORTS
 # =====================================================================
-def _counting(rules, results, tcs, hands, bankroll, bet, sessions):
+def _counting(rules, results, tcs, hands, bankroll, bet, sessions, traces=None):
     """
     STEP 3: the same real hands, but a silent Hi-Lo counter bets more when the true count is high.
     Returns the counter's edge per dollar wagered, its sessions, and how much it gains over flat betting.
@@ -217,14 +243,16 @@ def _counting(rules, results, tcs, hands, bankroll, bet, sessions):
     extra = [u * (m - 1) for u, m in zip(results, units)]      # what each hand gained over betting 1 unit
     extra_mean = sum(extra) / n
     extra_sd = math.sqrt(max(sum(x * x for x in extra) / n - extra_mean ** 2, 0))
-    finals, lows, highs, broke = replay_sessions(results, hands, bankroll, bet, sessions, 1, units)
+    finals, lows, highs, broke = replay_sessions(results, hands, bankroll, bet, sessions, 1, units,
+                                                 traces["spread"] if traces else None)
     fs = sorted(finals)
     mean = sum(results) / n
     variance = max(sum(u * u for u in results) / n - mean * mean, 1e-9)
     kelly = {}
     for name, share in (("half", 0.5), ("full", 1.0)):
         fracs = [share * max(mean + EDGE_PER_COUNT * round(tc), 0) / variance for tc in tcs]
-        kf, _, _, kbroke, kavg = replay_kelly(results, fracs, hands, bankroll, sessions, rules.min_bet, rules.max_bet)
+        kf, _, _, kbroke, kavg = replay_kelly(results, fracs, hands, bankroll, sessions, rules.min_bet, rules.max_bet,
+                                              traces[name] if traces else None)
         ks = sorted(kf)
         kelly[name] = {"avg_bet": kavg, "p5": _percentile(ks, 0.05), "median": _percentile(ks, 0.5),
                        "ahead": sum(f > bankroll for f in kf) / sessions, "broke": kbroke / sessions}
@@ -389,6 +417,20 @@ def run_report(rules, hands, pool=POOL_HANDS, sessions=None, seed=None):
 # =====================================================================
 # SECTION 6: COMMAND LINE
 # =====================================================================
+def save_charts(res, outdir="plots"):
+    """Save the charts for a run() result made with keep_paths=True. Prints where they went, or how to get matplotlib."""
+    import plot
+    try:
+        files = plot.make_charts(res, outdir)
+    except ImportError:
+        print(f"  {plot.INSTALL_HINT}")
+        return []
+    print("  Charts saved:")
+    for f in files:
+        print(f"    {f}")
+    return files
+
+
 def main():
     ap = argparse.ArgumentParser(description="Monte Carlo: what could happen to your bankroll?",
                                  epilog="Change money and bet with --set starting_bankroll=2500 --set flat_bet=25")
@@ -397,6 +439,8 @@ def main():
     ap.add_argument("--sessions", type=int, default=None, help="imaginary sessions to simulate")
     ap.add_argument("--set", action="append", default=[], metavar="RULE=VALUE", help="set a rule (repeatable)")
     ap.add_argument("--seed", type=int, default=None, help="fixed seed for repeatable results")
+    ap.add_argument("--plot", nargs="?", const="plots", default=None, metavar="DIR",
+                    help="also save charts as PNG files into DIR (default: plots). Needs matplotlib")
     a = ap.parse_args()
     rules = Rules()
     for item in a.set:
@@ -407,7 +451,10 @@ def main():
     err = validate(rules, a.hands, a.pool)
     if err:
         ap.error(err)
-    print(run_report(rules, a.hands, a.pool, a.sessions, a.seed))
+    res = run(rules, a.hands, a.pool, a.sessions, a.seed, keep_paths=bool(a.plot))
+    print(report(res))
+    if a.plot:
+        save_charts(res, a.plot)
 
 
 if __name__ == "__main__":

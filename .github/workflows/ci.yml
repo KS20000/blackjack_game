@@ -30,7 +30,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: montecarlo.py runs end to end
+      - name: montecarlo.py runs end to end (no extra packages needed)
         run: python montecarlo.py -n 1000 --pool 10000 --seed 1
+      - name: montecarlo.py --plot saves the charts (needs matplotlib)
+        run: |
+          pip install -r requirements-plot.txt
+          python montecarlo.py -n 1000 --pool 10000 --seed 1 --plot charts
+          test -s charts/bankroll-paths.png && test -s charts/final-bankroll.png && test -s charts/bet-sizing.png
       - name: game starts and quits cleanly
         run: printf '/quit\n' | python main.py

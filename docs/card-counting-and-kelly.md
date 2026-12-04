@@ -113,6 +113,8 @@ An example run ($10,000 bankroll, 10,000 hands per session, seed 1):
 | half Kelly | $13,248 | $7,100 |
 | full Kelly | $15,352 | $5,232 |
 
+![flat, spread, half Kelly and full Kelly: typical and unlucky sessions](images/bet-sizing.png)
+
 Full Kelly ended higher in the middle, and lower in bad luck. Half Kelly gave up some upside to avoid the worst outcomes.
 
 **The bigger reason to use half Kelly is estimation error.** Real edges are never known exactly. If you overestimate your edge

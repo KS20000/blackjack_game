@@ -2,7 +2,7 @@
 
 The details behind the `/montecarlo` command. For how to run it, see the [README](../README.md#monte-carlo-what-could-happen-to-my-money).
 
-**Contents:** [Reading the report](#reading-the-report) - [Card counting and Kelly (steps 3 and 4)](#card-counting-and-kelly-sizing-steps-3-and-4) - [How it works: the pool and the noise](#how-it-works-the-pool-and-the-noise) - [Does it match published figures?](#does-it-match-published-figures) - [Limits](#limits-to-know-about)
+**Contents:** [Reading the report](#reading-the-report) - [Card counting and Kelly (steps 3 and 4)](#card-counting-and-kelly-sizing-steps-3-and-4) - [Charts](#charts) - [How it works: the pool and the noise](#how-it-works-the-pool-and-the-noise) - [Does it match published figures?](#does-it-match-published-figures) - [Limits](#limits-to-know-about)
 
 ## Reading the report
 
@@ -75,6 +75,39 @@ For the player role, every report continues with two extra steps that replay the
 
 **What Hi-Lo, the true count, the spread table and Kelly mean, with worked examples:
 [card-counting-and-kelly.md](card-counting-and-kelly.md).**
+
+## Charts
+
+Add `plot` to a run to save three PNG charts (the folder is `./plots`):
+
+```
+/montecarlo 10000 100000 plot                        # inside the game
+python3 montecarlo.py -n 10000 --plot                # from the command line (or --plot my_folder)
+```
+
+Charts need **matplotlib**, which is optional (`pip install -r requirements-plot.txt`). Without it the report still prints and
+you get one line saying how to install it.
+
+**1. `bankroll-paths.png` - what twenty imaginary sessions look like.** Twenty single sessions in grey, the median of all the
+sessions in blue, and a line for the starting bankroll. It shows why a short session is mostly luck: some lines soar, some
+crash to zero, and the median drifts down.
+
+![bankroll paths](images/bankroll-paths.png)
+
+**2. `final-bankroll.png` - where the sessions ended.** A histogram of every session's final bankroll, with the start and the
+median marked. The bar at $0 is the sessions that went broke.
+
+![where the sessions ended](images/final-bankroll.png)
+
+**3. `bet-sizing.png` - four ways to size a bet** (player role only). The same hands bet as flat, spread, half Kelly and full
+Kelly. The left panel is the typical (median) session and the right panel is an unlucky one (worst 5%), so you see both
+sides of the trade-off: Kelly grows faster, and its bad luck hurts more. Use a deep bankroll (`starting_bankroll=10000`), or
+Kelly just looks like flat betting (the chart says so).
+
+![bet sizing](images/bet-sizing.png)
+
+The images on this page come from `sh docs/make_images.sh`. All charts are made from one run, with fixed colours for each
+betting method, and the numbers on them are the same ones printed in the report.
 
 ## How it works: the pool and the noise
 

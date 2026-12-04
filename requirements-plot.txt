@@ -1,0 +1,3 @@
+# Optional: only needed for the PNG charts (montecarlo.py --plot, or /montecarlo ... plot).
+# The game and the Monte Carlo report work without it.
+matplotlib>=3.7

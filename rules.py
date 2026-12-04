@@ -177,7 +177,7 @@ def commands_help():
         "/rules                  re-read the current rules",
         "/?                      list the rules you can change",
         "/chart                  basic-strategy chart for the current rules",
-        "/montecarlo [hands] [pool]   simulate what could happen to your money (lobby only)",
+        "/montecarlo [hands] [pool] [plot]   simulate what could happen to your money (lobby only)",
         "/quit                   exit the program",
     ])
 

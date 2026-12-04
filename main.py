@@ -79,14 +79,17 @@ class Console:
             print("  Monte Carlo runs from the lobby. Type /end to finish the current game first.")
             return
         r = self.rules
+        want_plot = any(x.lower() == "plot" for x in parts)
+        parts = [x for x in parts if x.lower() != "plot"]
         try:
             nums = [int(x.replace(",", "")) for x in parts[1:3]]
         except ValueError:
             nums = None
-        usage = (f"  Usage: /montecarlo [hands] [pool]\n"
+        usage = (f"  Usage: /montecarlo [hands] [pool] [plot]\n"
                  f"    hands  {montecarlo.MIN_HANDS:,}-{montecarlo.MAX_HANDS:,} per session (default 10,000)\n"
                  f"    pool   real hands measured first, {montecarlo.MIN_POOL:,}-{montecarlo.MAX_POOL:,} "
                  f"(default {montecarlo.POOL_HANDS:,}); bigger = less noise but slower\n"
+                 f"    plot   also save charts as PNG files into ./plots (needs matplotlib)\n"
                  f"    Uses your current rules, starting_bankroll (${r.starting_bankroll:,}) and flat_bet (${r.flat_bet}).")
         if nums is None or len(parts) > 3:
             print(usage); return
@@ -99,8 +102,10 @@ class Console:
         secs = max(pool, hands) * 1.4e-4 + 3          # rough: ~14 s per 100,000 pool hands
         print(f"  Running Monte Carlo ({hands:,} hands, pool {max(pool, hands):,}, start ${r.starting_bankroll:,}, "
               f"flat bet ${r.flat_bet})... about {secs:.0f} seconds.", flush=True)
-        res = montecarlo.run(r, hands, pool)
+        res = montecarlo.run(r, hands, pool, keep_paths=want_plot)
         print(montecarlo.report(res))
+        if want_plot:
+            montecarlo.save_charts(res)
         if self.last_mc:                              # a second run: show what changed
             print(montecarlo.compare(self.last_mc, res))
         self.last_mc = res
