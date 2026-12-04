@@ -41,6 +41,9 @@ POOL_HANDS = 100_000                      # default pool: real hands measured in
 # The counting player's bet spread: (true count at least, bet in units of flat_bet). Below +2 it bets 1 unit.
 # Every unit is flat_bet dollars, and the spread is limited by max_bet.
 SPREAD = [(5, 8), (4, 6), (3, 4), (2, 2)]
+# Kelly sizing needs the player's edge at each true count. Rule of thumb for Hi-Lo: each +1 of true count
+# is worth about +0.5% to the player, on top of the game's own edge at a true count of 0.
+EDGE_PER_COUNT = 0.005
 DRAW_BUDGET = 20_000_000                  # caps step 2: sessions * hands <= this, to keep runs short
 
 
@@ -121,6 +124,36 @@ def replay_sessions(results, hands, bankroll, bet, sessions, sign, units=None):
 # =====================================================================
 # SECTION 4: RUN IT
 # =====================================================================
+def replay_kelly(results, fractions, hands, bankroll, sessions, min_bet, max_bet):
+    """
+    Like replay_sessions, but every bet is a fraction of the CURRENT bankroll (Kelly sizing), so the hands must be
+    played one after another. fractions[i] is the share of the bankroll to bet on hand i (0 = no edge: bet the minimum).
+    Each bet is rounded to whole dollars, kept between min_bet and max_bet, and never more than the bankroll.
+    A session ends if the bankroll cannot cover min_bet. Returns (finals, lows, highs, broke_count, average_bet).
+    """
+    counts = Counter(zip(results, fractions))
+    pairs = list(counts)
+    cum = list(accumulate(counts.values()))
+    finals, lows, highs, broke, wagered, played = [], [], [], 0, 0.0, 0
+    for _ in range(sessions):
+        bank = low = high = bankroll
+        for u, f in random.choices(pairs, cum_weights=cum, k=hands):
+            if bank < min_bet:
+                broke += 1
+                break
+            bet = round(bank * f)
+            bet = min_bet if bet < min_bet else max_bet if bet > max_bet else bet
+            if bet > bank:
+                bet = bank
+            wagered += bet
+            played += 1
+            bank += u * bet
+            if bank < low: low = bank
+            elif bank > high: high = bank
+        finals.append(bank); lows.append(low); highs.append(high)
+    return finals, lows, highs, broke, wagered / max(played, 1)
+
+
 def _percentile(sorted_list, p):
     return sorted_list[int(p * (len(sorted_list) - 1))]
 
@@ -186,7 +219,18 @@ def _counting(rules, results, tcs, hands, bankroll, bet, sessions):
     extra_sd = math.sqrt(max(sum(x * x for x in extra) / n - extra_mean ** 2, 0))
     finals, lows, highs, broke = replay_sessions(results, hands, bankroll, bet, sessions, 1, units)
     fs = sorted(finals)
+    mean = sum(results) / n
+    variance = max(sum(u * u for u in results) / n - mean * mean, 1e-9)
+    kelly = {}
+    for name, share in (("half", 0.5), ("full", 1.0)):
+        fracs = [share * max(mean + EDGE_PER_COUNT * round(tc), 0) / variance for tc in tcs]
+        kf, _, _, kbroke, kavg = replay_kelly(results, fracs, hands, bankroll, sessions, rules.min_bet, rules.max_bet)
+        ks = sorted(kf)
+        kelly[name] = {"avg_bet": kavg, "p5": _percentile(ks, 0.05), "median": _percentile(ks, 0.5),
+                       "ahead": sum(f > bankroll for f in kf) / sessions, "broke": kbroke / sessions}
     return {
+        "kelly": kelly, "kelly_model": {"base": mean, "slope": EDGE_PER_COUNT, "variance": variance},
+        "p5": _percentile(fs, 0.05),
         "edge": -ratio, "ci": 1.96 * se,                        # house edge per dollar wagered, and its 95% noise
         "avg_bet": bet * wagered / n, "raised": sum(m > 1 for m in units) / n,
         "per_hand": won / n * bet,                              # average result per hand in dollars
@@ -221,7 +265,7 @@ def _counting_lines(res):
     steps = list(reversed(SPREAD))
     spread = ", ".join(f"{u} at +{t}" + (" or higher" if (t, u) == SPREAD[0] else "") for t, u in steps)
     row = lambda label, a, b: f"    {label:<28}{a:>14}{b:>14}"
-    return ["", f"  STEP 3 - THE SAME {res['pool']:,} HANDS, BUT BETTING BY THE COUNT (silent Hi-Lo card counting)",
+    L = ["", f"  STEP 3 - THE SAME {res['pool']:,} HANDS, BUT BETTING BY THE COUNT (silent Hi-Lo card counting)",
             f"    The counter bets ${res['bet']} (1 unit) normally, and more when the shoe is rich in tens and aces:",
             f"    {spread} (units, capped by max_bet). It bets more than 1 unit on {c['raised']:.1%} of",
             f"    hands; its average bet is ${c['avg_bet']:.2f}.", "",
@@ -236,6 +280,33 @@ def _counting_lines(res):
             f"(95% range: {_money(c['gain'] - c['gain_ci'], 3)} to {_money(c['gain'] + c['gain_ci'], 3)}).",
             "    " + ("That gain is bigger than the noise, so the count really helps." if c["gain"] - c["gain_ci"] > 0
                       else "That is within the noise - use a bigger pool to see it clearly: /montecarlo 10000 1000000.")]
+    return L + _kelly_lines(res)
+
+
+def _kelly_lines(res):
+    """The STEP 4 block: four ways to size a bet, compared on the same hands."""
+    c, k, m = res["count"], res["count"]["kelly"], res["count"]["kelly_model"]
+    r, bankroll = res["rules"], res["bankroll"]
+    cols = lambda label, *vals: f"    {label:<24}" + "".join(f"{v:>12}" for v in vals)
+    money = lambda x: f"${x:,.0f}"
+    L = ["", "  STEP 4 - BETTING A SHARE OF YOUR BANKROLL (Kelly sizing)",
+         "    A Kelly bet is  bankroll x edge / variance:  it grows as you win and shrinks as you lose.",
+         f"    Your edge is taken as {m['base']:+.2%} at a true count of 0, plus {m['slope']:.2%} per true count (variance {m['variance']:.2f}).",
+         f"    Half Kelly bets half as much. Bets are whole dollars between ${r['min_bet']} and ${r['max_bet']}, never more",
+         "    than you have, and when the edge is not positive they drop to the table minimum.", "",
+         cols("", "flat bet", "spread", "half Kelly", "full Kelly"),
+         cols("Average bet", f"${res['bet']:.2f}", f"${c['avg_bet']:.2f}", f"${k['half']['avg_bet']:.2f}", f"${k['full']['avg_bet']:.2f}"),
+         cols("Worst 5% ended at", money(res["pct"][5]), money(c["p5"]), money(k["half"]["p5"]), money(k["full"]["p5"])),
+         cols("Median final bankroll", money(res["pct"][50]), money(c["median"]), money(k["half"]["median"]), money(k["full"]["median"])),
+         cols("Finished ahead", *[f"{x:.1%}" for x in (res["ahead"], c["ahead"], k["half"]["ahead"], k["full"]["ahead"])]),
+         cols("Went broke", *[f"{x:.1%}" for x in (res["broke"], c["broke"], k["half"]["broke"], k["full"]["broke"])])]
+    if k["full"]["avg_bet"] < 1.5 * r["min_bet"]:
+        L += ["", f"    With ${bankroll:,} and a ${r['min_bet']} minimum bet, Kelly bets hardly rise above the minimum, so it plays",
+              "    almost like flat betting. Kelly needs a deep bankroll: try /set starting_bankroll 10000 and run it again."]
+    return L
+
+
+
 
 
 def report(res):

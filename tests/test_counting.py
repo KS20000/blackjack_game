@@ -118,3 +118,69 @@ def test_counting_beats_flat_betting_on_the_same_hands():
     assert c["gain"] - c["gain_ci"] > 0                            # and the gain is bigger than the noise
     assert c["avg_bet"] > res["bet"]                               # because it bets more when the count is high
     assert 0.05 < c["raised"] < 0.30                               # roughly 1 hand in 7 is a raised bet
+
+
+# ---------- Kelly sizing: every bet is a share of the CURRENT bankroll
+def kelly(results, fracs, hands, bankroll, min_bet=10, max_bet=500, sessions=1):
+    random.seed(0)
+    return montecarlo.replay_kelly(results, fracs, hands, bankroll, sessions, min_bet, max_bet)
+
+
+def test_kelly_bet_grows_with_the_bankroll_after_each_win():
+    # 1% of the bankroll each hand, always winning: 100, then 101, then 102 (rounded to whole dollars)
+    finals, _, _, broke, avg = kelly([1.0], [0.01], 3, 10_000)
+    assert finals == [10_303] and broke == 0
+    assert avg == pytest.approx((100 + 101 + 102) / 3)
+
+
+def test_kelly_bet_shrinks_after_losses():
+    finals, *_ = kelly([-1.0], [0.1], 2, 1_000)                # bets 100, then 10% of 900 = 90
+    assert finals == [810]
+
+
+def test_no_edge_means_the_table_minimum():
+    finals, *_ = kelly([1.0], [0.0], 5, 1_000, min_bet=10)
+    assert finals == [1_050]
+
+
+def test_kelly_bet_is_capped_by_the_table_maximum():
+    finals, *_ = kelly([1.0], [0.5], 1, 100_000, max_bet=500)
+    assert finals == [100_500]
+
+
+def test_kelly_bet_never_exceeds_what_you_have_and_ends_a_broke_session():
+    # bankroll 25, min bet 10: lose 10, lose 10, then only $5 is left - cannot cover the minimum
+    finals, _, _, broke, _ = kelly([-1.0], [0.0], 10, 25)
+    assert finals == [5] and broke == 1
+
+
+def test_kelly_average_bet_scales_with_the_bankroll():
+    small = kelly([0.0], [0.01], 50, 2_000)[4]
+    large = kelly([0.0], [0.01], 50, 20_000)[4]
+    assert large == pytest.approx(10 * small, rel=0.05)
+
+
+def test_half_kelly_bets_half_as_much():
+    full = kelly([0.0], [0.02], 10, 10_000)[4]
+    half = kelly([0.0], [0.01], 10, 10_000)[4]
+    assert full == pytest.approx(2 * half)
+
+
+def test_kelly_section_is_in_the_report_and_hints_at_a_small_bankroll():
+    random.seed(1)
+    small = montecarlo.run(make_rules(bots=0), 1_000, pool=5_000, sessions=30)
+    text = montecarlo.report(small)
+    assert "STEP 4" in text and "half Kelly" in text and "full Kelly" in text
+    assert "Kelly needs a deep bankroll" in text                 # $1,000 with a $10 minimum
+    big = montecarlo.run(make_rules(bots=0, starting_bankroll=100_000), 1_000, pool=5_000, sessions=30)
+    assert "Kelly needs a deep bankroll" not in montecarlo.report(big)
+
+
+@pytest.mark.slow
+def test_with_a_deep_bankroll_kelly_bets_more_and_grows_faster_than_flat():
+    random.seed(1)
+    res = montecarlo.run(make_rules(bots=0, starting_bankroll=10_000), 5_000, pool=100_000, sessions=200)
+    k = res["count"]["kelly"]
+    assert k["full"]["avg_bet"] > k["half"]["avg_bet"] > res["bet"]
+    assert k["half"]["median"] > res["pct"][50]
+    assert k["full"]["median"] > res["pct"][50]

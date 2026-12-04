@@ -2,7 +2,7 @@
 
 The details behind the `/montecarlo` command. For how to run it, see the [README](../README.md#monte-carlo-what-could-happen-to-my-money).
 
-**Contents:** [Reading the report](#reading-the-report) - [Card counting (step 3)](#card-counting-step-3) - [How it works: the pool and the noise](#how-it-works-the-pool-and-the-noise) - [Does it match published figures?](#does-it-match-published-figures) - [Limits](#limits-to-know-about)
+**Contents:** [Reading the report](#reading-the-report) - [Card counting and Kelly (steps 3 and 4)](#card-counting-and-kelly-sizing-steps-3-and-4) - [How it works: the pool and the noise](#how-it-works-the-pool-and-the-noise) - [Does it match published figures?](#does-it-match-published-figures) - [Limits](#limits-to-know-about)
 
 ## Reading the report
 
@@ -62,33 +62,19 @@ A real report (default rules, $1,000 start, flat $10 bet, 10,000 hands per sessi
 
 (In this sample the measured edge is only +0.07% with a range of about +/-0.7% - an example of the noise explained next.)
 
-## Card counting (step 3)
+## Card counting and Kelly sizing (steps 3 and 4)
 
-For the player role, every report ends with a third step: the **same real hands**, replayed by a card counter.
+For the player role, every report continues with two extra steps that replay the **same real hands** with smarter betting:
 
-**The Hi-Lo count.** Each card dealt changes a running count: 2-6 count **+1** (they help the dealer, and leaving the shoe helps
-you), 7-9 count **0**, and 10, J, Q, K, A count **-1**. A positive count means the cards still in the shoe are rich in tens and
-aces, which favours the player (more blackjacks, more dealer busts). The **true count** is the running count divided by the
-decks still in the shoe, so it means the same thing early or late in the shoe.
+- **Step 3 - card counting.** A silent Hi-Lo counter bets 1 unit normally and up to 8 units when the true count is high. Flat
+  betting and counting are scored on the same hands, so luck mostly cancels, and the report gives the counter's edge plus the
+  **paired gain** per hand with a 95% range. With default rules the counter's edge usually lands around -0.3% to -0.5% (the
+  player is ahead), against about +0.3% for flat betting.
+- **Step 4 - Kelly sizing.** Bets are a share of your current bankroll (`bankroll x edge / variance`), compared as half Kelly and
+  full Kelly against flat and spread. Kelly needs a deep bankroll: with $1,000 and a $10 minimum it plays like flat betting.
 
-**The bet spread.** The counter bets 1 unit (your `flat_bet`) when the true count is below +2, then more as it rises:
-
-| True count | below +2 | +2 | +3 | +4 | +5 or more |
-|---|---:|---:|---:|---:|---:|
-| Bet (units) | 1 | 2 | 4 | 6 | 8 |
-
-The bet is capped by `max_bet`. The playing decisions stay perfect basic strategy; only the bet size changes.
-
-**How it is measured.** The engine tracks the count silently and writes down the true count before each hand is bet (the game
-never shows it). Each pooled hand therefore has a result *and* the bet a counter would have put on it. Because flat betting and
-counting are scored on the **same hands**, most of the luck cancels out of the comparison. The counter's edge is measured per
-dollar wagered, with its own 95% noise, and the report also gives the **paired gain**: how much more per hand counting earned on
-exactly the same hands, with a 95% range. If that range is above zero the gain is bigger than the noise.
-
-With default rules the counter's edge usually lands around **-0.3% to -0.5%** (the player is ahead), against about **+0.3%** for
-flat betting. Watch the "went broke" line: a counter bets up to 8 times as much, so with a small bankroll the swings can wipe
-you out *even though the edge is positive*. Matching the bet size to the bankroll is a separate problem (see the Kelly
-criterion).
+**What Hi-Lo, the true count, the spread table and Kelly mean, with worked examples:
+[card-counting-and-kelly.md](card-counting-and-kelly.md).**
 
 ## How it works: the pool and the noise
 
@@ -153,7 +139,8 @@ more hands.
 - Hands are treated as separate flat bets, one after another. If you play several hands per round they share one dealer, so
   real swings are slightly bigger than shown.
 - The flat-bet player has no bet spreading, card counting or insurance. The step 3 counter varies only its bet size: it does not change how it plays hands based on the count, does not leave the table when the count is bad, and does not adjust for a bankroll that cannot cover a big bet (it is counted as broke when it cannot cover one base bet).
-- Card counting is simulated for the player role only, and a shoe that reshuffles every hand (`shuffle_every_hand`) leaves nothing to count.
+- Kelly sizing assumes the edge formula above. If the real edge is smaller than assumed, Kelly over-bets, which is why half Kelly is common. The game's own edge at a true count of 0 is measured from the pool, so it carries the noise described above. Kelly sessions are simulated hand by hand, so they are slower than the other columns.
+- Card counting and Kelly sizing are simulated for the player role only, and a shoe that reshuffles every hand (`shuffle_every_hand`) leaves nothing to count.
 - The house-edge estimate carries the noise described above; every report prints its 95% range.
 - If you run it as the **house** (`/set role house`), the "player" side is the AI players, and the report shows your result
   as the house.

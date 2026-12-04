@@ -7,9 +7,9 @@ to your money. Pure Python, nothing to install.
 - **Playable:** full blackjack with split, double, surrender, insurance, bots, and a house (dealer) role.
 - **Configurable:** 25 rules, from decks and dealer soft-17 to blackjack payout, all changed in-game with `/set`.
 - **Simulated:** millions of hands with perfect basic strategy give the house edge, risk of going broke and the spread of outcomes.
-- **Card counting:** the same hands replayed by a silent Hi-Lo counter who bets more when the count is high, so you can see how much counting changes the edge.
+- **Card counting:** the same hands replayed by a silent Hi-Lo counter who bets more when the count is high, so you can see how much counting changes the edge, plus **Kelly sizing** (betting a share of your bankroll) as an alternative to a fixed bet spread.
 - **Validated:** the simulated house edge matches published figures for 6 rule sets, within statistical noise ([details](docs/monte-carlo.md#does-it-match-published-figures)).
-- **Tested:** 157 pytest tests, run on Python 3.9-3.13 by GitHub Actions.
+- **Tested:** 166 pytest tests, run on Python 3.9-3.13 by GitHub Actions.
 
 **Jump to:** [Play now](#play-now) - [Rules](#rules) - [Monte Carlo](#monte-carlo-what-could-happen-to-my-money) - [Tests and development](#tests-and-development)
 
@@ -190,13 +190,16 @@ played first to learn how the game behaves, so it changes how trustworthy the ho
     Your result per hand               -$0.028       +$0.067
 ```
 
-**Card counting** is simulated only. The game never shows a count: in a real game you would have to keep it in your head.
+**Card counting and Kelly sizing** are simulated only. The game never shows a count: in a real game you would have to keep it in your head.
 Step 3 replays the *same* real hands with a counter who bets 1 unit normally and up to 8 units when the shoe is rich in tens
 and aces, and shows how far that moves the edge. A positive count of cards left favours the player, so the counter's edge
-turns negative (the player is ahead).
+turns negative (the player is ahead). Step 4 then sizes bets as a share of your bankroll (**Kelly**) and compares flat, spread,
+half Kelly and full Kelly. Kelly needs a deep bankroll: with $1,000 and a $10 minimum it plays like flat betting, so try
+`/set starting_bankroll 10000`.
 
 **Want the full report, the statistics, or the proof it is correct?** See [docs/monte-carlo.md](docs/monte-carlo.md): how to
-read every line, how the noise is calculated, and the comparison with published house-edge figures.
+read every line, how the noise is calculated, and the comparison with published house-edge figures. New to card counting or
+Kelly? Start with [docs/card-counting-and-kelly.md](docs/card-counting-and-kelly.md).
 
 ---
 
