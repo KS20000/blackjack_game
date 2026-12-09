@@ -11,11 +11,14 @@ let resolveReady, rejectReady;
 
 export const engineReady = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
 
-/** Call a function in web_api.py with keyword arguments. Resolves with its JSON result, rejects with its error. */
-export function engine(fn, args = {}) {
+/**
+ * Call a function in web_api.py with keyword arguments. Resolves with its JSON result, rejects with its error.
+ * onProgress(share, step) is called while a long call such as simulate runs.
+ */
+export function engine(fn, args = {}, { onProgress } = {}) {
   const id = nextId++;
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject });
+    pending.set(id, { resolve, reject, onProgress });
     worker.postMessage({ id, fn, args });
   });
 }
@@ -27,6 +30,7 @@ worker.onmessage = ({ data }) => {
     return;
   }
   const call = pending.get(data.id);
+  if ("progress" in data) { call?.onProgress?.(data.progress, data.step); return; }
   pending.delete(data.id);
   data.ok ? call.resolve(data.value) : call.reject(new Error(cleanError(data.error)));
 };

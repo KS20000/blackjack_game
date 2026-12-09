@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T04:45:10+00:00",
+  "generatedAt": "2026-12-09T12:00:00+00:00",
   "title": "Design System: Custom Blackjack",
   "extensions": {
     "colorMeta": {
@@ -270,6 +270,66 @@
       "chip-5000": {
         "role": "tertiary",
         "displayName": "$5,000 Brown Chip"
+      },
+      "series-flat": {
+        "role": "tertiary",
+        "displayName": "Flat Bet Blue",
+        "canonical": "oklch(63.6% 0.168 253.6)",
+        "tonalRamp": [
+          "#000614",
+          "#001f42",
+          "#053d74",
+          "#0c5dac",
+          "#2b81de",
+          "#5da7fe",
+          "#a7cefd",
+          "#e4f0fe"
+        ]
+      },
+      "series-spread": {
+        "role": "tertiary",
+        "displayName": "Count Spread Aqua",
+        "canonical": "oklch(65.2% 0.126 172.7)",
+        "tonalRamp": [
+          "#000805",
+          "#01261d",
+          "#034839",
+          "#056e58",
+          "#0b9679",
+          "#41bc9d",
+          "#7ce1c4",
+          "#beffea"
+        ]
+      },
+      "series-half-kelly": {
+        "role": "tertiary",
+        "displayName": "Half Kelly Violet",
+        "canonical": "oklch(68.3% 0.150 289.3)",
+        "tonalRamp": [
+          "#07001e",
+          "#201346",
+          "#3d3070",
+          "#5d4f9d",
+          "#7f6fcd",
+          "#a393f9",
+          "#c8c2fd",
+          "#eeecfe"
+        ]
+      },
+      "series-full-kelly": {
+        "role": "tertiary",
+        "displayName": "Full Kelly Magenta",
+        "canonical": "oklch(64.1% 0.192 358.4)",
+        "tonalRamp": [
+          "#130006",
+          "#3f011f",
+          "#72043c",
+          "#a0265c",
+          "#d1437f",
+          "#f96da3",
+          "#feb1ca",
+          "#ffe7ee"
+        ]
       }
     },
     "typographyMeta": {
@@ -312,6 +372,14 @@
       "money": {
         "displayName": "Money",
         "purpose": "Bankroll, bets, totals; tabular figures, true minus sign."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The four headline figures of a simulator run; 1.45rem on phones."
+      },
+      "chart-label": {
+        "displayName": "Chart label",
+        "purpose": "Direct labels on chart lines, haloed in the surface colour; axis figures use the same size at regular weight."
       }
     },
     "shadows": [
@@ -359,6 +427,16 @@
         "name": "focus",
         "value": "outline: 3px solid #d4b25a; outline-offset: 2px",
         "purpose": "Global focus ring."
+      },
+      {
+        "name": "popover",
+        "value": "0 12px 28px rgb(0 0 0 / 0.5)",
+        "purpose": "The Exact size fields, which float over the page."
+      },
+      {
+        "name": "chart-tip",
+        "value": "0 6px 18px rgb(0 0 0 / 0.5)",
+        "purpose": "The hover tooltip on charts."
       }
     ],
     "motion": [
@@ -381,6 +459,11 @@
         "name": "deal",
         "value": "260ms, 60ms stagger",
         "purpose": "New cards slide in from upper right with a 9deg turn."
+      },
+      {
+        "name": "progress",
+        "value": "250ms",
+        "purpose": "Simulation progress fill growing left to right."
       },
       {
         "name": "reprint",
@@ -483,6 +566,30 @@
       "description": "Denomination chip used as a bet button.",
       "html": "<button class=\"ds-chip ds-c25\">+$25</button><button class=\"ds-chip ds-c100\">+$100</button>",
       "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-chip{width:3.4rem;height:3.4rem;padding:0;border-radius:50%;border:4px dashed rgb(255 255 255 / 0.85);color:#fff;font:700 0.78rem var(--ui);box-shadow:0 2px 6px rgb(0 0 0 / 0.45);cursor:pointer;transition:transform 120ms var(--ease-out);margin-right:0.5rem;} .ds-chip:hover{transform:translateY(-2px);} .ds-chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px;} .ds-c25{background:#1f7a4c;} .ds-c100{background:#1a1a1a;}"
+    },
+    {
+      "name": "Run Bar",
+      "kind": "nav",
+      "refersTo": "rule-chip-changed",
+      "description": "The simulator's control strip: run size, size note, gold Run button, and the rules in force as chips; a rule changed since the last run gets a gold dot.",
+      "html": "<form class=\"ds-runbar\"><div class=\"ds-seg\"><label><input type=\"radio\" name=\"z\">Quick</label><label><input type=\"radio\" name=\"z\" checked>Standard</label><label><input type=\"radio\" name=\"z\">Deep</label></div><p class=\"ds-note\">10,000 hands per session · 100,000-hand pool · about 15 seconds</p><button type=\"button\" class=\"ds-run\">Run simulation</button><ul class=\"ds-rules\"><li class=\"ds-rc ds-rc-changed\">Blackjack pays 6 to 5</li><li class=\"ds-rc\">Dealer must stand on soft 17</li><li class=\"ds-rc\">No surrender</li></ul></form>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-runbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0.75rem 1.25rem;padding:1rem 1.25rem;background:var(--rail-2);border:1px solid var(--rail-line);border-radius:16px;color:var(--print);font-family:var(--ui);} .ds-seg{display:inline-flex;border:1.5px solid var(--rail-line);border-radius:999px;padding:2px;background:var(--rail);} .ds-seg label{position:relative;padding:0.4rem 1rem;border-radius:999px;cursor:pointer;color:var(--text-2);font-weight:700;font-size:0.95rem;} .ds-seg label:hover{color:var(--print);} .ds-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;} .ds-seg label:has(input:checked){background:var(--print);color:var(--ink);} .ds-seg label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:1px;} .ds-note{margin:0;color:var(--text-2);font-size:0.9rem;font-variant-numeric:tabular-nums;} .ds-run{min-height:2.75rem;min-width:11rem;padding:0.55rem 1.25rem;border:0;border-radius:999px;background:var(--gold);color:var(--ink);font:700 1rem/1.5 var(--ui);box-shadow:0 2px 8px rgb(0 0 0 / 0.35);cursor:pointer;transition:background-color 160ms var(--ease-out),transform 120ms var(--ease-out);} .ds-run:hover{background:#e2c26c;} .ds-run:active{transform:translateY(1px);} .ds-run:focus-visible{outline:3px solid var(--gold);outline-offset:2px;} .ds-rules{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0.4rem 0.75rem;list-style:none;margin:0;padding:0.75rem 0 0;border-top:1px solid var(--rail-line);} .ds-rc{padding:0.15rem 0.7rem;border:1px solid var(--rail-line);border-radius:999px;font-size:0.85rem;color:var(--text-2);white-space:nowrap;} .ds-rc-changed{border-color:var(--gold);color:var(--print);} .ds-rc-changed::before{content:'';display:inline-block;width:0.45rem;height:0.45rem;margin-right:0.4rem;border-radius:50%;background:var(--gold);vertical-align:0.1em;}"
+    },
+    {
+      "name": "Run Column",
+      "kind": "custom",
+      "refersTo": "run-column",
+      "description": "Signature: a run printed on a slab of felt, four tabular figures with their noise and change since the last run, broke in loss red, above a fan chart with a gold median.",
+      "html": "<article class=\"ds-run-col\"><h2>This run</h2><p class=\"ds-sub\">Blackjack pays: 3:2 → 6:5</p><dl class=\"ds-figs\"><div><dt>House edge</dt><dd><span class=\"ds-v\">1.98%</span><span class=\"ds-s\">±0.71%</span><span class=\"ds-d\">+2.11 pts, real</span></dd></div><div><dt>Typical ending</dt><dd><span class=\"ds-v\">$4</span><span class=\"ds-s\">from $1,000</span><span class=\"ds-d\">−$1,076</span></dd></div><div><dt>Finished ahead</dt><dd><span class=\"ds-v\">3%</span><span class=\"ds-d\">−48 pts</span></dd></div><div><dt>Went broke</dt><dd><span class=\"ds-v ds-bad\">91%</span><span class=\"ds-d\">+57 pts</span></dd></div></dl><svg viewBox=\"0 0 300 90\" class=\"ds-fan\" role=\"img\" aria-label=\"Bankroll over 10,000 hands\"><path d=\"M10 40L290 10L290 85L10 45Z\" class=\"ds-band\"/><path d=\"M10 42L80 30L150 55L220 48L290 70\" class=\"ds-sess\"/><line x1=\"10\" x2=\"290\" y1=\"42\" y2=\"42\" class=\"ds-start\"/><path d=\"M10 42L80 52L150 66L220 78L290 84\" class=\"ds-med\"/></svg></article>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-run-col{background:var(--felt);border:10px solid #2e231a;border-radius:24px;box-shadow:inset 0 0 0 2px #a8883a,inset 0 10px 40px rgb(0 0 0 / 0.35);padding:1.1rem 1.4rem 1rem;color:var(--print);font-family:var(--ui);} .ds-run-col h2{margin:0;font:700 1.05rem var(--display);letter-spacing:0.14em;text-transform:uppercase;color:#e2c26c;} .ds-sub{margin:0.1rem 0 0;color:var(--print-2);font-size:0.9rem;} .ds-figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.75rem;margin:0.9rem 0 0.5rem;} .ds-figs dt{color:var(--print-2);font-size:0.85rem;} .ds-figs dd{margin:0;display:grid;font-variant-numeric:tabular-nums;} .ds-v{font-size:1.75rem;font-weight:700;line-height:1.15;} .ds-bad{color:var(--red-text);} .ds-s{color:var(--print-2);font-size:0.85rem;} .ds-d{font-size:0.85rem;font-weight:700;} .ds-fan{display:block;width:100%;height:auto;} .ds-band{fill:var(--print);fill-opacity:0.1;} .ds-sess{fill:none;stroke:var(--print);stroke-opacity:0.28;stroke-width:1.25;} .ds-start{stroke:var(--print);stroke-opacity:0.7;stroke-dasharray:5 5;} .ds-med{fill:none;stroke:var(--gold);stroke-width:3;stroke-linejoin:round;}"
+    },
+    {
+      "name": "Sim Panel",
+      "kind": "card",
+      "refersTo": "sim-panel",
+      "description": "Rail panel that opens with a one-sentence answer, then the explanation, the bet-sizing series legend and a tabular comparison table.",
+      "html": "<section class=\"ds-sim\"><h2>How much should you bet?</h2><p class=\"ds-ans\">Flat bet gave the best typical ending here ($1,080).</p><ul class=\"ds-legend\"><li><span style=\"background:#338ced\"></span>Flat bet</li><li><span style=\"background:#00a888\"></span>Count spread</li><li><span style=\"background:#9887ef\"></span>Half Kelly</li><li><span style=\"background:#e24d8b\"></span>Full Kelly</li></ul><table class=\"ds-table\"><thead><tr><td></td><th scope=\"col\">Flat bet</th><th scope=\"col\">Half Kelly</th></tr></thead><tbody><tr><th scope=\"row\">Typical ending</th><td>$1,080</td><td>$1,012</td></tr><tr><th scope=\"row\">Went broke</th><td>34.0%</td><td>38.2%</td></tr></tbody></table></section>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-sim{background:var(--rail-2);border:1px solid var(--rail-line);border-radius:16px;padding:1.25rem 1.4rem;color:var(--text-2);font-family:var(--ui);} .ds-sim h2{margin:0 0 0.6rem;font:700 0.95rem var(--display);letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);} .ds-ans{margin:0 0 0.75rem;color:var(--print);font-size:1.1rem;max-width:80ch;} .ds-legend{display:flex;flex-wrap:wrap;gap:0.25rem 1.25rem;list-style:none;padding:0;margin:0 0 0.5rem;color:var(--print);font-size:0.9rem;} .ds-legend li{display:flex;align-items:center;gap:0.45rem;} .ds-legend span{display:inline-block;width:1.25rem;height:3px;border-radius:2px;} .ds-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:0.95rem;} .ds-table th,.ds-table td{padding:0.45rem 0.75rem;text-align:right;border-bottom:1px solid var(--rail-line);color:var(--print);} .ds-table th[scope=row]{text-align:left;font-weight:400;color:var(--text-2);} .ds-table thead th{font-weight:700;}"
     }
   ],
   "narrative": {
@@ -508,7 +615,17 @@
       },
       {
         "name": "The Contrast On Felt Rule",
-        "body": "Text on baize is cream (#efe3c2) or faded print (#cfc4a3). Gold on baize measures only 4.05:1, so gold lettering on the felt must render at large-text size (24px+, or 18.66px+ bold) or be decorative linework.",
+        "body": "Text on baize is cream (#efe3c2) or faded print (#cfc4a3). Table Gold on baize measures only 4.05:1, so it is kept for linework and rings there; gold lettering on the felt uses Felt Gold (#e2c26c, 4.78:1).",
+        "section": "colors"
+      },
+      {
+        "name": "The Series Stay On The Rail Rule",
+        "body": "The four bet-sizing colours appear only on rail panels and only for the four bet-sizing methods, in fixed order. They never go on the felt, where none of them reaches 3:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gold Median Rule",
+        "body": "On a chart, gold is the typical (median) session, the money you are most likely to end with: solid for this run, dashed for the last run. Every other mark is cream, Rail Secondary, a series colour, or red for sessions that went broke.",
         "section": "colors"
       },
       {
@@ -519,6 +636,11 @@
       {
         "name": "The Engraving Is For Lettering Rule",
         "body": "Cinzel never sets a sentence, a control, or a number the visitor must read precisely.",
+        "section": "typography"
+      },
+      {
+        "name": "The Show The Noise Rule",
+        "body": "A house edge, an expected result or a counting gain is never printed without its 95% range (as \"±\" or \"give or take\"), and a change in the house edge between two runs is labelled real or noise.",
         "section": "typography"
       },
       {
@@ -534,7 +656,10 @@
       "Do set every amount in tabular figures with a true minus sign.",
       "Do draw suits as the shared SVG symbols and give every card a spoken name (\"Ace of spades\").",
       "Do keep felt text cream or faded print; reserve gold lettering on felt for large sizes.",
-      "Do say plainly that this is a simulator with no real money."
+      "Do say plainly that this is a simulator with no real money.",
+      "Do show each simulator run beside the previous one and open every section with a one-sentence answer.",
+      "Do print every house edge, expected result and counting gain with its 95% range, and label an edge change real or noise.",
+      "Do give every chart a hover crosshair and tooltip, a spoken summary, and the same numbers in a table or figure set."
     ],
     "donts": [
       "Don't hide the rules in force behind a settings menu or modal.",
@@ -543,7 +668,8 @@
       "Don't use chip colours for anything but chips.",
       "Don't set sentences, controls or numbers in Cinzel.",
       "Don't add shadows to flat rail panels unless they stick over scrolling content.",
-      "Don't show deposits, odds offers, or anything that reads as real-money gambling."
+      "Don't show deposits, odds offers, or anything that reads as real-money gambling.",
+      "Don't put the bet-sizing series colours on the felt or use them for anything but the four bet-sizing methods."
     ]
   }
 }

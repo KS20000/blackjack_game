@@ -83,13 +83,85 @@
     </section>
 
     <!-- SIMULATOR (phase 4 grows this into the full Monte Carlo page) -->
-    <section id="view-simulator" class="view simulator" aria-labelledby="sim-title" hidden>
-      <h1 id="sim-title">Quick simulation</h1>
-      <p>Plays 10,000 real hands by basic strategy under the house rules you set on the Table page, then replays them as
-        1,000 imaginary sessions of 1,000 hands each, from your starting bankroll and flat bet.</p>
-      <button id="run" type="button" class="btn btn--primary" disabled>Run simulation</button>
-      <p id="sim-status" role="status"></p>
-      <dl id="results" hidden></dl>
+    <section id="view-simulator" class="view simulator" aria-labelledby="sim-head-title" hidden>
+      <form id="sim-form" class="runbar" novalidate>
+        <fieldset class="runbar-size">
+          <legend class="visually-hidden">Run size</legend>
+          <div class="segments">
+            <label><input type="radio" name="sim-size" value="quick">Quick</label>
+            <label><input type="radio" name="sim-size" value="standard" checked>Standard</label>
+            <label><input type="radio" name="sim-size" value="deep">Deep</label>
+          </div>
+        </fieldset>
+        <div class="runbar-text">
+          <p id="sim-size" class="runbar-note"></p>
+          <p id="sim-status" class="sim-status" role="status"></p>
+        </div>
+        <details class="runbar-exact">
+          <summary>Exact size</summary>
+          <div class="runbar-fields">
+            <label>Hands per session <input id="sim-hands" type="number" min="1000" max="100000" step="1000" inputmode="numeric"></label>
+            <label>Real hands in the pool <input id="sim-pool" type="number" min="10000" max="1000000" step="10000" inputmode="numeric"></label>
+          </div>
+        </details>
+        <button id="run" type="submit" class="btn btn--primary" disabled>Run simulation</button>
+        <div class="runbar-rules">
+          <h2 class="visually-hidden">Rules in force</h2>
+          <ul id="sim-rules" class="rule-chips"></ul>
+          <button id="sim-more" type="button" class="chip-more" aria-expanded="false" hidden></button>
+          <a href="#lobby">Edit rules</a>
+        </div>
+        <div id="sim-progress" class="sim-progress" hidden>
+          <div id="sim-bar" class="sim-bar" role="progressbar" aria-label="Simulation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        </div>
+      </form>
+      <p id="sim-error" class="sim-error" role="alert"></p>
+
+      <header class="sim-head">
+        <h1 id="sim-head-title" tabindex="-1">What these rules do to your money</h1>
+        <p id="sim-verdict">Pick a size and run. The engine plays real hands by basic strategy under your house rules, then
+          replays them as up to 1,000 imaginary sessions from your starting bankroll. Change a rule and run again to see what it did.</p>
+      </header>
+
+      <div id="sim-results" hidden>
+        <div id="runs" class="runs"></div>
+
+        <div class="sim-sections">
+          <section id="sim-count" class="sim-panel sim-panel--wide" aria-labelledby="sim-count-title">
+            <h2 id="sim-count-title">Does counting cards help?</h2>
+            <p id="sim-count-answer" class="sim-answer"></p>
+            <p id="sim-count-how"></p>
+            <div id="sim-count-table"></div>
+          </section>
+          <section id="sim-bet" class="sim-panel sim-panel--wide" aria-labelledby="sim-bet-title">
+            <h2 id="sim-bet-title">How much should you bet?</h2>
+            <p id="sim-bet-answer" class="sim-answer"></p>
+            <div id="sim-bet-chart" class="bet-chart"></div>
+            <p id="sim-bet-how"></p>
+            <div id="sim-bet-table"></div>
+          </section>
+          <section class="sim-panel" aria-labelledby="sim-ended-title">
+            <h2 id="sim-ended-title">Where the sessions ended</h2>
+            <p id="sim-ended-text"></p>
+            <div id="sim-hist" class="hist"></div>
+            <div id="sim-ended-table"></div>
+          </section>
+          <section class="sim-panel" aria-labelledby="sim-game-title">
+            <h2 id="sim-game-title">The game itself</h2>
+            <div id="sim-game"></div>
+          </section>
+          <p id="sim-house-note" class="sim-panel sim-panel--wide" hidden>Counting and bet sizing are about how a player bets, so they are left out while you play as the house.</p>
+          <section class="sim-panel sim-panel--wide sim-notes" aria-labelledby="sim-notes-title">
+            <h2 id="sim-notes-title">How to read this</h2>
+            <ul>
+              <li>The house edge is small per hand but charged on every hand, so long sessions drift downhill while short ones are mostly luck.</li>
+              <li>Every edge is measured from real hands, so it carries noise: the ± figure is its 95% range. A Deep run shrinks it.</li>
+              <li>Sessions are built by drawing hands at random from the pool. Hands are treated as separate bets in a row; several hands in one round share a dealer, so real swings can be a little bigger.</li>
+              <li>A simulator for learning: no real money, no wagering.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
     </section>
   </main>
 

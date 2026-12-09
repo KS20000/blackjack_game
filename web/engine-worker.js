@@ -3,6 +3,7 @@
 //
 // Messages in:  { id, fn, args }   fn is a function name in web_api.py, args a plain object of keyword arguments
 // Messages out: { id, ok: true, value } or { id, ok: false, error }
+//               { id, progress, step } while a long call (simulate) runs: progress is 0 to 1
 //               { ready: true } once Python and the engine have loaded
 
 const PYODIDE_VERSION = "v314.0.8";
@@ -27,6 +28,7 @@ ready.then(() => postMessage({ ready: true }),
 onmessage = async ({ data: { id, fn, args } }) => {
   try {
     const { api } = await ready;
+    self.currentId = id;                                      // web_api reads it to tag progress messages
     const json = api.call(fn, JSON.stringify(args || {}));   // JSON both ways: no Python objects leak into JS
     postMessage({ id, ok: true, value: JSON.parse(json) });
   } catch (err) {

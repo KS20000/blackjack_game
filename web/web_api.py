@@ -8,7 +8,7 @@ string, so the JavaScript side never has to touch Python objects.
 CONTENTS (press Ctrl+F and search the section name):
   SECTION 1: ENTRY POINT AND RULES   call(), info(), check_rules()
   SECTION 2: PLAYING A GAME          new_game(), answer(), end_game()
-  SECTION 3: SIMULATION              quick_montecarlo()
+  SECTION 3: SIMULATION              simulate(), quick_montecarlo()
 
 How play works without changing the engine: game.py asks for input through
 con.ask() and waits for the answer, which a web page cannot do. So the page
@@ -21,6 +21,7 @@ cards, so the round simply continues where it left off.
 """
 import copy
 import json
+import math
 import random
 import re
 import sys
@@ -286,8 +287,98 @@ def rules_text(changes=None):
 # =====================================================================
 # SECTION 3: SIMULATION
 # =====================================================================
+PRESETS = {"quick": (1_000, 20_000), "standard": (10_000, 100_000), "deep": (10_000, 1_000_000)}
+# How long each step takes, roughly, as a share of a whole run (used only for the progress bar).
+_WEIGHTS = {"player": {"measure": 0.15, "flat": 0.1, "spread": 0.1, "half": 0.325, "full": 0.325},
+            "house": {"measure": 0.6, "flat": 0.4}}
+
+
+def _progress_reporter(role):
+    """
+    In the browser, post {progress, step} to the page while a run is going (engine-worker.js sets js.currentId).
+    In normal Python (the tests) there is no `js` module, so it does nothing.
+    """
+    try:
+        import js
+    except ImportError:
+        return None
+    weights = _WEIGHTS[role]
+    order = list(weights)
+    last = [-1]
+
+    def report(step, share):
+        done = sum(weights[s] for s in order[:order.index(step)]) + weights[step] * share
+        pct = int(done * 100)
+        if pct != last[0]:
+            last[0] = pct
+            js.postMessage(js.JSON.parse(json.dumps({"id": js.currentId, "progress": done, "step": step})))
+    return report
+
+
+def _band(paths, q):
+    """The q-th quantile (0 to 1) of every column of equal-length paths: one line through the sessions."""
+    return [round(sorted(col)[int(q * (len(col) - 1))], 2) for col in zip(*paths)]
+
+
+def _histogram(finals, bins=24):
+    lo, hi = min(finals), max(finals)
+    step = (hi - lo) / bins or 1
+    counts = [0] * bins
+    for f in finals:
+        counts[min(int((f - lo) / step), bins - 1)] += 1
+    return {"lo": lo, "step": step, "counts": counts}
+
+
+def _session_noise(finals, ahead, broke):
+    """
+    95% ranges for the session figures: the median from the order statistics around it, and the two shares from the
+    binomial standard error. They say how much these figures move from run to run with this many sessions.
+    """
+    n = len(finals)
+    fs = sorted(finals)
+    k = 1.96 * math.sqrt(n) / 2
+    share = lambda p: 1.96 * math.sqrt(max(p * (1 - p), 0) / n)
+    return {"median": [fs[max(0, int(n / 2 - k))], fs[min(n - 1, int(n / 2 + k))]], "ahead": share(ahead), "broke": share(broke)}
+
+
+def simulate(hands=10_000, pool=100_000, changes=None, seed=None):
+    """
+    The whole Monte Carlo report (montecarlo.run, the same as /montecarlo in the CLI) for the simulator page,
+    plus what its charts need: sample sessions, the median and 5%/95% lines, and where sessions ended.
+    """
+    rules = _rules(changes)
+    error = montecarlo.validate(rules, hands, pool)
+    if error:
+        raise ValueError(error[0].upper() + error[1:])
+    res = montecarlo.run(rules, hands, pool=pool, seed=seed, keep_paths=True, progress=_progress_reporter(rules.role))
+    paths = res["paths"]
+    flat = paths["flat"]
+    keep = ("role", "hands", "bankroll", "bet", "sessions", "pool", "win", "lose", "edge", "ci", "per_hand",
+            "exp_range", "mean_final", "mean_low", "mean_high", "ahead", "broke", "secs")
+    out = {k: res[k] for k in keep}
+    out["rules"] = res["rules"]
+    end, low, high, broke = res["real"]
+    out["real"] = {"end": end, "low": low, "high": high, "broke": broke}
+    out["pct"] = {str(k): v for k, v in res["pct"].items()}
+    out["noise"] = _session_noise(res["finals"], res["ahead"], res["broke"])
+    out["hist"] = _histogram(res["finals"])
+    out["paths"] = {"every": paths["every"], "sample": [[round(x, 2) for x in p] for p in flat[:20]],
+                    "median": _band(flat, 0.5), "p5": _band(flat, 0.05), "p95": _band(flat, 0.95)}
+    c = res["count"]
+    if c:
+        out["count"] = {k: c[k] for k in ("edge", "ci", "avg_bet", "raised", "per_hand", "gain", "gain_ci",
+                                          "median", "mean_final", "ahead", "broke", "p5", "kelly", "kelly_model")}
+        out["count"]["spread"] = sorted(montecarlo.SPREAD)
+        out["count"]["lines"] = {k: {"median": _band(paths[k], 0.5), "p5": _band(paths[k], 0.05)}
+                                 for k in ("flat", "spread", "half", "full")}
+    else:
+        out["count"] = None
+    out["min_bet"], out["max_bet"] = rules.min_bet, rules.max_bet
+    return json.dumps(out)
+
+
 def quick_montecarlo(hands=1000, pool=10_000, seed=None, changes=None):
-    """A small Monte Carlo run: enough to show the engine works in the browser."""
+    """A small Monte Carlo run with only the headline numbers (kept for scripts; the page uses simulate)."""
     res = montecarlo.run(_rules(changes), hands, pool=pool, seed=seed)
     keep = ("hands", "bankroll", "bet", "sessions", "pool", "win", "lose",
             "edge", "ci", "per_hand", "ahead", "broke", "secs")
@@ -296,4 +387,4 @@ def quick_montecarlo(hands=1000, pool=10_000, seed=None, changes=None):
     return json.dumps(out)
 
 
-PUBLIC = {f.__name__: f for f in (info, check_rules, new_game, answer, end_game, rules_text, quick_montecarlo)}
+PUBLIC = {f.__name__: f for f in (info, check_rules, new_game, answer, end_game, rules_text, simulate, quick_montecarlo)}

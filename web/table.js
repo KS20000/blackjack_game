@@ -1,7 +1,7 @@
 // table.js - the table you play at. Draws whatever state web_api.py sends and turns clicks and keys into answers.
 
 import { engine } from "./engine.js";
-import { drawLayout, feltLines } from "./layout.js";
+import { drawLayout, ruleItems } from "./layout.js";
 import { cardEl, cardName, inlineCard, chipStack, chipValues, chipClass, money, signed } from "./cards.js";
 
 const MOVES = { h: "Hit", s: "Stand", d: "Double", p: "Split", r: "Surrender" };
@@ -195,6 +195,7 @@ export function createTable({ onLeave, onBank }) {
     $("play-error").textContent = state.error ? (state.error === "Invalid bet." ? `Bets here are ${money(q.min)} to ${money(q.max)}.` : state.error) : "";
     row.replaceChildren();
     const summary = roundSummary();
+    prompt.classList.toggle("visually-hidden", q.kind === "move");   // the gold ring already shows whose turn it is; screen readers still hear it
 
     if (q.kind === "bet") {
       prompt.textContent = `${summary}${q.of > 1 ? `Bet for hand ${q.hand} of ${q.of}` : "Place your bet"} (${money(q.min)} to ${money(q.max)}).`;
@@ -257,17 +258,9 @@ export function createTable({ onLeave, onBank }) {
   }
 
   function drawRules() {
-    const items = feltLines(rules).slice(0, 3);   // the three big printed lines; the small print is listed below
-    items.push(`${rules.decks} ${rules.decks === 1 ? "deck" : "decks"}, reshuffled at ${rules.shuffle_every_hand ? "every round" : `${rules.penetration}%`}`);
-    items.push(rules.surrender === "late" ? "Late surrender allowed" : "No surrender");
-    items.push(rules.double_on === "any" ? "Double on any two cards" : `Double on ${rules.double_on} only`);
-    items.push(rules.max_splits ? `Split up to ${rules.max_splits} time${rules.max_splits > 1 ? "s" : ""}${rules.double_after_split ? ", double after split" : ""}` : "No splitting");
-    if (rules.dealer_peeks) items.push("Dealer peeks for blackjack");
-    if (rules.dealer_22_pushes) items.push("Dealer 22 pushes");
-    if (rules.five_card_charlie) items.push("Five-card Charlie wins");
-    items.push(`Bets ${money(rules.min_bet)} to ${money(rules.max_bet)}`);
-    $("rule-list").replaceChildren(...items.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+    $("rule-list").replaceChildren(...ruleItems(rules).map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
   }
+
 
   function show(next) {
     state = next;

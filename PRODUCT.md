@@ -58,11 +58,11 @@ a static house-edge table cannot truthfully claim both.
 - **Monte Carlo**: house edge with its 95% noise range, win/lose/push rates, bankroll percentiles across imaginary
   sessions, chance of finishing ahead or going broke, comparison with the previous run, Hi-Lo counting with a bet spread,
   and half/full Kelly sizing. Pool 10,000 to 1,000,000 hands; session length 1,000 to 100,000 hands.
-- **Charts**: the CLI makes matplotlib PNGs (bankroll paths, final bankroll, bet sizing); the website will draw these in
-  the browser instead.
+- **Charts**: the CLI makes matplotlib PNGs (bankroll paths, final bankroll, bet sizing); the website draws the same
+  three in the browser.
 - **Basic-strategy chart** available for the current rules (`strategy.chart`).
-- Built: engine loading, the house-rules lobby, and the table with every CLI move, AI players, several hands and the
-  house role. Still to come: the full Monte Carlo page and polish.
+- Built: engine loading, the house-rules lobby, the table with every CLI move, AI players, several hands and the
+  house role, and the Monte Carlo page (the CLI's whole report, each run beside the previous one). Still to come: polish.
 - Undecided: whether game state or past runs persist between visits; whether to show counting during play (the CLI
   deliberately never shows a count).
 
@@ -77,7 +77,7 @@ a static house-edge table cannot truthfully claim both.
 ## Evidence on Hand
 
 - Validation against published house-edge figures for six rule sets: `docs/monte-carlo.md`, `tests/validate_house_edge.py`.
-- 199 pytest tests run on Python 3.10-3.14 in GitHub Actions.
+- 205 pytest tests run on Python 3.10-3.14 in GitHub Actions.
 - Guides: `docs/how-to-play.md`, `docs/rules.md`, `docs/monte-carlo.md`, `docs/card-counting-and-kelly.md`.
 - Example charts: `docs/images/bankroll-paths.png`, `final-bankroll.png`, `bet-sizing.png`.
 - Source: https://github.com/KS20000/blackjack_game

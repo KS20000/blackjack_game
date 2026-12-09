@@ -27,6 +27,9 @@ const HINTS = {
   double_after_split: "", resplit_aces: "", min_bet: "", max_bet: "",
 };
 const CHOICE_LABELS = { player: "Player", house: "House", none: "None", late: "Late", any: "Any two", rank: "Rank", value: "Value" };
+/** A rule's name and a value as the sheet words them (the simulator lists what changed between runs). */
+export const ruleLabel = (name) => (LABELS[name] || name).replace(/ \(.*\)$/, "");
+export const valueLabel = (v) => (v === true ? "on" : v === false ? "off" : typeof v === "number" ? v.toLocaleString("en-US") : CHOICE_LABELS[v] || v);
 const titleCase = (s) => s.toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase());
 
 /** The engine's /set messages mention CLI commands and rule ids: say the same thing in the sheet's words. */

@@ -47,6 +47,21 @@ export function feltLines(r) {
   return [`Blackjack pays ${payout}`, dealer, insurance, small.slice(0, half).join(" · "), small.slice(half).join(" · ")];
 }
 
+/** The rules in force as short lines: the three printed on the felt, then the small print. Used by the table and the simulator. */
+export function ruleItems(r) {
+  const money = (x) => `$${x.toLocaleString("en-US")}`;
+  const items = feltLines(r).slice(0, 3);
+  items.push(`${r.decks} ${r.decks === 1 ? "deck" : "decks"}, reshuffled at ${r.shuffle_every_hand ? "every round" : `${r.penetration}%`}`);
+  items.push(r.surrender === "late" ? "Late surrender allowed" : "No surrender");
+  items.push(r.double_on === "any" ? "Double on any two cards" : `Double on ${r.double_on} only`);
+  items.push(r.max_splits ? `Split up to ${r.max_splits} time${r.max_splits > 1 ? "s" : ""}${r.double_after_split ? ", double after split" : ""}` : "No splitting");
+  if (r.dealer_peeks) items.push("Dealer peeks for blackjack");
+  if (r.dealer_22_pushes) items.push("Dealer 22 pushes");
+  if (r.five_card_charlie) items.push("Five-card Charlie wins");
+  items.push(`Bets ${money(r.min_bet)} to ${money(r.max_bet)}`);
+  return items;
+}
+
 function arcPath(cy, yMid, halfWidth) {
   const r = yMid - cy;
   const y = cy + Math.sqrt(r * r - halfWidth * halfWidth);

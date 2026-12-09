@@ -79,17 +79,20 @@ def validate(rules, hands, pool=POOL_HANDS):
 # =====================================================================
 # SECTION 2: STEP 1 - MEASURE THE GAME
 # =====================================================================
-def measure_game(rules, pool, with_counts=False):
+def measure_game(rules, pool, with_counts=False, progress=None):
     """
     Play real rounds on auto-pilot (basic strategy, flat bet) until `pool` hands are recorded.
     Returns a list with each hand's result in bet units (+1.5 = blackjack paid 3:2, -1 = lost one bet, ...).
     With with_counts=True it returns (results, true_counts): the Hi-Lo true count just before each hand was bet.
+    progress = optional function called now and then with the share of the pool measured so far (0 to 1).
     """
     g = Game(rules, NullConsole(), auto=True)
     g.bank = 1e15                      # never run out of money while measuring
     g.log = []                         # ask the engine to record every measured hand
     while len(g.log) < pool:
         g.round()
+        if progress and g.rounds % 500 == 0:
+            progress(len(g.log) / pool)
     return (g.log[:pool], g.log_tc[:pool]) if with_counts else g.log[:pool]
 
 
@@ -104,7 +107,7 @@ def _trace_every(hands):
     return max(1, hands // TRACE_POINTS)
 
 
-def replay_sessions(results, hands, bankroll, bet, sessions, sign, units=None, trace=None):
+def replay_sessions(results, hands, bankroll, bet, sessions, sign, units=None, trace=None, progress=None):
     """
     Build `sessions` imaginary sessions of `hands` hands by random draws from `results`.
     sign = +1 if you are the player, -1 if you are the house (you win what the players lose).
@@ -113,13 +116,16 @@ def replay_sessions(results, hands, bankroll, bet, sessions, sign, units=None, t
     trace = optional list: every session's bankroll after every `trace_every` hands is appended to it as a list
     (see _trace_every); a session that went broke stays at its last value. Only used to draw charts.
     Returns (finals, lows, highs, broke_count). A session ends early if you cannot cover a bet.
+    progress = optional function called after every 20th session with the share done (0 to 1).
     """
     counts = Counter(zip(results, units if units is not None else repeat(1)))
     values = [sign * u * m * bet for u, m in counts]        # each distinct (result, bet size), in dollars to you
     cum = list(accumulate(counts.values()))                  # cumulative weights for fast drawing
     total = cum[-1]
     finals, lows, highs, broke = [], [], [], 0
-    for _ in range(sessions):
+    for s in range(sessions):
+        if progress and s % 20 == 0:
+            progress(s / sessions)
         draws = [values[bisect(cum, random.random() * total)] for _ in range(hands)]
         path = list(accumulate(draws, initial=bankroll))     # bankroll after every hand
         if min(path) < bet:                                  # went broke at some point
@@ -138,20 +144,22 @@ def replay_sessions(results, hands, bankroll, bet, sessions, sign, units=None, t
 # =====================================================================
 # SECTION 4: RUN IT
 # =====================================================================
-def replay_kelly(results, fractions, hands, bankroll, sessions, min_bet, max_bet, trace=None):
+def replay_kelly(results, fractions, hands, bankroll, sessions, min_bet, max_bet, trace=None, progress=None):
     """
     Like replay_sessions, but every bet is a fraction of the CURRENT bankroll (Kelly sizing), so the hands must be
     played one after another. fractions[i] is the share of the bankroll to bet on hand i (0 = no edge: bet the minimum).
     Each bet is rounded to whole dollars, kept between min_bet and max_bet, and never more than the bankroll.
     A session ends if the bankroll cannot cover min_bet. Returns (finals, lows, highs, broke_count, average_bet).
-    trace works as in replay_sessions.
+    trace and progress work as in replay_sessions.
     """
     every = _trace_every(hands)
     counts = Counter(zip(results, fractions))
     pairs = list(counts)
     cum = list(accumulate(counts.values()))
     finals, lows, highs, broke, wagered, played = [], [], [], 0, 0.0, 0
-    for _ in range(sessions):
+    for s in range(sessions):
+        if progress and s % 20 == 0:
+            progress(s / sessions)
         bank = low = high = bankroll
         points = [bank] if trace is not None else None
         for i, (u, f) in enumerate(random.choices(pairs, cum_weights=cum, k=hands), 1):
@@ -179,13 +187,16 @@ def _percentile(sorted_list, p):
     return sorted_list[int(p * (len(sorted_list) - 1))]
 
 
-def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None, keep_paths=False):
+def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None, keep_paths=False, progress=None):
     """
     Run both steps for the CURRENT rules and return every number in one dictionary.
     Your bankroll is the starting_bankroll rule and your bet is the flat_bet rule.
     keep_paths=True also keeps every session's bankroll over time (for plot.py): res["paths"]["flat" / "spread" /
     "half" / "full"] is a list of sessions, each a list of bankrolls after every res["paths"]["every"] hands.
+    progress = optional function(step, share): step is "measure", "flat", "spread", "half" or "full", share is 0 to 1.
+    The website uses it to show a progress bar; the CLI leaves it out.
     """
+    step = (lambda name: (lambda share: progress(name, share))) if progress else (lambda name: None)
     bankroll, bet = rules.starting_bankroll, rules.flat_bet
     sessions = sessions or max(100, min(1000, DRAW_BUDGET // hands))
     pool = max(pool, hands)
@@ -194,7 +205,7 @@ def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None, keep_paths=Fals
     sign = -1 if rules.role == "house" else 1
     t0 = time.perf_counter()
 
-    results, tcs = measure_game(rules, pool, with_counts=True)                    # STEP 1
+    results, tcs = measure_game(rules, pool, with_counts=True, progress=step("measure"))   # STEP 1
     n = len(results)
     mean = sum(results) / n                                  # average result per hand, in bet units
     sd = math.sqrt(max(sum(u * u for u in results) / n - mean * mean, 0))
@@ -207,9 +218,10 @@ def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None, keep_paths=Fals
 
     traces = {k: [] for k in ("flat", "spread", "half", "full")} if keep_paths else None
     finals, lows, highs, broke = replay_sessions(results, hands, bankroll, bet, sessions, sign,
-                                                 trace=traces["flat"] if traces else None)  # STEP 2
+                                                 trace=traces["flat"] if traces else None,
+                                                 progress=step("flat"))                                # STEP 2
     fs = sorted(finals)
-    count = _counting(rules, results, tcs, hands, bankroll, bet, sessions, traces) if sign == 1 else None   # STEP 3
+    count = _counting(rules, results, tcs, hands, bankroll, bet, sessions, traces, step) if sign == 1 else None   # STEP 3
     return {
         "rules": dict(vars(rules)), "role": rules.role,
         "hands": hands, "bankroll": bankroll, "bet": bet, "sessions": sessions, "pool": n,
@@ -229,7 +241,7 @@ def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None, keep_paths=Fals
 # =====================================================================
 # SECTION 5: THE REPORTS
 # =====================================================================
-def _counting(rules, results, tcs, hands, bankroll, bet, sessions, traces=None):
+def _counting(rules, results, tcs, hands, bankroll, bet, sessions, traces=None, step=lambda name: None):
     """
     STEP 3: the same real hands, but a silent Hi-Lo counter bets more when the true count is high.
     Returns the counter's edge per dollar wagered, its sessions, and how much it gains over flat betting.
@@ -244,7 +256,7 @@ def _counting(rules, results, tcs, hands, bankroll, bet, sessions, traces=None):
     extra_mean = sum(extra) / n
     extra_sd = math.sqrt(max(sum(x * x for x in extra) / n - extra_mean ** 2, 0))
     finals, lows, highs, broke = replay_sessions(results, hands, bankroll, bet, sessions, 1, units,
-                                                 traces["spread"] if traces else None)
+                                                 traces["spread"] if traces else None, step("spread"))
     fs = sorted(finals)
     mean = sum(results) / n
     variance = max(sum(u * u for u in results) / n - mean * mean, 1e-9)
@@ -252,7 +264,7 @@ def _counting(rules, results, tcs, hands, bankroll, bet, sessions, traces=None):
     for name, share in (("half", 0.5), ("full", 1.0)):
         fracs = [share * max(mean + EDGE_PER_COUNT * round(tc), 0) / variance for tc in tcs]
         kf, _, _, kbroke, kavg = replay_kelly(results, fracs, hands, bankroll, sessions, rules.min_bet, rules.max_bet,
-                                              traces[name] if traces else None)
+                                              traces[name] if traces else None, step(name))
         ks = sorted(kf)
         kelly[name] = {"avg_bet": kavg, "p5": _percentile(ks, 0.05), "median": _percentile(ks, 0.5),
                        "ahead": sum(f > bankroll for f in kf) / sessions, "broke": kbroke / sessions}

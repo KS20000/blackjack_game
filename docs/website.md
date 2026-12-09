@@ -11,13 +11,14 @@ The website runs the **same Python engine** as the command-line game, inside the
 | `web/app.js` | Starts everything and switches between the lobby, the table and the simulator |
 | `web/lobby.js` | The house-rules sheet: one control per rule in `rules.py`, checked by the engine as you change it |
 | `web/table.js` | The table: draws the state the engine sends, turns clicks and keys (H, S, D, P, R, Enter) into answers |
+| `web/simulator.js` | The Monte Carlo page: Quick / Standard / Deep or an exact size, a progress bar, each run beside the previous one with what changed and whether it beats the noise, and the charts |
 | `web/layout.js` | Prints the rules along the felt's arcs; changing a rule reprints only that line |
 | `web/cards.js` | Cards, chips and money formatting |
-| `web/engine.js` | `engine("new_game", {...})` calls a Python function and returns its JSON result |
+| `web/engine.js` | `engine("new_game", {...})` calls a Python function and returns its JSON result; `engine("simulate", {...}, { onProgress })` also reports progress |
 | `web/engine-worker.js` | Loads Pyodide and the engine in a background thread, so long runs never freeze the page |
 | `web/web_api.py` | The bridge: the only Python functions the page may call. Each takes plain values and returns JSON |
 | `scripts/build_web.sh` | Copies `web/` and the engine (`game.py`, `rules.py`, `strategy.py`, `montecarlo.py`) into `dist/`, and writes `py/info.json` (every rule) so the lobby draws before Python has loaded |
-| `tests/test_web_api.py` | Tests the bridge in normal Python, including whole games |
+| `tests/test_web_api.py` | Tests the bridge in normal Python, including whole games and simulator runs (which match the CLI for the same seed) |
 
 To let the page use a new engine feature, add a function to `web_api.py` and list it in `PUBLIC` at the bottom.
 
@@ -31,6 +32,15 @@ question it has no answer for yet, the replay stops and the page draws the table
 
 The engine only gained three attributes for this (`game.dealer`, `game.dbj` and `game.turn`), so the page can draw the
 dealer's cards and ring the hand being played.
+
+### How the simulator page works
+
+`web_api.simulate` runs `montecarlo.run`, the same function as `/montecarlo` in the CLI, so a run with the same seed gives
+the same numbers. It sends back the report plus what the charts need (20 sample sessions, the median and 5%/95% lines,
+where sessions ended). `montecarlo.run` takes an optional `progress(step, share)` function; in the browser `web_api`
+turns those calls into `{id, progress, step}` messages, which drive the progress bar. The CLI leaves it out. The page
+keeps the previous run in memory, so each new run is shown beside it, with the house-edge change checked against the
+combined noise of both runs.
 
 ## Run it locally
 

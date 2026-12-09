@@ -26,6 +26,10 @@ colors:
   chip-500: "#5b2a86"
   chip-1000: "#c9861a"
   chip-5000: "#7a5c38"
+  series-flat: "#338ced"
+  series-spread: "#00a888"
+  series-half-kelly: "#9887ef"
+  series-full-kelly: "#e24d8b"
 typography:
   felt-print:
     fontFamily: "Cinzel, Trajan Pro, Times New Roman, serif"
@@ -77,13 +81,26 @@ typography:
     fontSize: "1.25rem"
     fontWeight: 700
     fontFeature: "\"tnum\""
+  figure:
+    fontFamily: "Atkinson Hyperlegible, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: 1.15
+    fontFeature: "\"tnum\""
+  chart-label:
+    fontFamily: "Atkinson Hyperlegible, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "12px"
+    fontWeight: 700
+    fontFeature: "\"tnum\""
 rounded:
   kbd: "4px"
   card: "6px"
   input: "8px"
   status: "10px"
+  popover: "12px"
   hand: "14px"
   panel: "16px"
+  felt-run: "24px"
   felt: "28px"
   pill: "999px"
 spacing:
@@ -168,6 +185,51 @@ components:
   chip-button:
     rounded: "{rounded.pill}"
     size: "3.4rem"
+  rule-chip:
+    backgroundColor: "transparent"
+    textColor: "{colors.text-2}"
+    rounded: "{rounded.pill}"
+    padding: "0.15rem 0.7rem"
+  rule-chip-changed:
+    backgroundColor: "transparent"
+    textColor: "{colors.print}"
+    rounded: "{rounded.pill}"
+    padding: "0.15rem 0.7rem"
+  popover:
+    backgroundColor: "{colors.rail-3}"
+    textColor: "{colors.print}"
+    rounded: "{rounded.popover}"
+    padding: "1rem"
+    width: "16rem"
+  progress-track:
+    backgroundColor: "{colors.rail-2}"
+    rounded: "{rounded.pill}"
+    height: "0.5rem"
+  progress-fill:
+    backgroundColor: "{colors.gold}"
+    rounded: "{rounded.pill}"
+    height: "0.5rem"
+  run-column:
+    backgroundColor: "{colors.felt}"
+    textColor: "{colors.print}"
+    rounded: "{rounded.felt-run}"
+    padding: "1.1rem 1.4rem 1rem"
+  run-figure:
+    textColor: "{colors.print}"
+    typography: "{typography.figure}"
+  run-figure-broke:
+    textColor: "{colors.red-text}"
+    typography: "{typography.figure}"
+  sim-panel:
+    backgroundColor: "{colors.rail-2}"
+    textColor: "{colors.text-2}"
+    rounded: "{rounded.panel}"
+    padding: "1.25rem 1.4rem"
+  chart-tip:
+    backgroundColor: "{colors.rail}"
+    textColor: "{colors.print}"
+    rounded: "{rounded.input}"
+    padding: "0.4rem 0.6rem"
 ---
 
 # Design System: Custom Blackjack
@@ -200,7 +262,7 @@ A warm, low-key palette: leather browns and baize green carry the surface, silks
 
 ### Secondary
 - **Chip Red** (#b3261e): loss tags, error borders, red suits on cards, the $5 chip.
-- **Loss Text Red** (#ff8f84): red text on the rail (form errors, red suits in the round log); 7.8:1 on rail-2.
+- **Loss Text Red** (#ff8f84): red text on the rail (form errors, red suits in the round log); 7.8:1 on rail-2. On the felt it sets only the large bold "Went broke" figure of a simulator run (3.7:1, large text only).
 
 ### Neutral
 - **Leather Rail** (#16110d): page background and number-input wells.
@@ -218,12 +280,21 @@ A warm, low-key palette: leather browns and baize green carry the surface, silks
 ### Chip denominations
 $1 bone (#ece7da, dark edge #6d6658), $5 red (#b3261e), $25 green (#1f7a4c), $100 black (#1a1a1a), $500 purple (#5b2a86), $1,000 amber (#c9861a), $5,000 brown (#7a5c38). Every chip carries a dashed white edge ring (#6d6658 on the $1 chip). These colours belong to chips only.
 
+### Data series
+The simulator compares four ways to size a bet, always in this order and always in these colours: **Flat bet blue** (#338ced), **Count spread aqua** (#00a888), **Half Kelly violet** (#9887ef), **Full Kelly magenta** (#e24d8b). They share one lightness band, were chosen to stay apart under colour-blindness, and leave out gold and red, which on this page mean the typical session and losses. On the Rail Panel they measure 4.7 to 5.8:1; on baize they fall to 2.2 to 2.8:1, so they live on rail panels only.
+
+Every other chart mark is drawn from the existing palette. On felt: the 90% band is Silkscreen Cream at 10% fill, single sample sessions are cream hairlines (1.25px at 28%), the starting bankroll is a dashed cream line, and the typical (median) session is a 3px Table Gold line with its label in Felt Gold. On the rail: histogram bars are cream at 70%, the bar holding the sessions that went broke is Chip Red, the start line is dashed Rail Secondary, this run's median is a solid gold rule and the last run's median a dashed gold rule. Gridlines are the text colour at 12%; axis figures are the text colour at 80%.
+
 ### Named Rules
 **The Gold Is Yours Rule.** Gold marks your seat, the active hand, the primary action, a changed rule, or focus. Never use it as decoration or for a bot's seat.
 
 **The Two Materials Rule.** Every surface is either rail (browns) or felt (green). New panels are rail; play happens on felt. No third surface colour.
 
 **The Contrast On Felt Rule.** Text on baize is cream (#efe3c2) or faded print (#cfc4a3). Table Gold on baize measures only 4.05:1, so it is kept for linework and rings there; gold lettering on the felt uses Felt Gold (#e2c26c, 4.78:1).
+
+**The Series Stay On The Rail Rule.** The four bet-sizing colours appear only on rail panels and only for the four bet-sizing methods, in fixed order. They never go on the felt, where none of them reaches 3:1.
+
+**The Gold Median Rule.** On a chart, gold is the typical (median) session, the money you are most likely to end with: solid for this run, dashed for the last run. Every other mark is cream, Rail Secondary, a series colour, or red for sessions that went broke.
 
 ## Typography
 
@@ -244,11 +315,16 @@ $1 bone (#ece7da, dark edge #6d6658), $5 red (#b3261e), $25 green (#1f7a4c), $10
 - **Body strong** (Atkinson 700, 1rem): field labels, buttons, hand totals.
 - **Hint** (Atkinson 400, 0.85rem/1.4, max 60ch): rule explanations under each field.
 - **Money** (Atkinson 700, tabular figures): bankroll (1.25rem), bet amounts, totals, log lines. Negative values use a true minus (−).
+- **Figure** (Atkinson 700, 1.75rem/1.15, tabular; 1.45rem on phones): the four headline figures of a simulator run. Its term sits above in 0.85rem faded print; its ± range and its change since the last run sit below in 0.85rem.
+- **Chart label** (Atkinson 700, 12px, tabular): direct labels on chart lines ("typical $1,080", "start $1,000"), haloed in the surface colour so they read over the lines. Axis figures use the same size at regular weight.
+- **Simulator headings:** run column titles are the section label at 1.05rem on the felt (cream; Felt Gold for This run); a panel's one-sentence answer is body at 1.1rem in full cream above the explanation in Rail Secondary.
 
 ### Named Rules
 **The Tabular Money Rule.** Every amount, total and count uses `font-variant-numeric: tabular-nums` so figures don't jitter as they change.
 
 **The Engraving Is For Lettering Rule.** Cinzel never sets a sentence, a control, or a number the visitor must read precisely.
+
+**The Show The Noise Rule.** A house edge, an expected result or a counting gain is never printed without its 95% range (as "±" or "give or take"), and a change in the house edge between two runs is labelled real or noise.
 
 ## Layout
 
@@ -256,8 +332,9 @@ Desktop first, single column on phones. The page is a three-row grid (top bar, m
 
 - **Lobby:** felt preview (1.8fr) beside the rules sheet (min 330px, 1fr); both sticky at 1.5rem. The sheet scrolls internally with its action row pinned at its foot.
 - **Table:** felt plus control bar (1fr) beside a 19rem side rail. Seats sit along the felt's curve: outer seats are lifted by `--lift × 1.75rem`. The move buttons live in one fixed bar under the felt so hands can split and move without the controls moving.
-- **≤1000px:** both views stack; panels stop being sticky; the sheet's action row becomes a sticky footer.
-- **≤600px:** top bar wraps with the nav on its own row; the felt border thins to 8px; seats become a horizontally scrolling, snap-aligned strip with faded edges; the control bar sticks to the bottom of the viewport; cards shrink to 3.1rem; the felt crops to its centre and drops the small print.
+- **Simulator:** one column with 1.25rem gaps. The run bar spans the width (size control, size note, Exact size, Run button; rule chips on a second row under a hairline). Below the headline sentence, two equal felt columns, Previous run and This run, share subgrid rows so their titles, figures and charts line up. With no previous run, This run takes 2fr and a dashed placeholder takes 1fr. Under the runs, rail panels sit two to a row; the counting and bet-sizing panels span both.
+- **≤1000px:** both views stack; panels stop being sticky; the sheet's action row becomes a sticky footer. In the simulator, run columns and panels stack with This run first, and the Run button takes its own full-width row.
+- **≤600px:** top bar wraps with the nav on its own row; the felt border thins to 8px; seats become a horizontally scrolling, snap-aligned strip with faded edges; the control bar sticks to the bottom of the viewport; cards shrink to 3.1rem; the felt crops to its centre and drops the small print. Simulator run figures go two by two, the size note takes its own row, and the bet-sizing charts stack.
 
 Spacing steps through 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2 and 2.5rem. Interactive targets are at least 2.75rem (inputs 2.5rem).
 
@@ -273,6 +350,10 @@ Depth is physical and sparse: the felt sits in a padded rail, cards and chips si
 - **Result tag** (`0 3px 10px rgb(0 0 0 / 0.45)`): win/lose/push tags laid over a hand.
 - **Chip** (`0 1px 2px rgb(0 0 0 / 0.5)`; bet buttons `0 2px 6px rgb(0 0 0 / 0.45)`).
 - **Sticky bar** (`0 -10px 24px…28px rgb(0 0 0 / 0.45…0.55)`): sticky sheet footer and phone control bar, casting upward.
+- **Popover** (`0 12px 28px rgb(0 0 0 / 0.5)`): the Exact size fields, which float over the page.
+- **Chart tip** (`0 6px 18px rgb(0 0 0 / 0.5)`): the hover tooltip on charts.
+
+Simulator run columns are pieces of felt and carry the felt well. Popovers and tooltips float over content, so like sticky bars they may cast a shadow; panels at rest stay flat.
 
 ### Named Rules
 **The Flat Rail Rule.** Rail panels never cast shadows unless they stick over scrolling content. Depth belongs to objects on the felt.
@@ -280,6 +361,8 @@ Depth is physical and sparse: the felt sits in a padded rail, cards and chips si
 ## Shapes
 
 Soft, physical shapes. The felt is a table outline: squared shoulders at the dealer side and a deep elliptical belly at the player side (`28px 28px 50% 50% / 28px 28px 34% 34%`; `20px 20px 40% 40% / 20px 20px 18% 18%` on phones). Buttons, nav links, segmented controls, switches, chips and betting circles are fully round (999px / 50%). Panels use 16px corners, hands 14px, inputs 8px, cards and result tags 6px, key hints 4px. Borders are 1px hairlines on the rail and 1.5px on controls; betting circles use a 2.5px cream ring (3.5px gold for yours, dashed at 35% for an open seat). Cards are 5:7.
+
+Simulator run columns are felt cut as a slab rather than a table: a 10px leather border and plain 24px corners (8px and 18px on phones), no belly. The empty Previous run slot is the same 24px shape drawn as a 1.5px dashed Stitch Line outline. Popovers use 12px corners; histogram bars have 4px top corners.
 
 ## Components
 
@@ -310,8 +393,27 @@ An inline SVG draws concentric arcs sharing a centre above the felt: payout, dea
 ### Playing cards and chips
 Cards are 4rem wide (3.1rem on phones) cardstock with rank and drawn suit in opposite corners, a large centre suit, and Cinzel letters for court cards; overlapped by −1.6rem. Red suits use Chip Red. The back is Deep Baize with a gold diamond lattice inside a 4px cardstock frame. New cards deal in from the upper right (260ms, 60ms stagger). Bets are stacks of up to three 1.3rem chips on a betting circle. Results appear as small tags over the hand: gold "Win", Chip Red "Lose", cream "Push", each with the reason on a second line.
 
+### Run bar
+The simulator's one control strip: a Rail Panel with 16px corners. A segmented size control (Quick, Standard, Deep) in the segmented-choice style at 0.95rem, then a tabular note in Rail Secondary giving the size and its time, then an underlined Exact size disclosure that opens a Rail Leather Edge popover with two number fields, then the gold Run simulation button (min 11rem). Under a hairline, the rules in force run as chips: 1px Stitch Line pills in Rail Secondary at 0.85rem; a rule changed since the last run gets a gold border, cream text and a small gold dot before it (with a spoken "Changed since the last run"). An Edit rules link sits at the end of the row.
+
+### Progress
+A 0.5rem pill track in Rail Panel with a Stitch Line border, filled left to right in Table Gold as the run proceeds. Beneath it, a status line in Rail Secondary names the step being run, then the time taken; errors use Loss Text Red.
+
+### Signature: run columns
+Each run is a piece of felt titled Previous run or This run, with a sub-line of what changed (or the run size) in faded print. Four figures follow in a row: House edge, Typical ending, Finished ahead, Went broke. Each is a large tabular figure in cream, with its ± range in faded print beneath and, on This run, its change since the last run in bold cream; an edge change within the noise drops to regular faded print and says "noise". Went broke turns Loss Text Red once it reaches 1% (rounded). The bankroll fan chart fills the foot of the column, on a y-axis shared by both columns.
+
+### Charts
+- **Fan chart** (on felt): band, sample sessions, dashed start line and gold median as set out under Colors, with direct labels for the start and the typical ending and a key of short swatches beneath.
+- **Histogram** (on a rail panel): where sessions ended, with labelled start, typical and last-run rules above the bars.
+- **Bet-sizing lines** (on a rail panel): two side-by-side panels (a typical session, an unlucky one), four 2px series lines each, a legend of series swatches above, and end values set at the right edge.
+- **Every chart:** a hover crosshair with a rail tooltip (first line in Rail Secondary, then values), a spoken summary of what it shows, and the same numbers in a figure set or table nearby.
+
+### Sim panels and tables
+- **Sim panel:** the Rail Panel with a gold section-label heading, a one-sentence answer in 1.1rem cream first, then the explanation in Rail Secondary (max 80ch).
+- **Sim table:** full width, tabular figures, 1px Stitch Line rule under each row; row labels left-aligned in Rail Secondary, values right-aligned in cream, column heads bold cream.
+
 ### Motion
-One easing, `cubic-bezier(0.16, 1, 0.3, 1)`. State transitions 160–200ms, press 120ms, deal 260ms, reprint 600ms. Reduced motion collapses all of it to 1ms.
+One easing, `cubic-bezier(0.16, 1, 0.3, 1)`. State transitions 160–200ms, press 120ms, deal 260ms, progress fill 250ms, reprint 600ms. Reduced motion collapses all of it to 1ms.
 
 ## Do's and Don'ts
 
@@ -323,6 +425,9 @@ One easing, `cubic-bezier(0.16, 1, 0.3, 1)`. State transitions 160–200ms, pres
 - **Do** draw suits as the shared SVG symbols and give every card a spoken name ("Ace of spades").
 - **Do** keep felt text cream or faded print; reserve gold lettering on felt for large sizes.
 - **Do** say plainly that this is a simulator with no real money.
+- **Do** show each simulator run beside the previous one and open every section with a one-sentence answer.
+- **Do** print every house edge, expected result and counting gain with its 95% range, and label an edge change real or noise.
+- **Do** give every chart a hover crosshair and tooltip, a spoken summary, and the same numbers in a table or figure set.
 
 ### Don't:
 - **Don't** hide the rules in force behind a settings menu or modal.
@@ -332,3 +437,4 @@ One easing, `cubic-bezier(0.16, 1, 0.3, 1)`. State transitions 160–200ms, pres
 - **Don't** set sentences, controls or numbers in Cinzel.
 - **Don't** add shadows to flat rail panels unless they stick over scrolling content.
 - **Don't** show deposits, odds offers, or anything that reads as real-money gambling.
+- **Don't** put the bet-sizing series colours on the felt or use them for anything but the four bet-sizing methods.
