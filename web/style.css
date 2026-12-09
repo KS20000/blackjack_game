@@ -257,6 +257,15 @@ input[type="number"]:invalid { border-color: var(--red); }
   padding: 0.8rem 1.25rem 0.75rem; background: var(--rail-2); border: 1px solid var(--rail-line); border-radius: 16px; }
 .runbar-text { min-width: 0; }
 .runbar-text p { margin: 0; }
+.link-btn { padding: 0.15rem 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 0.9rem; text-decoration: underline;
+  text-underline-offset: 0.2em; cursor: pointer; }
+.link-btn:hover { color: var(--print); }
+.sim-help dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; margin: 0; }
+.sim-help dt { font-weight: 700; color: var(--text); }
+.sim-help dd { margin: 0.2rem 0 0; max-width: 60ch; }
+.sim-help-more { padding-top: 0.85rem; border-top: 1px solid var(--rail-line); }
+.sim-panel .sim-help-more { margin: 1.1rem 0 0; max-width: none; }   /* beats .sim-panel p: room above, divider spans the panel */
+@media (max-width: 600px) { .sim-help dl { grid-template-columns: minmax(0, 1fr); } }
 .runbar-size { border: 0; margin: 0; padding: 0; }
 .runbar-size .segments label { font-size: 0.95rem; padding: 0.4rem 1rem; }
 .runbar-note { margin: 0; color: var(--text-2); font-size: 0.9rem; font-variant-numeric: tabular-nums; }

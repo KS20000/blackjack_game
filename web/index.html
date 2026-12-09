@@ -107,13 +107,14 @@
         </fieldset>
         <div class="runbar-text">
           <p id="sim-size" class="runbar-note"></p>
+          <button id="sim-help-toggle" type="button" class="link-btn" aria-expanded="false" aria-controls="sim-help">What do these numbers mean?</button>
           <p id="sim-status" class="sim-status" role="status"></p>
         </div>
         <details class="runbar-exact">
           <summary>Exact size</summary>
           <div class="runbar-fields">
-            <label>Hands per session <input id="sim-hands" type="number" min="1000" max="100000" step="1000" inputmode="numeric"></label>
-            <label>Real hands in the pool <input id="sim-pool" type="number" min="10000" max="1000000" step="10000" inputmode="numeric"></label>
+            <label>Hands in each session <input id="sim-hands" type="number" min="1000" max="100000" step="1000" inputmode="numeric"></label>
+            <label>Real hands to play <input id="sim-pool" type="number" min="10000" max="1000000" step="10000" inputmode="numeric"></label>
           </div>
         </details>
         <button id="run" type="submit" class="btn btn--primary" disabled>Run simulation</button>
@@ -127,6 +128,21 @@
         </div>
       </form>
       <p id="sim-error" class="sim-error" role="alert"></p>
+
+      <section id="sim-help" class="sim-panel sim-help" aria-label="What the numbers mean" hidden>
+        <dl>
+          <div><dt>Real hands</dt><dd>The engine first plays this many hands of blackjack, card by card, using basic strategy
+            under your rules. More hands give a more precise answer.</dd></div>
+          <div><dt>Sessions</dt><dd>It then deals those hands out again in random order as up to 1,000 imaginary sessions. Each
+            starts from your bankroll and lasts the number of hands you picked, so you see how one sitting can go, from lucky to broke.</dd></div>
+          <div><dt>House edge</dt><dd>The share of every dollar bet that the house keeps on average. 0.5% means about $5 lost for
+            every $1,000 you bet.</dd></div>
+          <div><dt>± ranges</dt><dd>The cards are random, so every figure shows how far luck could move it (a 95% range). A change
+            smaller than its range may just be luck. Deep makes the ranges smaller.</dd></div>
+        </dl>
+        <p class="sim-help-more">Want the full story? Read <a href="https://github.com/KS20000/blackjack_game/blob/main/docs/monte-carlo.md">how the Monte Carlo simulation works</a>
+          and <a href="https://github.com/KS20000/blackjack_game/blob/main/docs/card-counting-and-kelly.md">card counting and Kelly betting explained</a> (on GitHub).</p>
+      </section>
 
       <header class="sim-head">
         <h1 id="sim-head-title" tabindex="-1">What these rules do to your money</h1>

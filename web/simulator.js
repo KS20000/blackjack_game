@@ -80,7 +80,7 @@ export function createSimulator({ getRules, getChanges }) {
   function drawSize() {
     const z = size();
     if (z.preset) { $("sim-hands").value = z.hands; $("sim-pool").value = z.pool; }
-    $("sim-size").textContent = `${num(z.hands)} hands per session · ${num(z.pool)}-hand pool${z.time ? ` · ${z.time}` : ""}`;
+    $("sim-size").textContent = `Plays ${num(z.pool)} real hands, then replays them as sessions of ${num(z.hands)} hands${z.time ? ` · ${z.time}` : ""}`;
   }
   form.querySelectorAll('[name="sim-size"]').forEach((r) => r.addEventListener("change", drawSize));
   for (const id of ["sim-hands", "sim-pool"]) {
@@ -115,6 +115,12 @@ export function createSimulator({ getRules, getChanges }) {
     more.setAttribute("aria-expanded", String(showAll));
   }
   $("sim-more").addEventListener("click", () => { showAll = !showAll; refresh(); });
+  $("sim-help-toggle").addEventListener("click", () => {
+    const open = $("sim-help").hidden;
+    $("sim-help").hidden = !open;
+    $("sim-help-toggle").setAttribute("aria-expanded", String(open));
+    $("sim-help-toggle").textContent = open ? "Hide the explanation" : "What do these numbers mean?";
+  });
   matchMedia("(max-width: 600px)").addEventListener("change", refresh);
 
   // ----- running -----
@@ -224,7 +230,7 @@ export function createSimulator({ getRules, getChanges }) {
       return { text: `${fmt(diff)}, ${real ? "real" : "noise"}`, real };
     };
     const medianHalf = (x) => (x.noise.median[1] - x.noise.median[0]) / 2;
-    const sub = list && list.length ? stateText(list, label === "This run" ? "now" : "was") : `${num(r.hands)} hands · ${num(r.pool)}-hand pool`;
+    const sub = list && list.length ? stateText(list, label === "This run" ? "now" : "was") : `Sessions of ${num(r.hands)} hands · ${num(r.pool)} real hands`;
     const chart = h("figure", { class: "fan" });
     const col = h("article", { class: `felt felt--run run${label === "This run" ? " run--this" : ""}`, "aria-label": label },
       h("header", { class: "run-head" }, h("h2", { text: label }), h("p", { text: sub })),
