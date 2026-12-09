@@ -1,9 +1,14 @@
 # Custom Blackjack Simulator
 
-A terminal blackjack game where **you make the rules**. Play as the player or as the house, change over twenty rules, then
+A blackjack game where **you make the rules**. Play as the player or as the house, change over twenty rules, then
 run a **Monte Carlo simulation** to see the house edge under your rules and what could happen to your money.
-Pure Python, nothing to install (charts are optional).
 
+**▶ Play it in your browser: [blackjack-game.kelvinnothere.workers.dev](https://blackjack-game.kelvinnothere.workers.dev)**
+(nothing to install), or run it in your terminal with plain Python.
+
+![The simulator page: changing blackjack's payout from 3:2 to 6:5, shown side by side with the previous run](docs/images/website-simulator.png)
+
+- **Two ways to play:** a website with a card table and a simulator page, and the original terminal game. Both run the same Python engine.
 - **Playable:** split, double, surrender, insurance, AI players, and a house (dealer) role.
 - **Configurable:** 25 rules, changed in the game with `/set`.
 - **Simulated:** house edge and risk of going broke, plus silent Hi-Lo card counting and Kelly bet sizing.
@@ -12,7 +17,18 @@ Pure Python, nothing to install (charts are optional).
 
 ---
 
-## Play now
+## Play in your browser
+
+Open **[blackjack-game.kelvinnothere.workers.dev](https://blackjack-game.kelvinnothere.workers.dev)**. The first visit
+downloads the Python engine (about 10 MB), then everything runs on your own device.
+
+- **Table:** set the house rules, take a seat and play hands on the felt.
+- **Simulator:** pick Quick, Standard or Deep, run it, then change a rule and run again to see what the change did to your
+  money, with the noise marked on every number.
+
+---
+
+## Play in the terminal
 
 You need Python 3.10 or newer (check with `python3 --version`). There is nothing else to install.
 
@@ -86,5 +102,5 @@ python3 -m pytest
 ```
 
 GitHub Actions runs the tests on Python 3.10-3.14 for every push and pull request. The file overview, CI details and how to
-add a rule are in **[docs/development.md](docs/development.md)**. The website (in progress) is in
-**[docs/website.md](docs/website.md)**.
+add a rule are in **[docs/development.md](docs/development.md)**. How the website is built and deployed (Pyodide on
+Cloudflare) is in **[docs/website.md](docs/website.md)**.
