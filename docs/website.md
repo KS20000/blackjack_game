@@ -7,14 +7,30 @@ The website runs the **same Python engine** as the command-line game, inside the
 
 | File | Purpose |
 |---|---|
-| `web/index.html`, `web/style.css` | The page |
-| `web/app.js` | The page's code. `engine("quick_montecarlo", {...})` calls the Python engine and returns its result |
-| `web/engine-worker.js` | Loads Pyodide and the engine in a background thread, so simulations never freeze the page |
+| `web/index.html`, `web/style.css` | The page: lobby (house rules), table, simulator |
+| `web/app.js` | Starts everything and switches between the lobby, the table and the simulator |
+| `web/lobby.js` | The house-rules sheet: one control per rule in `rules.py`, checked by the engine as you change it |
+| `web/table.js` | The table: draws the state the engine sends, turns clicks and keys (H, S, D, P, R, Enter) into answers |
+| `web/layout.js` | Prints the rules along the felt's arcs; changing a rule reprints only that line |
+| `web/cards.js` | Cards, chips and money formatting |
+| `web/engine.js` | `engine("new_game", {...})` calls a Python function and returns its JSON result |
+| `web/engine-worker.js` | Loads Pyodide and the engine in a background thread, so long runs never freeze the page |
 | `web/web_api.py` | The bridge: the only Python functions the page may call. Each takes plain values and returns JSON |
-| `scripts/build_web.sh` | Copies `web/` and the engine (`game.py`, `rules.py`, `strategy.py`, `montecarlo.py`) into `dist/` |
-| `tests/test_web_api.py` | Tests the bridge in normal Python |
+| `scripts/build_web.sh` | Copies `web/` and the engine (`game.py`, `rules.py`, `strategy.py`, `montecarlo.py`) into `dist/`, and writes `py/info.json` (every rule) so the lobby draws before Python has loaded |
+| `tests/test_web_api.py` | Tests the bridge in normal Python, including whole games |
 
 To let the page use a new engine feature, add a function to `web_api.py` and list it in `PUBLIC` at the bottom.
+
+### How the table plays the engine without changing it
+
+`game.py` asks for every decision through `con.ask()` and waits for the answer, which a web page cannot do. So the
+website plays each round by **replay**: between rounds `web_api.py` keeps a copy of the game and the random-number state.
+When you answer, it restores that copy and plays the round again from the start with every answer so far. Same random
+state plus same answers gives exactly the same cards, so the round continues where it left off. When the engine asks a
+question it has no answer for yet, the replay stops and the page draws the table and the buttons for that question.
+
+The engine only gained three attributes for this (`game.dealer`, `game.dbj` and `game.turn`), so the page can draw the
+dealer's cards and ring the hand being played.
 
 ## Run it locally
 
@@ -23,7 +39,7 @@ bash scripts/build_web.sh
 python3 -m http.server 8765 --directory dist
 ```
 
-Then open http://localhost:8765. Rebuild after every change (`dist/` is a copy, and it is not committed).
+Then open http://localhost:8765. The build needs `python3` (to write `py/info.json`); Cloudflare's build image has it. Rebuild after every change (`dist/` is a copy, and it is not committed).
 The first load downloads Pyodide (about 10 MB) from the jsDelivr CDN, so you need to be online.
 
 ## Deploy on Cloudflare Pages (free)

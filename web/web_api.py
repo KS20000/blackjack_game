@@ -4,14 +4,35 @@ web_api.py - the bridge between the website and the Python engine.
 The browser runs this file (and game.py, rules.py, strategy.py, montecarlo.py)
 inside Pyodide. Every function here takes plain values and returns a JSON
 string, so the JavaScript side never has to touch Python objects.
+
+CONTENTS (press Ctrl+F and search the section name):
+  SECTION 1: ENTRY POINT AND RULES   call(), info(), check_rules()
+  SECTION 2: PLAYING A GAME          new_game(), answer(), end_game()
+  SECTION 3: SIMULATION              quick_montecarlo()
+
+How play works without changing the engine: game.py asks for input through
+con.ask() and waits for the answer, which a web page cannot do. So the page
+plays a round by REPLAY. Between rounds we keep a copy of the game and the
+random-number state. Each time the player answers, we restore that copy and
+run the round again from the start, feeding it every answer given so far.
+When the engine asks a question we have no answer for yet, we stop there and
+send the table to the page. Same random state + same answers = the exact same
+cards, so the round simply continues where it left off.
 """
+import copy
 import json
+import random
+import re
 import sys
 
 import montecarlo
-from rules import Rules, INFO, set_rule
+from game import Game, total, rank, PAY
+from rules import Rules, INFO, RULES, set_rule, describe
 
 
+# =====================================================================
+# SECTION 1: ENTRY POINT AND RULES
+# =====================================================================
 def call(fn, args_json):
     """The one entry point the browser uses: call a public function here by name with JSON keyword arguments."""
     if fn.startswith("_") or fn == "call" or fn not in PUBLIC:
@@ -20,23 +41,251 @@ def call(fn, args_json):
 
 
 def _rules(changes=None):
-    """Default rules, with any {name: value} changes applied the same way /set does."""
+    """
+    Default rules with {name: value} changes applied the same way /set does.
+    Some rules depend on others (the house role needs bots first), so failed
+    changes are retried until nothing more can be applied.
+    """
     r = Rules()
-    for name, value in (changes or {}).items():
-        error = set_rule(r, name, str(value))
-        if error:
+    todo = {k: str(v) for k, v in (changes or {}).items()}
+    while todo:
+        errors = {}
+        for name, value in todo.items():
+            error = set_rule(r, name, value)
+            if error:
+                errors[name] = error
+        if len(errors) == len(todo):       # no progress: report the first problem
+            name, error = next(iter(errors.items()))
             raise ValueError(f"{name}: {error}")
+        todo = {k: todo[k] for k in errors}
     return r
 
 
 def info():
-    """What the page needs to know at start-up: the Python version and every rule's default."""
+    """What the page needs at start-up: the Python version and every rule (group, default, allowed values, description)."""
+    rules = [{"group": group, "name": name, "default": default,
+              "type": "bool" if isinstance(default, bool) else "int" if isinstance(default, int) else "choice",
+              "allowed": list(allowed) if allowed else None, "desc": desc}
+             for group, name, default, allowed, desc in RULES]
+    return json.dumps({"python": sys.version.split()[0], "rules": rules})
+
+
+def check_rules(changes=None):
+    """Validate a set of rule changes. Returns {ok, error, rules} where rules are the values that would apply."""
+    try:
+        r = _rules(changes)
+    except ValueError as e:
+        return json.dumps({"ok": False, "error": str(e), "rules": None})
+    return json.dumps({"ok": True, "error": None, "rules": dict(vars(r))})
+
+
+# =====================================================================
+# SECTION 2: PLAYING A GAME
+# =====================================================================
+class _NeedInput(Exception):
+    """Raised when the engine asks a question that has not been answered yet."""
+    def __init__(self, prompt):
+        super().__init__(prompt)
+        self.prompt = prompt
+
+
+class _WebConsole:
+    """Stands in for the keyboard and screen: answers from a list, and records everything the engine says."""
+    def __init__(self, answers):
+        self.answers, self.lines = list(answers), []
+
+    def say(self, *a):
+        self.lines.extend(" ".join(str(x) for x in a).split("\n"))
+
+    def ask(self, prompt):
+        if self.answers:
+            return self.answers.pop(0)
+        raise _NeedInput(prompt.strip())
+
+
+class _Session:
+    """One game in the browser: the game as it was at the start of this round, and the answers given since."""
+    def __init__(self, rules):
+        self.rules = rules
+        self.base = Game(rules, None)          # Game() picks your seat at random, so save the random state after it
+        self.base_random = random.getstate()
+        self.answers = []
+        self.last_round = None                 # results of the round that just finished
+        self.game = self.base                  # the replayed game, as far as the answers go
+
+
+_session = None
+ERRORS = ("Invalid bet.", "Not an available action.", "Type h or s.")
+
+
+def _over(g):
+    """The same 'out of money' check that Game.run() makes before each round."""
+    if g.house:
+        return g.bank <= 0
+    return g.bank < g.r.min_bet * len(g.spots)
+
+
+def _replay(s):
+    """Run the current round from its start with the answers so far. Returns the question it stops at, or None if the round finished."""
+    g = copy.deepcopy(s.base)
+    random.setstate(s.base_random)
+    g.con = con = _WebConsole(s.answers)
+    s.game, s.lines = g, con.lines
+    try:
+        g.round()
+    except _NeedInput as q:
+        return q.prompt
+    finally:
+        g.con = None
+    return None
+
+
+def _advance(s):
+    """Replay; when a round finishes, keep its results, make it the new starting point and begin the next round."""
+    prompt = _replay(s)
+    if prompt is None:
+        s.last_round = _round_results(s.game, s.lines)
+        s.base, s.base_random, s.answers = s.game, random.getstate(), []
+        if _over(s.base):
+            return None
+        prompt = _replay(s)
+    return prompt
+
+
+def _card(c):
+    return {"rank": rank(c), "suit": c[len(rank(c)):]}
+
+
+def _why(g, h, dealer, dbj):
+    """A short reason for a hand's result, naming the rule that decided it where one did."""
+    r = g.r
+    dt, ht = total(dealer)[0], total(h.cards)[0]
+    if h.surrendered: return "Surrendered: half the bet back"
+    if ht > 21: return "Bust"
+    if h.bj: return "Blackjack vs dealer blackjack: push" if dbj else f"Blackjack pays {r.blackjack_payout}"
+    if dbj: return "Dealer blackjack"
+    if r.five_card_charlie and len(h.cards) >= 5: return "Five-card Charlie"
+    if dt > 21: return "Dealer 22 pushes" if (dt == 22 and r.dealer_22_pushes) else "Dealer busts"
+    return f"{ht} vs dealer {dt}"
+
+
+def _round_results(g, lines):
+    """Every hand's result in the round that just finished, from the engine's own payout rules."""
+    out = []
+    for s in g.order:
+        for i, h in enumerate(s.hands):
+            net = g.hand_net(h, g.dealer, g.dbj)
+            out.append({"seat": s.name, "human": s.human, "hand": i, "net": net,
+                        "word": "win" if net > 0 else "lose" if net < 0 else "push",
+                        "why": _why(g, h, g.dealer, g.dbj)})
+        if s.ins:
+            out.append({"seat": s.name, "human": s.human, "hand": None, "insurance": True,
+                        "net": s.ins * 2 if g.dbj else -s.ins,
+                        "word": "win" if g.dbj else "lose",
+                        "why": "Insurance pays 2:1" if g.dbj else "Insurance lost"})
+    return {"results": out, "log": _clean(lines), "bank": g.bank}
+
+
+def _clean(lines):
+    """The engine's text, minus blank lines and dividers, for the page's round log."""
+    return [l.strip() for l in lines if l.strip() and not set(l.strip()) <= set("=-")]
+
+
+def _question(prompt):
+    """Turn one of the engine's prompts into something the page can draw buttons for."""
+    if prompt is None:
+        return {"kind": "over"}
+    if prompt.startswith("Press Enter to deal"):
+        return {"kind": "deal"}
+    if prompt.startswith("Place"):
+        m = re.search(r"\(\$(\d+)-\$(\d+)(?:, Enter = \$(\d+))?\)", prompt)
+        hand = re.search(r"hand (\d+) of (\d+)", prompt)
+        return {"kind": "bet", "min": int(m[1]), "max": int(m[2]), "last": int(m[3]) if m[3] else None,
+                "hand": int(hand[1]) if hand else 1, "of": int(hand[2]) if hand else 1}
+    if prompt.startswith("Dealer shows an Ace"):
+        return {"kind": "insurance", "cost": float(re.search(r"\$([\d.]+)", prompt)[1]),
+                "all_hands": "all your hands" in prompt}
+    if prompt.startswith("Your move"):
+        return {"kind": "move", "moves": [m.lower() for m in re.findall(r"\[(\w)\]", prompt)]}
+    if prompt.startswith("Dealer move"):
+        return {"kind": "dealer"}
+    return {"kind": "unknown", "prompt": prompt}
+
+
+def _state(s, prompt, error=None):
+    """Everything the page needs to draw the table, as JSON."""
+    g, q = s.game, _question(prompt)
+    in_round = q["kind"] in ("insurance", "move", "dealer")
+    hide = q["kind"] in ("insurance", "move") and not g.house   # the player never sees the hole card mid-round
+    seats = []
+    for seat in g.order:
+        hands = []
+        for i, h in enumerate(seat.hands):
+            t, soft = total(h.cards)
+            hands.append({"cards": [_card(c) for c in h.cards], "bet": h.bet, "total": t, "soft": soft,
+                          "blackjack": h.bj, "bust": t > 21, "surrendered": h.surrendered, "split": h.split,
+                          "active": in_round and g.turn is not None and g.turn[0] is seat and g.turn[1] == i})
+        seats.append({"name": seat.name, "human": seat.human, "bet": seat.bet, "insurance": seat.ins,
+                      "net": seat.net, "hands": hands})
+    dealer = [_card(c) for c in g.dealer]
+    if hide and len(dealer) > 1:
+        dealer = [dealer[0], {"rank": None, "suit": None}]
+        dealer_total = None
+    else:
+        dealer_total = total(g.dealer)[0] if g.dealer else None
     return json.dumps({
-        "python": sys.version.split()[0],
-        "rules": {name: default for name, (default, _, _) in INFO.items()},
+        "question": q, "error": error,
+        "bank": g.bank, "start_bank": g.r.starting_bankroll, "house": g.house,
+        "round": g.rounds, "dealer": {"cards": dealer, "total": dealer_total},
+        "seats": seats, "log": _clean(s.lines),
+        "last_round": s.last_round if q["kind"] in ("bet", "deal", "over") else None,
+        "summary": s.base.summary().strip("\n") if q["kind"] == "over" else None,
     })
 
 
+def new_game(changes=None):
+    """Start a game under these rules and play until the first question (usually your first bet)."""
+    global _session
+    _session = s = _Session(_rules(changes))
+    s.lines = []
+    if _over(s.base):
+        return _state(s, None)
+    return _state(s, _advance(s))
+
+
+def answer(value):
+    """Give the engine the answer to its current question ('25', 'y', 'h', ...) and play on to the next one."""
+    s = _session
+    if s is None:
+        raise ValueError("No game is running.")
+    s.answers.append(str(value))
+    prompt = _advance(s)
+    error = None
+    if prompt is not None and s.answers and s.lines and s.lines[-1].strip() in ERRORS:
+        error = s.lines[-1].strip()            # the engine rejected that answer: forget it and ask again
+        s.answers.pop()
+        prompt = _advance(s)
+    return _state(s, prompt, error)
+
+
+def end_game():
+    """End the game like /end: an unfinished round is abandoned. Returns the end-of-game summary."""
+    global _session
+    s, _session = _session, None
+    if s is None:
+        raise ValueError("No game is running.")
+    return json.dumps({"summary": s.base.summary().strip("\n"), "bank": s.base.bank,
+                       "start_bank": s.rules.starting_bankroll, "rounds": s.base.rounds})
+
+
+def rules_text(changes=None):
+    """The CLI's own description of these rules (the /rules screen)."""
+    return json.dumps({"text": describe(_rules(changes))})
+
+
+# =====================================================================
+# SECTION 3: SIMULATION
+# =====================================================================
 def quick_montecarlo(hands=1000, pool=10_000, seed=None, changes=None):
     """A small Monte Carlo run: enough to show the engine works in the browser."""
     res = montecarlo.run(_rules(changes), hands, pool=pool, seed=seed)
@@ -47,4 +296,4 @@ def quick_montecarlo(hands=1000, pool=10_000, seed=None, changes=None):
     return json.dumps(out)
 
 
-PUBLIC = {"info": info, "quick_montecarlo": quick_montecarlo}   # what the browser may call
+PUBLIC = {f.__name__: f for f in (info, check_rules, new_game, answer, end_game, rules_text, quick_montecarlo)}

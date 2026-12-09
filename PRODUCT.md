@@ -61,8 +61,8 @@ a static house-edge table cannot truthfully claim both.
 - **Charts**: the CLI makes matplotlib PNGs (bankroll paths, final bankroll, bet sizing); the website will draw these in
   the browser instead.
 - **Basic-strategy chart** available for the current rules (`strategy.chart`).
-- Phase 1 (engine loading and a quick simulation) is built. Play, the rules panel, the full Monte Carlo page and polish
-  are still to come.
+- Built: engine loading, the house-rules lobby, and the table with every CLI move, AI players, several hands and the
+  house role. Still to come: the full Monte Carlo page and polish.
 - Undecided: whether game state or past runs persist between visits; whether to show counting during play (the CLI
   deliberately never shows a count).
 
@@ -77,7 +77,7 @@ a static house-edge table cannot truthfully claim both.
 ## Evidence on Hand
 
 - Validation against published house-edge figures for six rule sets: `docs/monte-carlo.md`, `tests/validate_house_edge.py`.
-- 194 pytest tests run on Python 3.10-3.14 in GitHub Actions.
+- 199 pytest tests run on Python 3.10-3.14 in GitHub Actions.
 - Guides: `docs/how-to-play.md`, `docs/rules.md`, `docs/monte-carlo.md`, `docs/card-counting-and-kelly.md`.
 - Example charts: `docs/images/bankroll-paths.png`, `final-bankroll.png`, `bet-sizing.png`.
 - Source: https://github.com/KS20000/blackjack_game

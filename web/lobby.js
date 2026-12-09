@@ -1,0 +1,167 @@
+// lobby.js - the house-rules sheet. Every control is one rule from rules.py; the felt preview reprints as they change.
+
+import { engine } from "./engine.js";
+import { drawLayout, previewSeats } from "./layout.js";
+
+// Friendlier names for the sheet; the rule's own description from rules.py is shown under each one.
+const LABELS = {
+  role: "You play as", decks: "Decks in the shoe", penetration: "Deal before reshuffling (%)",
+  shuffle_every_hand: "Shuffle every round", table_seats: "Seats at the table", bots: "AI players",
+  hands: "Hands you play", dealer_hits_soft_17: "Dealer hits soft 17", dealer_peeks: "Dealer peeks for blackjack",
+  dealer_22_pushes: "Dealer 22 pushes", house_must_follow_rules: "House follows dealer rules",
+  blackjack_payout: "Blackjack pays", insurance: "Offer insurance", five_card_charlie: "Five-card Charlie",
+  surrender: "Surrender", double_on: "Double down on", double_after_split: "Double after split",
+  max_splits: "Splits allowed", split_by: "Split pairs by", resplit_aces: "Re-split aces",
+  hit_split_aces: "Hit split aces", starting_bankroll: "Starting bankroll ($)", flat_bet: "Simulator flat bet ($)",
+  min_bet: "Table minimum ($)", max_bet: "Table maximum ($)",
+};
+// Hints that differ from rules.py's, which talk about CLI commands.
+const HINTS = {
+  role: "Play against the dealer, or be the dealer against AI players (needs at least 1 AI player and a $5,000 bankroll).",
+  starting_bankroll: "Your money at the start of a game, and in the simulator.",
+  flat_bet: "The bet per hand the simulator uses. At the table you choose each bet.",
+  hands: "Each hand has its own bet.",
+  surrender: "Give up a hand on your first decision and get half your bet back.",
+  // These would only repeat their label:
+  decks: "", penetration: "", shuffle_every_hand: "", blackjack_payout: "", double_on: "Hard totals only, when limited.",
+  double_after_split: "", resplit_aces: "", min_bet: "", max_bet: "",
+};
+const CHOICE_LABELS = { player: "Player", house: "House", none: "None", late: "Late", any: "Any two", rank: "Rank", value: "Value" };
+const titleCase = (s) => s.toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase());
+
+/** The engine's /set messages mention CLI commands and rule ids: say the same thing in the sheet's words. */
+function readable(message) {
+  let text = message.replace(/^\w+: (Rejected: )?/, "").replace(/\s*\(try \/set[^)]*\)/g, "");
+  for (const [name, label] of Object.entries(LABELS)) {
+    text = text.replaceAll(name, `"${label.replace(/ \(.*\)$/, "")}"`);
+  }
+  return text.replace(/^./, (c) => c.toUpperCase());
+}
+
+export function createLobby({ rules, ready, onStart }) {
+  const fields = document.getElementById("rules-fields");
+  const form = document.getElementById("rules-form");
+  const error = document.getElementById("rules-error");
+  const seat = document.getElementById("take-seat");
+  const svg = document.getElementById("preview-layout");
+  const defaults = Object.fromEntries(rules.map((r) => [r.name, r.default]));
+  const values = { ...defaults };
+  let effective = { ...defaults };
+  let checkId = 0;
+
+  // ----- build the sheet, one chapter per rule group -----
+  const groups = [...new Set(rules.map((r) => r.group))];
+  for (const group of groups) {
+    const chapter = document.createElement("fieldset");
+    chapter.className = "chapter";
+    const legend = document.createElement("legend");
+    legend.textContent = titleCase(group);
+    chapter.append(legend);
+    for (const rule of rules.filter((r) => r.group === group)) chapter.append(field(rule));
+    fields.append(chapter);
+  }
+
+  function field(rule) {
+    const row = document.createElement("div");
+    row.className = `field field--${rule.type}`;
+    row.dataset.rule = rule.name;
+    const id = `rule-${rule.name}`;
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.id = `${id}-hint`;
+    hint.textContent = HINTS[rule.name] ?? rule.desc;
+
+    if (rule.type === "choice") {
+      const group = document.createElement("fieldset");
+      group.className = "segmented";
+      group.setAttribute("aria-describedby", hint.id);
+      const legend = document.createElement("legend");
+      legend.textContent = LABELS[rule.name] || rule.name;
+      group.append(legend);
+      const options = document.createElement("div");
+      options.className = "segments";
+      for (const value of rule.allowed) {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        Object.assign(input, { type: "radio", name: rule.name, value, checked: value === rule.default });
+        input.addEventListener("change", () => update(rule.name, value));
+        label.append(input, document.createTextNode(CHOICE_LABELS[value] || value));
+        options.append(label);
+      }
+      group.append(options);
+      row.append(group);
+      if (hint.textContent) row.append(hint); else group.removeAttribute("aria-describedby");
+      return row;
+    }
+
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.textContent = LABELS[rule.name] || rule.name;
+    const input = document.createElement("input");
+    input.id = id;
+    input.name = rule.name;
+    if (hint.textContent) input.setAttribute("aria-describedby", hint.id);
+    if (rule.type === "bool") {
+      Object.assign(input, { type: "checkbox", checked: rule.default });
+      input.setAttribute("role", "switch");
+      input.className = "switch";
+      input.addEventListener("change", () => update(rule.name, input.checked));
+      row.append(input, label);
+    } else {
+      const [min, max] = rule.allowed;
+      Object.assign(input, { type: "number", min, max, step: 1, value: rule.default, inputMode: "numeric", required: true });
+      input.addEventListener("input", () => {
+        const n = Number(input.value);
+        if (input.value !== "" && Number.isInteger(n)) update(rule.name, n);
+      });
+      input.addEventListener("blur", () => { if (input.value === "") input.value = values[rule.name]; });
+      row.append(label, input);
+    }
+    if (hint.textContent) row.append(hint);
+    return row;
+  }
+
+  // ----- every change is checked by the engine's own /set rules -----
+  function changes() {
+    return Object.fromEntries(Object.entries(values).filter(([k, v]) => v !== defaults[k]));
+  }
+
+  async function update(name, value) {
+    values[name] = value;
+    fields.querySelector(`[data-rule="${name}"]`).classList.toggle("changed", value !== defaults[name]);
+    const id = ++checkId;
+    const res = await engine("check_rules", { changes: changes() });
+    if (id !== checkId) return;                      // a newer change is already being checked
+    if (res.ok) {
+      effective = res.rules;
+      error.textContent = "";
+      seat.disabled = !engineUp;
+      render();
+    } else {
+      error.textContent = readable(res.error);
+      seat.disabled = true;
+    }
+  }
+
+  function render() {
+    drawLayout(svg, effective, { seats: previewSeats(effective) });
+    seat.textContent = effective.role === "house" ? "Run the house" : "Take a seat";
+  }
+
+  document.getElementById("rules-reset").addEventListener("click", () => {
+    Object.assign(values, defaults);
+    form.reset();
+    fields.querySelectorAll(".changed").forEach((f) => f.classList.remove("changed"));
+    update("decks", defaults.decks);
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!seat.disabled) onStart(changes(), effective);
+  });
+
+  let engineUp = false;
+  render();
+  ready.then(() => { engineUp = true; seat.disabled = !!error.textContent; });
+  return { get rules() { return effective; }, get changes() { return changes(); } };
+}

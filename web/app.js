@@ -1,47 +1,86 @@
-// app.js - the page. Talks to the Python engine through engine-worker.js.
+// app.js - starts the engine and switches between the lobby, the table and the simulator.
 
-const worker = new Worker("engine-worker.js", { type: "module" });
-const pending = new Map();
-let nextId = 0;
+import { engine, engineReady } from "./engine.js";
+import { createLobby } from "./lobby.js";
+import { createTable } from "./table.js";
+import { money } from "./cards.js";
 
-/** Call a function in web_api.py, e.g. engine("quick_montecarlo", { hands: 1000 }). Resolves with its JSON result. */
-function engine(fn, args = {}) {
-  const id = nextId++;
-  return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject });
-    worker.postMessage({ id, fn, args });
+const $ = (id) => document.getElementById(id);
+const VIEWS = ["lobby", "table", "simulator"];
+let lobby, table, playing = false;
+
+function showView(name) {
+  for (const v of VIEWS) $(`view-${v}`).hidden = v !== name;
+  document.querySelectorAll("[data-view-link]").forEach((a) => {
+    const here = a.dataset.viewLink === name || (name === "table" && a.dataset.viewLink === "lobby");
+    if (a.closest("nav")) here ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
   });
+  $("bank").hidden = name !== "table";
 }
 
-const status = document.getElementById("status");
-const runButton = document.getElementById("run");
-const results = document.getElementById("results");
+function route() {
+  const name = location.hash.slice(1) || "lobby";
+  if (name === "simulator") showView("simulator");
+  else showView(playing ? "table" : "lobby");
+}
 
-worker.onmessage = ({ data }) => {
-  if ("ready" in data) {
-    if (data.ready) {
-      engine("info").then((info) => {
-        status.textContent = `Engine ready (Python ${info.python} in your browser).`;
-        runButton.disabled = false;
-      });
-    } else {
-      status.textContent = `The engine failed to load: ${data.error}`;
-    }
-    return;
-  }
-  const call = pending.get(data.id);
-  pending.delete(data.id);
-  data.ok ? call.resolve(data.value) : call.reject(new Error(data.error));
-};
+async function leaveTable() {
+  const end = await table.end();
+  playing = false;
+  showView("lobby");
+  $("engine-status").textContent = end
+    ? `You left after ${end.rounds} round${end.rounds === 1 ? "" : "s"} with ${money(end.bank)} (started with ${money(end.start_bank)}).`
+    : "";
+  $("engine-status").hidden = !end;
+  $("take-seat").focus();
+}
 
+// The rules table is written at build time (py/info.json), so the lobby works while Python is still loading.
+fetch("py/info.json").then((r) => r.json()).then((info) => {
+  lobby = createLobby({
+    rules: info.rules,
+    ready: engineReady,
+    onStart: async (changes, rules) => {
+      $("engine-status").hidden = true;
+      playing = true;
+      if (location.hash !== "#lobby") history.replaceState(null, "", "#lobby");
+      showView("table");
+      try {
+        await table.start(changes, rules);
+      } catch (err) {
+        playing = false;
+        showView("lobby");
+        $("rules-error").textContent = err.message;
+      }
+    },
+  });
+});
+
+table = createTable({
+  onLeave: leaveTable,
+  onBank: (bank) => { $("bank-value").textContent = money(bank, bank % 1 !== 0); },
+});
+
+engineReady.then(() => {
+  $("engine-status").hidden = true;
+  $("run").disabled = false;
+}, (err) => {
+  $("engine-status").textContent = `The Python engine could not load (${err.message}). Check your connection and reload the page.`;
+  $("engine-status").classList.add("engine-status--error");
+});
+
+window.addEventListener("hashchange", route);
+route();
+
+// ----- quick simulation (phase 4 replaces this with the full Monte Carlo page) -----
 const pct = (x, digits = 2) => `${(x * 100).toFixed(digits)}%`;
-const money = (x) => `$${Math.round(x).toLocaleString("en-US")}`;
 
-runButton.addEventListener("click", async () => {
+$("run").addEventListener("click", async () => {
+  const runButton = $("run"), status = $("sim-status"), results = $("results");
   runButton.disabled = true;
   status.textContent = "Simulating…";
   try {
-    const r = await engine("quick_montecarlo", { hands: 1000, pool: 10000 });
+    const r = await engine("quick_montecarlo", { hands: 1000, pool: 10000, changes: lobby.changes });
     const rows = [
       ["House edge", `${pct(r.edge)} (95% range ${pct(r.edge - r.ci)} to ${pct(r.edge + r.ci)})`],
       ["Hands won / lost", `${pct(r.win, 1)} / ${pct(r.lose, 1)}`],

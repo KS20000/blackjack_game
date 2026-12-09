@@ -156,6 +156,8 @@ class Game:
         self.log = None   # set to [] to record every measured hand's result (used by montecarlo.py)
         self.log_tc = []  # the true count when each logged hand was bet (filled alongside self.log)
         self.round_tc = 0.0
+        self.dealer, self.dbj = [], False   # this round's dealer cards and whether they were a natural (set in round())
+        self.turn = None                    # (seat, hand index) being played right now, or None
 
     # --- 4a. session (run, summary) ---
     def run(self):
@@ -195,10 +197,11 @@ class Game:
             s.hands = [Hand([self.shoe.draw(), self.shoe.draw()], s.bet)]; s.ins = 0
         dealer = [self.shoe.draw(), self.shoe.draw()]
         up = dealer[0]
+        self.dealer, self.dbj = dealer, total(dealer)[0] == 21   # kept on the game so a front-end can draw the table
 
         con.say(f"\n{'-' * WIDTH}\n  ROUND {self.rounds}   |   Bankroll ${self.bank:.2f}\n{'-' * WIDTH}\n")
         self.show(seats, dealer, hide=not self.house)
-        dbj = total(dealer)[0] == 21
+        dbj = self.dbj
 
         if rank(up) == "A" and r.insurance and self.spots and not self.auto:
             wager = sum(sp.bet for sp in self.spots)
@@ -266,6 +269,7 @@ class Game:
         """Run one hand to completion: work out legal actions, get a choice, apply it."""
         r, con = self.r, self.con
         h, first = seat.hands[i], True
+        self.turn = (seat, i)
         con.say("")
         while not h.done:
             t, soft = total(h.cards)
@@ -329,6 +333,7 @@ class Game:
     def dealer_turn(self, dealer, live):
         """Reveal the hole card and draw. In house role the user decides (unless forced by rules)."""
         r, con = self.r, self.con
+        self.turn = None
         con.say(f"\n{IND}Dealer reveals: {fmt(dealer)}")
         if not live: return
         while True:

@@ -1,0 +1,549 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T04:45:10+00:00",
+  "title": "Design System: Custom Blackjack",
+  "extensions": {
+    "colorMeta": {
+      "rail": {
+        "role": "neutral",
+        "displayName": "Leather Rail",
+        "canonical": "oklch(18.2% 0.012 60.7)",
+        "tonalRamp": [
+          "#0d0b09",
+          "#24211e",
+          "#3e3936",
+          "#605954",
+          "#837c76",
+          "#a6a09b",
+          "#cbc6c3",
+          "#f1eeeb"
+        ]
+      },
+      "rail-2": {
+        "role": "neutral",
+        "displayName": "Rail Panel",
+        "canonical": "oklch(22.1% 0.017 58.6)",
+        "tonalRamp": [
+          "#0d0a08",
+          "#25211d",
+          "#403934",
+          "#625952",
+          "#857b73",
+          "#a99f98",
+          "#cdc6c0",
+          "#f2edea"
+        ]
+      },
+      "rail-3": {
+        "role": "neutral",
+        "displayName": "Rail Leather Edge",
+        "canonical": "oklch(26.6% 0.023 60.9)",
+        "tonalRamp": [
+          "#0e0a07",
+          "#27201b",
+          "#423831",
+          "#65584e",
+          "#887a70",
+          "#ab9f95",
+          "#cfc5be",
+          "#f3ede8"
+        ]
+      },
+      "rail-line": {
+        "role": "neutral",
+        "displayName": "Stitch Line",
+        "canonical": "oklch(34.8% 0.029 64.5)",
+        "tonalRamp": [
+          "#0f0a06",
+          "#282019",
+          "#43382e",
+          "#67584a",
+          "#8a7a6b",
+          "#ad9f91",
+          "#d0c5bb",
+          "#f4ede7"
+        ]
+      },
+      "felt": {
+        "role": "neutral",
+        "displayName": "Baize",
+        "canonical": "oklch(41.6% 0.087 160.9)",
+        "tonalRamp": [
+          "#000f07",
+          "#032919",
+          "#0e452e",
+          "#236a4b",
+          "#498d6c",
+          "#76b192",
+          "#a8d3bc",
+          "#dbf6e7"
+        ]
+      },
+      "felt-deep": {
+        "role": "neutral",
+        "displayName": "Deep Baize",
+        "canonical": "oklch(34.7% 0.071 161.8)",
+        "tonalRamp": [
+          "#010f08",
+          "#0b281b",
+          "#1b4431",
+          "#31674e",
+          "#558b70",
+          "#7eae95",
+          "#aed1be",
+          "#dff5e9"
+        ]
+      },
+      "print": {
+        "role": "neutral",
+        "displayName": "Silkscreen Cream",
+        "canonical": "oklch(91.7% 0.045 90.4)",
+        "tonalRamp": [
+          "#0e0b04",
+          "#272112",
+          "#423a24",
+          "#655a3d",
+          "#887d5e",
+          "#aba186",
+          "#cec7b3",
+          "#f3eee1"
+        ]
+      },
+      "print-2": {
+        "role": "neutral",
+        "displayName": "Faded Print",
+        "canonical": "oklch(82.1% 0.046 91.8)",
+        "tonalRamp": [
+          "#0e0b04",
+          "#262112",
+          "#413a24",
+          "#645a3d",
+          "#877d5e",
+          "#aba185",
+          "#cec7b2",
+          "#f3eee1"
+        ]
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Rail Secondary",
+        "canonical": "oklch(74.5% 0.043 85.3)",
+        "tonalRamp": [
+          "#0e0b04",
+          "#272113",
+          "#433925",
+          "#66593f",
+          "#897c60",
+          "#aca087",
+          "#cfc6b4",
+          "#f4eee2"
+        ]
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "Table Gold",
+        "canonical": "oklch(77.6% 0.114 88.4)",
+        "tonalRamp": [
+          "#130900",
+          "#2f1f00",
+          "#4e3600",
+          "#755500",
+          "#997916",
+          "#bb9e53",
+          "#dbc591",
+          "#fbeecc"
+        ]
+      },
+      "gold-deep": {
+        "role": "primary",
+        "displayName": "Rail Gold",
+        "canonical": "oklch(64.1% 0.104 86.7)",
+        "tonalRamp": [
+          "#130900",
+          "#2e1f00",
+          "#4d3600",
+          "#745600",
+          "#987928",
+          "#ba9e5c",
+          "#dac596",
+          "#fbedd0"
+        ]
+      },
+      "chip-red": {
+        "role": "secondary",
+        "displayName": "Chip Red",
+        "canonical": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#210000",
+          "#480000",
+          "#730102",
+          "#a81813",
+          "#d2463a",
+          "#f47667",
+          "#ffab9d",
+          "#ffddd4"
+        ]
+      },
+      "red-text": {
+        "role": "secondary",
+        "displayName": "Loss Text Red",
+        "canonical": "oklch(76.8% 0.137 26.6)",
+        "tonalRamp": [
+          "#1d0101",
+          "#410b0a",
+          "#681b19",
+          "#99332e",
+          "#c15850",
+          "#e38279",
+          "#fbb2a9",
+          "#ffe1db"
+        ]
+      },
+      "cardstock": {
+        "role": "neutral",
+        "displayName": "Cardstock",
+        "canonical": "oklch(98.5% 0.005 95.1)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#222220",
+          "#3b3a38",
+          "#5c5b57",
+          "#7e7d7a",
+          "#a2a19e",
+          "#c8c7c5",
+          "#efeeed"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(19.0% 0.010 67.1)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#24211f",
+          "#3d3a36",
+          "#5f5a55",
+          "#827c77",
+          "#a5a09c",
+          "#cac6c3",
+          "#f0eeec"
+        ]
+      },
+      "gold-bright": {
+        "role": "primary",
+        "displayName": "Bright Gold",
+        "tonalRamp": [
+          "#130900",
+          "#2f1f00",
+          "#4e3600",
+          "#755500",
+          "#997916",
+          "#bb9e53",
+          "#dbc591",
+          "#fbeecc"
+        ]
+      },
+      "chip-1": {
+        "role": "tertiary",
+        "displayName": "$1 Bone Chip"
+      },
+      "chip-5": {
+        "role": "tertiary",
+        "displayName": "$5 Red Chip"
+      },
+      "chip-25": {
+        "role": "tertiary",
+        "displayName": "$25 Green Chip"
+      },
+      "chip-100": {
+        "role": "tertiary",
+        "displayName": "$100 Black Chip"
+      },
+      "chip-500": {
+        "role": "tertiary",
+        "displayName": "$500 Purple Chip"
+      },
+      "chip-1000": {
+        "role": "tertiary",
+        "displayName": "$1,000 Amber Chip"
+      },
+      "chip-5000": {
+        "role": "tertiary",
+        "displayName": "$5,000 Brown Chip"
+      }
+    },
+    "typographyMeta": {
+      "felt-print": {
+        "displayName": "Felt print",
+        "purpose": "Payout line lettered on the felt arc; uppercase SVG text, size in viewBox units (32px on phones)."
+      },
+      "felt-print-2": {
+        "displayName": "Felt print 2",
+        "purpose": "Dealer rule line on the felt, faded print colour."
+      },
+      "felt-small-print": {
+        "displayName": "Felt small print",
+        "purpose": "Condensed rule list on the lobby felt; hidden on phones."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "View titles such as House rules."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Custom Blackjack in the top bar."
+      },
+      "section-label": {
+        "displayName": "Section label",
+        "purpose": "Uppercase gold headings for rule chapters and rail sections; real headings, never kickers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Sentences, prompts, footer."
+      },
+      "body-strong": {
+        "displayName": "Body strong",
+        "purpose": "Field labels, buttons, hand totals."
+      },
+      "hint": {
+        "displayName": "Hint",
+        "purpose": "Rule explanations under fields, max 60ch."
+      },
+      "money": {
+        "displayName": "Money",
+        "purpose": "Bankroll, bets, totals; tabular figures, true minus sign."
+      }
+    },
+    "shadows": [
+      {
+        "name": "felt-well",
+        "value": "inset 0 0 0 2px #a8883a, inset 0 10px 40px rgb(0 0 0 / 0.35), 0 12px 32px rgb(0 0 0 / 0.45)",
+        "purpose": "The felt only: gold inlay, recessed baize, lifted rail."
+      },
+      {
+        "name": "card",
+        "value": "0 1px 1px rgb(0 0 0 / 0.25), 0 4px 10px rgb(0 0 0 / 0.3)",
+        "purpose": "Playing cards."
+      },
+      {
+        "name": "active-hand",
+        "value": "0 0 0 4px rgb(212 178 90 / 0.18), 0 8px 20px rgb(0 0 0 / 0.3)",
+        "purpose": "Hand in play, with a 2px gold border."
+      },
+      {
+        "name": "button-primary",
+        "value": "0 2px 8px rgb(0 0 0 / 0.35)",
+        "purpose": "Primary button."
+      },
+      {
+        "name": "result-tag",
+        "value": "0 3px 10px rgb(0 0 0 / 0.45)",
+        "purpose": "Win/lose/push tags over a hand."
+      },
+      {
+        "name": "chip",
+        "value": "0 1px 2px rgb(0 0 0 / 0.5)",
+        "purpose": "Chips in a bet stack."
+      },
+      {
+        "name": "chip-button",
+        "value": "0 2px 6px rgb(0 0 0 / 0.45)",
+        "purpose": "Chip bet buttons."
+      },
+      {
+        "name": "sticky-bar",
+        "value": "0 -10px 28px rgb(0 0 0 / 0.55)",
+        "purpose": "Sticky phone control bar (sheet footer uses 0 -10px 24px rgb(0 0 0 / 0.45))."
+      },
+      {
+        "name": "focus",
+        "value": "outline: 3px solid #d4b25a; outline-offset: 2px",
+        "purpose": "Global focus ring."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only easing."
+      },
+      {
+        "name": "state",
+        "value": "160ms",
+        "purpose": "Colour and border transitions (switch knob and hand ring 200ms)."
+      },
+      {
+        "name": "press",
+        "value": "120ms",
+        "purpose": "Button press nudge and chip lift."
+      },
+      {
+        "name": "deal",
+        "value": "260ms, 60ms stagger",
+        "purpose": "New cards slide in from upper right with a 9deg turn."
+      },
+      {
+        "name": "reprint",
+        "value": "600ms",
+        "purpose": "A changed felt line blurs in, flashes #fff8e4, settles."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "1ms",
+        "purpose": "All animation and transition collapse under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "1000px"
+      },
+      {
+        "name": "phone",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action at each decision point: Take a seat, Deal, the default move.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Deal <kbd>Enter</kbd></button>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:0.6rem;min-height:2.75rem;padding:0.55rem 1.25rem;border:1.5px solid transparent;border-radius:999px;font:700 1rem/1.5 var(--ui);cursor:pointer;transition:background-color 160ms var(--ease-out),border-color 160ms var(--ease-out),transform 120ms var(--ease-out);} .ds-btn:active{transform:translateY(1px);} .ds-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px;} .ds-btn kbd{font:700 0.7rem/1 var(--ui);padding:0.2rem 0.35rem;border-radius:4px;border:1px solid currentColor;opacity:0.7;} .ds-btn-primary{background:var(--gold);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0 / 0.35);} .ds-btn-primary:hover{background:#e2c26c;}"
+    },
+    {
+      "name": "Table Button",
+      "kind": "button",
+      "refersTo": "button-table",
+      "description": "Outlined cream move buttons for the other legal moves, with a key hint.",
+      "html": "<button class=\"ds-btn ds-btn-table\">Hit <kbd>H</kbd></button>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:0.6rem;min-height:2.75rem;padding:0.55rem 1.25rem;border:1.5px solid transparent;border-radius:999px;font:700 1rem/1.5 var(--ui);cursor:pointer;transition:background-color 160ms var(--ease-out),border-color 160ms var(--ease-out),transform 120ms var(--ease-out);} .ds-btn:active{transform:translateY(1px);} .ds-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px;} .ds-btn kbd{font:700 0.7rem/1 var(--ui);padding:0.2rem 0.35rem;border-radius:4px;border:1px solid currentColor;opacity:0.7;} .ds-btn-table{background:transparent;color:var(--print);border-color:var(--print-2);} .ds-btn-table:hover{background:rgb(239 227 194 / 0.1);border-color:var(--print);}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Underlined secondary action on the rail: Reset to standard, Leave the table.",
+      "html": "<button class=\"ds-btn ds-btn-quiet\">Reset to standard</button>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:0.6rem;min-height:2.75rem;padding:0.55rem 1.25rem;border:1.5px solid transparent;border-radius:999px;font:700 1rem/1.5 var(--ui);cursor:pointer;transition:background-color 160ms var(--ease-out),border-color 160ms var(--ease-out),transform 120ms var(--ease-out);} .ds-btn:active{transform:translateY(1px);} .ds-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px;} .ds-btn kbd{font:700 0.7rem/1 var(--ui);padding:0.2rem 0.35rem;border-radius:4px;border:1px solid currentColor;opacity:0.7;} .ds-btn-quiet{background:transparent;color:var(--text-2);text-decoration:underline;text-underline-offset:0.25em;padding-inline:0.75rem;} .ds-btn-quiet:hover{color:var(--print);}"
+    },
+    {
+      "name": "Number Field",
+      "kind": "input",
+      "refersTo": "input-number",
+      "description": "A rule row on the sheet: label, right-aligned tabular input, hint below; gold dot when changed from standard.",
+      "html": "<div class=\"ds-field ds-changed\"><label for=\"d\">Decks in the shoe</label><input id=\"d\" type=\"number\" value=\"6\"><p class=\"ds-hint\">How many decks are shuffled together.</p></div>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-field{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:1rem;padding:0.7rem 0;background:var(--rail-2);color:var(--print);font-family:var(--ui);} .ds-field label{font-weight:700;} .ds-changed label::before{content:'';display:inline-block;width:0.5rem;height:0.5rem;border-radius:50%;background:var(--gold);margin-right:0.5rem;vertical-align:0.1em;} .ds-field input{width:7.5rem;text-align:right;font:inherit;font-variant-numeric:tabular-nums;background:var(--rail);color:var(--print);border:1.5px solid var(--rail-line);border-radius:8px;padding:0.45rem 0.6rem;min-height:2.5rem;caret-color:var(--gold);} .ds-field input:hover{border-color:var(--text-2);} .ds-field input:focus-visible{outline:3px solid var(--gold);outline-offset:2px;} .ds-hint{grid-column:1/-1;margin:0.15rem 0 0;color:var(--text-2);font-size:0.85rem;line-height:1.4;}"
+    },
+    {
+      "name": "Segmented Choice",
+      "kind": "chip",
+      "refersTo": "segmented-option-checked",
+      "description": "Pill track for a small set of rule values; the checked option is a cream pill.",
+      "html": "<div class=\"ds-seg\"><label><input type=\"radio\" name=\"r\" checked>Player</label><label><input type=\"radio\" name=\"r\">House</label></div>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-seg{display:inline-flex;border:1.5px solid var(--rail-line);border-radius:999px;padding:2px;background:var(--rail);font-family:var(--ui);} .ds-seg label{position:relative;padding:0.3rem 0.8rem;border-radius:999px;cursor:pointer;color:var(--text-2);font-weight:700;font-size:0.9rem;} .ds-seg label:hover{color:var(--print);} .ds-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;} .ds-seg label:has(input:checked){background:var(--print);color:var(--ink);} .ds-seg label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:1px;}"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "description": "On/off rule; gold when on.",
+      "html": "<input type=\"checkbox\" class=\"ds-switch\" checked aria-label=\"Shuffle every round\">",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-switch{appearance:none;width:2.75rem;height:1.6rem;margin:0;border-radius:999px;background:var(--rail);border:1.5px solid var(--text-2);position:relative;cursor:pointer;transition:background-color 160ms var(--ease-out),border-color 160ms var(--ease-out);} .ds-switch::after{content:'';position:absolute;top:2px;left:2px;width:1.15rem;height:1.15rem;border-radius:50%;background:var(--text-2);transition:transform 200ms var(--ease-out);} .ds-switch:checked{background:var(--gold);border-color:var(--gold);} .ds-switch:checked::after{transform:translateX(1.15rem);background:var(--ink);} .ds-switch:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "nav-link-current",
+      "description": "Cinzel wordmark, pill nav with the current page in cream, tabular bankroll at the right.",
+      "html": "<header class=\"ds-top\"><a class=\"ds-mark\" href=\"#\">Custom Blackjack</a><nav><a href=\"#\" aria-current=\"page\">Table</a><a href=\"#\">Simulator</a></nav><p class=\"ds-bank\">Bankroll <strong>$970</strong></p></header>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-top{display:flex;align-items:center;gap:2rem;padding:0.9rem 1.5rem;background:var(--rail);border-bottom:1px solid var(--rail-line);font-family:var(--ui);} .ds-mark{font:700 1.35rem var(--display);letter-spacing:0.08em;color:var(--print);text-decoration:none;} .ds-top nav{display:flex;gap:0.25rem;} .ds-top nav a{color:var(--text-2);text-decoration:none;padding:0.4rem 0.8rem;border-radius:999px;} .ds-top nav a:hover{color:var(--print);background:var(--rail-2);} .ds-top nav a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;} .ds-top nav a[aria-current=page]{color:var(--ink);background:var(--print);font-weight:700;} .ds-bank{margin:0 0 0 auto;color:var(--text-2);} .ds-bank strong{color:var(--print);font-size:1.25rem;font-variant-numeric:tabular-nums;margin-left:0.35rem;}"
+    },
+    {
+      "name": "Rail Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat rail panel with a gold section label and hairline-divided list: the side rail's Rules in force.",
+      "html": "<aside class=\"ds-panel\"><h2>Rules in force</h2><ul><li>Blackjack pays 3 to 2</li><li>Dealer must stand on soft 17</li><li>Bets $10 to $500</li></ul></aside>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-panel{background:var(--rail-2);border:1px solid var(--rail-line);border-radius:16px;padding:1.25rem;color:var(--print);font-family:var(--ui);max-width:19rem;} .ds-panel h2{margin:0 0 0.6rem;font:700 0.95rem var(--display);letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);} .ds-panel ul{list-style:none;margin:0;padding:0;display:grid;gap:0.35rem;font-size:0.92rem;} .ds-panel li+li{border-top:1px solid var(--rail-line);padding-top:0.35rem;}"
+    },
+    {
+      "name": "Active Hand on Felt",
+      "kind": "custom",
+      "refersTo": "playing-card",
+      "description": "Signature: cardstock cards with drawn suits on baize, the hand in play ringed in gold, result tag in chip red.",
+      "html": "<div class=\"ds-felt\"><div class=\"ds-hand\"><div class=\"ds-cards\"><div class=\"ds-card\"><span class=\"ds-corner\">A<svg viewBox=\"0 0 32 32\" class=\"ds-pip\" aria-hidden=\"true\"><path d=\"M16 2C12 9 4 13 4 19.5 4 23.6 7.2 26 10.4 26c2.2 0 3.9-1 4.6-2.4-.3 2.8-1.4 4.6-3.6 6.4h9.2c-2.2-1.8-3.3-3.6-3.6-6.4.7 1.4 2.4 2.4 4.6 2.4 3.2 0 6.4-2.4 6.4-6.5C28 13 20 9 16 2z\"/></svg></span><span class=\"ds-face\"><svg viewBox=\"0 0 32 32\" class=\"ds-big\" aria-hidden=\"true\"><path d=\"M16 2C12 9 4 13 4 19.5 4 23.6 7.2 26 10.4 26c2.2 0 3.9-1 4.6-2.4-.3 2.8-1.4 4.6-3.6 6.4h9.2c-2.2-1.8-3.3-3.6-3.6-6.4.7 1.4 2.4 2.4 4.6 2.4 3.2 0 6.4-2.4 6.4-6.5C28 13 20 9 16 2z\"/></svg></span></div><div class=\"ds-card\"><span class=\"ds-corner\">K<svg viewBox=\"0 0 32 32\" class=\"ds-pip\" aria-hidden=\"true\"><path d=\"M16 2C12 9 4 13 4 19.5 4 23.6 7.2 26 10.4 26c2.2 0 3.9-1 4.6-2.4-.3 2.8-1.4 4.6-3.6 6.4h9.2c-2.2-1.8-3.3-3.6-3.6-6.4.7 1.4 2.4 2.4 4.6 2.4 3.2 0 6.4-2.4 6.4-6.5C28 13 20 9 16 2z\"/></svg></span><span class=\"ds-face ds-court\">K</span></div></div><p class=\"ds-meta\"><b>21</b> <span>bet $25</span></p></div></div>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-felt{background:var(--felt);border:14px solid #2e231a;border-radius:28px;box-shadow:inset 0 0 0 2px #a8883a,inset 0 10px 40px rgb(0 0 0 / 0.35);padding:1.5rem;display:grid;place-items:center;font-family:var(--ui);} .ds-hand{display:grid;justify-items:center;gap:0.4rem;padding:0.6rem 0.7rem;border-radius:14px;border:2px solid var(--gold);box-shadow:0 0 0 4px rgb(212 178 90 / 0.18),0 8px 20px rgb(0 0 0 / 0.3);background:rgb(0 0 0 / 0.12);} .ds-cards{display:flex;} .ds-card{position:relative;width:4rem;aspect-ratio:5/7;border-radius:6px;background:var(--card);color:var(--ink);box-shadow:0 1px 1px rgb(0 0 0 / 0.25),0 4px 10px rgb(0 0 0 / 0.3);} .ds-card+.ds-card{margin-left:-1.6rem;} .ds-corner{position:absolute;top:0.3rem;left:0.3rem;display:grid;justify-items:center;font-weight:700;font-size:0.95rem;line-height:1;} .ds-pip{width:0.7rem;height:0.7rem;fill:currentColor;} .ds-face{position:absolute;inset:0;display:grid;place-content:center;} .ds-big{width:1.7rem;height:1.7rem;fill:currentColor;} .ds-court{font:700 1.5rem var(--display);} .ds-meta{margin:0;display:flex;gap:0.75rem;color:var(--print);font-variant-numeric:tabular-nums;} .ds-meta span{color:var(--print-2);}"
+    },
+    {
+      "name": "Chip Button",
+      "kind": "button",
+      "refersTo": "chip-button",
+      "description": "Denomination chip used as a bet button.",
+      "html": "<button class=\"ds-chip ds-c25\">+$25</button><button class=\"ds-chip ds-c100\">+$100</button>",
+      "css": ":host{--rail:#16110d;--rail-2:#211913;--rail-line:#45372a;--felt:#0e5a3c;--print:#efe3c2;--print-2:#cfc4a3;--text-2:#b9ab8e;--gold:#d4b25a;--red:#b3261e;--red-text:#ff8f84;--card:#fbfaf6;--ink:#17130f;--ease-out:cubic-bezier(0.16,1,0.3,1);--display:'Cinzel','Trajan Pro','Times New Roman',serif;--ui:'Atkinson Hyperlegible',system-ui,sans-serif;} .ds-chip{width:3.4rem;height:3.4rem;padding:0;border-radius:50%;border:4px dashed rgb(255 255 255 / 0.85);color:#fff;font:700 0.78rem var(--ui);box-shadow:0 2px 6px rgb(0 0 0 / 0.45);cursor:pointer;transition:transform 120ms var(--ease-out);margin-right:0.5rem;} .ds-chip:hover{transform:translateY(-2px);} .ds-chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px;} .ds-c25{background:#1f7a4c;} .ds-c100{background:#1a1a1a;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Printed Felt",
+    "overview": "**Creative North Star: \"Printed Felt\"**\n\nThe site is a casino table seen from the player's chair. A dark leather rail surrounds a field of deep baize; the house rules are silkscreened onto the felt in cream roman capitals along concentric arcs, exactly where a real table prints \"Blackjack pays 3 to 2\". Because this is a simulator where the visitor sets the rules, the printing is live: change a rule on the sheet and only the affected line of lettering re-inks on the felt. The rules in force are never hidden in a settings drawer; they are on the table at all times.\n\nEverything off the felt is rail: warm near-black panels with hairline borders, where the interface lives in a plain, highly legible sans. Gold is reserved for what is yours or what is active (your seat, the hand in play, the primary action, a changed rule, focus). Chip red marks losses. Cards are white stock with drawn SVG suits; bets are stacks of denomination-coloured chips. The density is that of a working table, not a showroom: one stable control bar under the felt for fast, repeated play, and a side rail that keeps the rules and the round log in view.\n\nThe system rejects the generic centred card-game app with a gradient background, emoji suits, and rules buried behind a cog.",
+    "keyCharacteristics": [
+      "Two materials only: the leather rail (interface) and the baize felt (play surface).",
+      "Rules printed on the felt as arc lettering, re-inked line by line when they change.",
+      "Engraved roman capitals (Cinzel) for the felt and headings; Atkinson Hyperlegible for every control and sentence.",
+      "Gold means \"yours or active\"; chip red means \"lost\"; nothing else gets an accent.",
+      "Money always in tabular figures."
+    ],
+    "rules": [
+      {
+        "name": "The Gold Is Yours Rule",
+        "body": "Gold marks your seat, the active hand, the primary action, a changed rule, or focus. Never use it as decoration or for a bot's seat.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Materials Rule",
+        "body": "Every surface is either rail (browns) or felt (green). New panels are rail; play happens on felt. No third surface colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast On Felt Rule",
+        "body": "Text on baize is cream (#efe3c2) or faded print (#cfc4a3). Gold on baize measures only 4.05:1, so gold lettering on the felt must render at large-text size (24px+, or 18.66px+ bold) or be decorative linework.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Money Rule",
+        "body": "Every amount, total and count uses `font-variant-numeric: tabular-nums` so figures don't jitter as they change.",
+        "section": "typography"
+      },
+      {
+        "name": "The Engraving Is For Lettering Rule",
+        "body": "Cinzel never sets a sentence, a control, or a number the visitor must read precisely.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Rail Rule",
+        "body": "Rail panels never cast shadows unless they stick over scrolling content. Depth belongs to objects on the felt.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do print any rule that changes play onto the felt and re-ink only the lines that changed.",
+      "Do keep the move buttons in one fixed bar under the felt, with keyboard hints.",
+      "Do use gold for exactly one meaning: yours or active.",
+      "Do set every amount in tabular figures with a true minus sign.",
+      "Do draw suits as the shared SVG symbols and give every card a spoken name (\"Ace of spades\").",
+      "Do keep felt text cream or faded print; reserve gold lettering on felt for large sizes.",
+      "Do say plainly that this is a simulator with no real money."
+    ],
+    "donts": [
+      "Don't hide the rules in force behind a settings menu or modal.",
+      "Don't use emoji or font glyphs for suits; use the drawn symbols.",
+      "Don't introduce a third surface colour or a gradient background behind the interface.",
+      "Don't use chip colours for anything but chips.",
+      "Don't set sentences, controls or numbers in Cinzel.",
+      "Don't add shadows to flat rail panels unless they stick over scrolling content.",
+      "Don't show deposits, odds offers, or anything that reads as real-money gambling."
+    ]
+  }
+}

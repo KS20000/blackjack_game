@@ -5,7 +5,7 @@
 #
 # Copies web/ and the engine's Python files into one folder, and writes
 # py/manifest.json so the browser knows which .py files to load.
-# No Node, no pip: it only copies files.
+# No Node, no pip: it copies files, and uses python3 once to write the rules table.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -13,7 +13,7 @@ ENGINE=(game.py rules.py strategy.py montecarlo.py)   # the engine modules the w
 
 rm -rf dist
 mkdir -p dist/py
-cp web/index.html web/app.js web/engine-worker.js web/style.css dist/
+cp web/*.html web/*.js web/*.css dist/
 cp "${ENGINE[@]}" web/web_api.py dist/py/
 
 # manifest.json: ["game.py", "rules.py", ...]
@@ -23,5 +23,8 @@ cp "${ENGINE[@]}" web/web_api.py dist/py/
   for f in dist/py/*.py; do printf '%s"%s"' "$sep" "$(basename "$f")"; sep=', '; done
   printf ']\n'
 } > dist/py/manifest.json
+
+# info.json: every rule and its default, so the lobby can draw before the engine has loaded in the browser
+python3 -I -c "import sys; sys.path[:0] = ['web', '.']; import web_api; print(web_api.info())" > dist/py/info.json
 
 echo "Built dist/ ($(ls dist/py/*.py | wc -l | tr -d ' ') Python files)"

@@ -11,7 +11,8 @@ import web_api  # noqa: E402
 
 def test_info_lists_every_rule_default():
     info = json.loads(web_api.call("info", "{}"))
-    assert info["rules"]["decks"] == 6
+    decks = next(r for r in info["rules"] if r["name"] == "decks")
+    assert decks["default"] == 6 and decks["allowed"] == [1, 8] and decks["type"] == "int"
     assert info["python"]
 
 
@@ -31,3 +32,68 @@ def test_bad_rule_is_rejected():
 def test_only_public_functions_can_be_called(fn):
     with pytest.raises(ValueError, match="Unknown function"):
         web_api.call(fn, "{}")
+
+
+# ----- playing a game through the page's API -----
+def _play(changes, rounds, seed=0):
+    """Play `rounds` rounds answering every question sensibly; return the last state."""
+    import random
+    random.seed(seed)
+    st = json.loads(web_api.new_game(changes))
+    done = 0
+    while done < rounds and st["question"]["kind"] != "over":
+        q = st["question"]
+        if q["kind"] == "bet":
+            if st["last_round"]:
+                done += 1
+            a = q["min"]
+        elif q["kind"] == "move":
+            assert st["dealer"]["cards"][1]["rank"] is None      # hole card stays hidden while you play
+            assert sum(h["active"] for s in st["seats"] for h in s["hands"]) == 1
+            a = q["moves"][-1]                                   # exercise double/split/surrender when offered
+        elif q["kind"] == "insurance":
+            a = "y"
+        else:
+            a = ""
+        st = json.loads(web_api.answer(a))
+    return st
+
+
+def test_play_many_rounds_with_bots_and_two_hands():
+    st = _play({"bots": 2, "hands": 2, "surrender": "late"}, rounds=25)
+    assert st["question"]["kind"] in ("bet", "over")
+    assert len(st["seats"]) == 4
+    assert all(r["word"] in ("win", "lose", "push") for r in st["last_round"]["results"])
+
+
+def test_bankroll_matches_the_results():
+    import random
+    random.seed(5)
+    st = json.loads(web_api.new_game({}))
+    bank = st["bank"]
+    st = json.loads(web_api.answer(10))
+    while st["question"]["kind"] != "bet":
+        st = json.loads(web_api.answer("s" if st["question"]["kind"] == "move" else "n"))
+    mine = sum(r["net"] for r in st["last_round"]["results"] if r["human"])
+    assert st["bank"] == bank + mine
+
+
+def test_invalid_bet_is_reported_and_asked_again():
+    json.loads(web_api.new_game({}))
+    st = json.loads(web_api.answer(999999))
+    assert st["error"] == "Invalid bet." and st["question"]["kind"] == "bet"
+
+
+def test_house_role_deals_and_decides():
+    st = json.loads(web_api.new_game({"role": "house", "bots": 1, "starting_bankroll": 5000}))
+    assert st["question"]["kind"] == "deal" and st["house"]
+    st = json.loads(web_api.answer(""))
+    assert st["question"]["kind"] in ("dealer", "deal")
+
+
+def test_check_rules_reports_clashes_and_end_game_summarises():
+    assert json.loads(web_api.check_rules({"role": "house"}))["ok"] is False
+    ok = json.loads(web_api.check_rules({"role": "house", "bots": 1, "starting_bankroll": 5000}))
+    assert ok["ok"] and ok["rules"]["role"] == "house"
+    web_api.new_game({})
+    assert "GAME OVER" in json.loads(web_api.end_game())["summary"]
