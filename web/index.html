@@ -82,7 +82,7 @@
       </aside>
     </section>
 
-    <!-- SIMULATOR (phase 4 grows this into the full Monte Carlo page) -->
+    <!-- SIMULATOR: the Monte Carlo page -->
     <section id="view-simulator" class="view simulator" aria-labelledby="sim-head-title" hidden>
       <form id="sim-form" class="runbar" novalidate>
         <fieldset class="runbar-size">
@@ -119,8 +119,9 @@
 
       <header class="sim-head">
         <h1 id="sim-head-title" tabindex="-1">What these rules do to your money</h1>
-        <p id="sim-verdict">Pick a size and run. The engine plays real hands by basic strategy under your house rules, then
-          replays them as up to 1,000 imaginary sessions from your starting bankroll. Change a rule and run again to see what it did.</p>
+        <p id="sim-verdict">This is a Monte Carlo simulation: the engine plays thousands of real hands by basic strategy under
+          your house rules, then replays them as up to 1,000 imaginary sessions from your starting bankroll, so you see the range
+          of what could happen, not one lucky or unlucky night. Pick a size and run, then change a rule and run again to see what it did.</p>
       </header>
 
       <div id="sim-results" hidden>
@@ -154,10 +155,15 @@
           <section class="sim-panel sim-panel--wide sim-notes" aria-labelledby="sim-notes-title">
             <h2 id="sim-notes-title">How to read this</h2>
             <ul>
+              <li>This is a Monte Carlo simulation: instead of working the odds out on paper, it plays many real hands and
+                replays them as many imaginary sessions, so the results show the spread of outcomes as well as the average.</li>
               <li>The house edge is small per hand but charged on every hand, so long sessions drift downhill while short ones are mostly luck.</li>
               <li>Every edge is measured from real hands, so it carries noise: the ± figure is its 95% range. A Deep run shrinks it.</li>
               <li>Sessions are built by drawing hands at random from the pool. Hands are treated as separate bets in a row; several hands in one round share a dealer, so real swings can be a little bigger.</li>
               <li>A simulator for learning: no real money, no wagering.</li>
+              <li>Want the details? Read <a href="https://github.com/KS20000/blackjack_game/blob/main/docs/monte-carlo.md">how the
+                Monte Carlo simulation works</a> and <a href="https://github.com/KS20000/blackjack_game/blob/main/docs/card-counting-and-kelly.md">card
+                counting and Kelly betting explained</a> (on GitHub).</li>
             </ul>
           </section>
         </div>
