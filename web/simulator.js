@@ -8,10 +8,13 @@ import { ruleLabel, valueLabel } from "./lobby.js";
 
 const $ = (id) => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
+// Times measured on a laptop. Phones run the Python engine roughly 1.5 to 4 times slower,
+// and Deep holds about 180 MB while it runs, so phones see longer estimates.
+const PHONE = matchMedia("(pointer: coarse)").matches;
 const PRESETS = {
-  quick: { hands: 1_000, pool: 20_000, time: "a few seconds" },
-  standard: { hands: 10_000, pool: 100_000, time: "about 15 seconds" },
-  deep: { hands: 10_000, pool: 1_000_000, time: "under a minute" },
+  quick: { hands: 1_000, pool: 20_000, time: PHONE ? "about 10 seconds" : "a few seconds" },
+  standard: { hands: 10_000, pool: 100_000, time: PHONE ? "under a minute" : "about 15 seconds" },
+  deep: { hands: 10_000, pool: 1_000_000, time: PHONE ? "a few minutes on a phone" : "under a minute" },
 };
 const STEPS = {
   measure: "Playing real hands by basic strategy",
@@ -58,6 +61,11 @@ function ticks(max, count = 4) {
   return Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
 }
 const short = (x) => (x >= 10_000 ? `$${num(Math.round(x / 1000))}k` : dollars(x));
+
+/** How counting compared with flat betting per hand; a gain that rounds to $0.00 is "about the same". */
+export const countingGain = (gain) => Math.abs(gain) < 0.005
+  ? "counting did about the same as flat betting per hand"
+  : `counting ${gain > 0 ? "made" : "cost"} you ${dollars(Math.abs(gain), true)} more per hand than flat betting`;
 
 export function createSimulator({ getRules, getChanges }) {
   let prev = null, cur = null, running = false;
@@ -454,7 +462,7 @@ export function createSimulator({ getRules, getChanges }) {
     const c = r.count, helps = c.gain - c.gain_ci > 0;
     const spread = c.spread.map(([t, u], i) => `${u} at +${t}${i === c.spread.length - 1 ? " or higher" : ""}`).join(", ");
     $("sim-count-answer").textContent =
-      `On the same ${num(r.pool)} hands, ${Math.abs(c.gain) < 0.005 ? "counting did about the same as flat betting per hand" : `counting ${c.gain > 0 ? "made" : "cost"} you ${dollars(Math.abs(c.gain), true)} more per hand than flat betting`} (95% range ${signedMoney(c.gain - c.gain_ci, true)} to ${signedMoney(c.gain + c.gain_ci, true)}). ` +
+      `On the same ${num(r.pool)} hands, ${countingGain(c.gain)} (95% range ${signedMoney(c.gain - c.gain_ci, true)} to ${signedMoney(c.gain + c.gain_ci, true)}). ` +
       (helps ? "That is bigger than the noise: the count really helps." : "That is within the noise: run Deep to see it clearly.");
     $("sim-count-how").textContent =
       `The counter keeps a running Hi-Lo count (low cards +1, tens and aces −1) and divides it by the decks left. It bets 1 unit (${dollars(r.bet)}) normally and more when the true count is high: ${spread} (units, capped by the table maximum). It raised its bet on ${pct(c.raised, 1)} of hands, for an average bet of ${dollars(c.avg_bet, true)}.`;
