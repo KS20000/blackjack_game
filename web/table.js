@@ -177,7 +177,12 @@ export function createTable({ onLeave, onBank }) {
 
   function drawLog() {
     const lines = state.last_round && ["bet", "deal", "over"].includes(state.question.kind) ? state.last_round.log : state.log;
-    $("log").replaceChildren(...lines.map(tidy).filter(Boolean).map(logItem));
+    // The engine repeats a hand before each move ("You: 5♠ K♦ (15)"); drop it when the line above already shows it.
+    const kept = lines.map(tidy).filter(Boolean).filter((line, i, all) => {
+      const turn = line.match(/^([^:]+): (.+\))$/);
+      return !(turn && i > 0 && all[i - 1].includes(turn[2]));
+    });
+    $("log").replaceChildren(...kept.map(logItem));
     $("log").scrollTop = $("log").scrollHeight;
   }
 

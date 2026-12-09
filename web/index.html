@@ -6,6 +6,18 @@
   <title>Custom Blackjack</title>
   <meta name="description" content="Play blackjack under rules you choose, then see the house edge with a Monte Carlo simulation. A free simulator: no real money.">
   <meta name="theme-color" content="#16110d">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- the preview card when the link is shared; social sites need the full address of the image -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Custom Blackjack">
+  <meta property="og:description" content="You set the house rules. Play the hand, then see what the rules do to your money with a Monte Carlo simulation. Free, no real money.">
+  <meta property="og:url" content="https://blackjack-game.kelvinnothere.workers.dev/">
+  <meta property="og:image" content="https://blackjack-game.kelvinnothere.workers.dev/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Custom Blackjack: the title printed on green felt above an ace and a king.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Cinzel:wght@500;700&display=swap">
@@ -25,7 +37,7 @@
   </header>
 
   <main id="main">
-    <p id="engine-status" class="engine-status" role="status">Loading the Python engine (about 10&nbsp;MB, only the first time)…</p>
+    <p id="engine-status" class="engine-status engine-status--loading" role="status"><span class="engine-status-text">Loading the Python engine (about 10&nbsp;MB, only the first time)…</span></p>
 
     <!-- LOBBY: set the rules, see them printed on the felt -->
     <section id="view-lobby" class="view lobby" aria-labelledby="lobby-title">
@@ -106,8 +118,7 @@
         </details>
         <button id="run" type="submit" class="btn btn--primary" disabled>Run simulation</button>
         <div class="runbar-rules">
-          <h2 class="visually-hidden">Rules in force</h2>
-          <ul id="sim-rules" class="rule-chips"></ul>
+          <ul id="sim-rules" class="rule-chips" aria-label="Rules in force"></ul>
           <button id="sim-more" type="button" class="chip-more" aria-expanded="false" hidden></button>
           <a href="#lobby">Edit rules</a>
         </div>

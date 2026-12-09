@@ -14,8 +14,9 @@ The website runs the **same Python engine** as the command-line game, inside the
 | `web/simulator.js` | The Monte Carlo page: Quick / Standard / Deep or an exact size, a progress bar, each run beside the previous one with what changed and whether it beats the noise, and the charts |
 | `web/layout.js` | Prints the rules along the felt's arcs; changing a rule reprints only that line |
 | `web/cards.js` | Cards, chips and money formatting |
-| `web/engine.js` | `engine("new_game", {...})` calls a Python function and returns its JSON result; `engine("simulate", {...}, { onProgress })` also reports progress |
+| `web/engine.js` | `engine("new_game", {...})` calls a Python function and returns its JSON result; `engine("simulate", {...}, { onProgress })` also reports progress; `onLoading(fn)` reports the two start-up steps for the loading message |
 | `web/engine-worker.js` | Loads Pyodide and the engine in a background thread, so long runs never freeze the page |
+| `web/favicon.svg`, `web/apple-touch-icon.png`, `web/og-image.png` | The tab icon, the phone home-screen icon, and the preview image shown when the link is shared (its full address is in the `og:` tags in `index.html`; change it there if the site moves) |
 | `web/web_api.py` | The bridge: the only Python functions the page may call. Each takes plain values and returns JSON |
 | `scripts/build_web.sh` | Copies `web/` and the engine (`game.py`, `rules.py`, `strategy.py`, `montecarlo.py`) into `dist/`, and writes `py/info.json` (every rule) so the lobby draws before Python has loaded |
 | `tests/test_web_api.py` | Tests the bridge in normal Python, including whole games and simulator runs (which match the CLI for the same seed) |

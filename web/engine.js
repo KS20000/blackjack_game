@@ -11,6 +11,10 @@ let resolveReady, rejectReady;
 
 export const engineReady = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
 
+/** Start-up steps, for the loading message: "python" (the big download) then "engine". */
+let onLoadingStep = () => {};
+export const onLoading = (fn) => { onLoadingStep = fn; };
+
 /**
  * Call a function in web_api.py with keyword arguments. Resolves with its JSON result, rejects with its error.
  * onProgress(share, step) is called while a long call such as simulate runs.
@@ -24,6 +28,7 @@ export function engine(fn, args = {}, { onProgress } = {}) {
 }
 
 worker.onmessage = ({ data }) => {
+  if ("loading" in data) { onLoadingStep(data.loading); return; }
   if ("ready" in data) {
     if (data.ready) engine("info").then(resolveReady, rejectReady);
     else rejectReady(new Error(data.error));

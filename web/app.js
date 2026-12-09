@@ -1,6 +1,6 @@
 // app.js - starts the engine and switches between the lobby, the table and the simulator.
 
-import { engineReady } from "./engine.js";
+import { engineReady, onLoading } from "./engine.js";
 import { createLobby } from "./lobby.js";
 import { createTable } from "./table.js";
 import { createSimulator } from "./simulator.js";
@@ -30,6 +30,7 @@ async function leaveTable() {
   const end = await table.end();
   playing = false;
   showView("lobby");
+  $("engine-status").classList.remove("engine-status--loading");
   $("engine-status").textContent = end
     ? `You left after ${end.rounds} round${end.rounds === 1 ? "" : "s"} with ${money(end.bank)} (started with ${money(end.start_bank)}).`
     : "";
@@ -64,10 +65,23 @@ table = createTable({
   onBank: (bank) => { $("bank-value").textContent = money(bank, bank % 1 !== 0); },
 });
 
+const LOADING = {
+  python: "Step 1 of 2: downloading Python (about 10 MB, only the first time)…",
+  engine: "Step 2 of 2: loading the blackjack engine…",
+};
+onLoading((step) => {
+  const status = $("engine-status");
+  if (!status.classList.contains("engine-status--loading")) return;   // a message from leaving the table stays put
+  status.querySelector(".engine-status-text").textContent = LOADING[step];
+  status.dataset.step = step;
+});
+
 engineReady.then(() => {
   $("engine-status").hidden = true;
+  $("engine-status").classList.remove("engine-status--loading");
   sim.enable();
 }, (err) => {
+  $("engine-status").classList.remove("engine-status--loading");
   $("engine-status").textContent = `The Python engine could not load (${err.message}). Check your connection and reload the page.`;
   $("engine-status").classList.add("engine-status--error");
 });

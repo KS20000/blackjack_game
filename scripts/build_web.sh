@@ -13,7 +13,7 @@ ENGINE=(game.py rules.py strategy.py montecarlo.py)   # the engine modules the w
 
 rm -rf dist
 mkdir -p dist/py
-cp web/*.html web/*.js web/*.css dist/
+cp web/*.html web/*.js web/*.css web/*.svg web/*.png dist/
 cp "${ENGINE[@]}" web/web_api.py dist/py/
 
 # manifest.json: ["game.py", "rules.py", ...]

@@ -4,12 +4,15 @@
 // Messages in:  { id, fn, args }   fn is a function name in web_api.py, args a plain object of keyword arguments
 // Messages out: { id, ok: true, value } or { id, ok: false, error }
 //               { id, progress, step } while a long call (simulate) runs: progress is 0 to 1
+//               { loading: "python" | "engine" } as start-up moves along
 //               { ready: true } once Python and the engine have loaded
 
 const PYODIDE_VERSION = "v314.0.8";
 async function boot() {
+  postMessage({ loading: "python" });
   const { loadPyodide } = await import(`https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/pyodide.mjs`);
   const pyodide = await loadPyodide();
+  postMessage({ loading: "engine" });
   // The build script lists the engine's .py files in py/manifest.json.
   const files = await (await fetch("py/manifest.json")).json();
   pyodide.FS.mkdirTree("/engine");

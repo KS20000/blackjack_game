@@ -59,6 +59,13 @@ button, input { font: inherit; }
 main { padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 3vw, 2.5rem); min-width: 0; }
 .engine-status { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid var(--rail-line); border-radius: var(--radius); background: var(--rail-2); color: var(--text-2); }
 .engine-status--error { border-color: var(--red); color: var(--red-text); }
+/* while Python loads: a gold rule along the bottom edge that fills by step (download is the long one) */
+.engine-status--loading { position: relative; overflow: hidden; }
+.engine-status--loading::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 8%; background: var(--gold);
+  transition: width 1.2s var(--ease-out); animation: loading-creep 40s var(--ease-out) forwards; }
+.engine-status--loading[data-step="engine"]::after { width: 92%; animation: none; }
+@keyframes loading-creep { to { width: 70%; } }
+@media (prefers-reduced-motion: reduce) { .engine-status--loading::after { animation: none; transition: none; } }
 
 /* ---------- buttons ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.55rem 1.25rem;
@@ -121,7 +128,8 @@ kbd { font: 700 0.7rem/1 var(--ui); padding: 0.2rem 0.35rem; border-radius: 4px;
 .sheet-body { overflow-y: auto; padding: 0.5rem 1.5rem 1rem; overscroll-behavior: contain; }
 .sheet-foot { padding: 1rem 1.5rem 1.25rem; border-top: 1px solid var(--rail-line); }
 .sheet-actions { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.sheet-actions .btn--primary { flex: 1; max-width: 16rem; }
+.sheet-actions .btn--primary { flex: 1; max-width: 16rem; white-space: nowrap; }
+.sheet-actions .btn--quiet { padding-inline: 0; }
 .form-error { margin: 0 0 0.75rem; color: var(--red-text); min-height: 0; }
 .form-error:empty { display: none; }
 
@@ -227,7 +235,7 @@ input[type="number"]:invalid { border-color: var(--red); }
 .control-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; transition: opacity 120ms; }
 .chip-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .chip-btn { width: 3.4rem; height: 3.4rem; min-height: 0; padding: 0; border-radius: 50%; border: 4px dashed rgb(255 255 255 / 0.85); color: #fff;
-  font-size: 0.78rem; box-shadow: 0 2px 6px rgb(0 0 0 / 0.45); }
+  font-size: 0.7rem; letter-spacing: -0.03em; box-shadow: 0 2px 6px rgb(0 0 0 / 0.45); }
 .chip-btn.chip--1 { color: var(--ink); border-color: #6d6658; }
 .chip-btn:hover:not(:disabled) { transform: translateY(-2px); }
 .bet-amount { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 1.25rem; font-weight: 700; }
@@ -393,7 +401,6 @@ input[type="number"]:invalid { border-color: var(--red); }
   .prompt { font-size: 1rem; }
   .control-row { gap: 0.5rem; }
   .control-row .btn { flex: 1 1 auto; }
-  .chip-btn { width: 3rem; height: 3rem; }
   .runbar { grid-template-columns: 1fr auto; padding: 0.9rem; }
   .runbar-text { grid-column: 1 / -1; grid-row: 2; }
   .runbar-exact { grid-column: 1 / -1; grid-row: 3; }
