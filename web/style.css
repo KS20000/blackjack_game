@@ -1,0 +1,31 @@
+/* Phase 1: plain and readable. The real design comes in phase 5. */
+:root {
+  color-scheme: light dark;
+  --text: #1d1d1b;
+  --muted: #5c5c57;
+  --bg: #f7f6f2;
+  --line: #d9d7cf;
+  --accent: #1f6b45;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --text: #ecebe6; --muted: #a8a69f; --bg: #161614; --line: #3a3934; --accent: #6cc495; }
+}
+body { margin: 0; background: var(--bg); color: var(--text); }
+main, footer { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem; }
+h1 { margin: 0 0 0.5rem; font-size: 2rem; }
+h2 { margin-top: 2.5rem; font-size: 1.25rem; }
+.lede, footer { color: var(--muted); }
+#status { padding: 0.75rem 1rem; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+button {
+  font: inherit; font-weight: 600; padding: 0.6rem 1.2rem; border: 0; border-radius: 6px;
+  background: var(--accent); color: var(--bg); cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: progress; }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1.5rem; margin-top: 1.5rem; }
+dt { color: var(--muted); }
+dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+footer { border-top: 1px solid var(--line); font-size: 0.875rem; }
+footer a { color: var(--accent); }

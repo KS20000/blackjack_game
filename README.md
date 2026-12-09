@@ -8,7 +8,7 @@ Pure Python, nothing to install (charts are optional).
 - **Configurable:** 25 rules, changed in the game with `/set`.
 - **Simulated:** house edge and risk of going broke, plus silent Hi-Lo card counting and Kelly bet sizing.
 - **Validated:** the simulated house edge matches published figures for 6 rule sets ([details](docs/monte-carlo.md#does-it-match-published-figures)).
-- **Tested:** 187 pytest tests, run on Python 3.10-3.14 by GitHub Actions.
+- **Tested:** 194 pytest tests, run on Python 3.10-3.14 by GitHub Actions.
 
 ---
 
@@ -86,4 +86,5 @@ python3 -m pytest
 ```
 
 GitHub Actions runs the tests on Python 3.10-3.14 for every push and pull request. The file overview, CI details and how to
-add a rule are in **[docs/development.md](docs/development.md)**.
+add a rule are in **[docs/development.md](docs/development.md)**. The website (in progress) is in
+**[docs/website.md](docs/website.md)**.

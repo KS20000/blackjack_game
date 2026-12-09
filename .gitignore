@@ -22,3 +22,6 @@ results.json
 
 # Charts you generate with --plot (the README images live in docs/images/)
 plots/
+
+# Built website (scripts/build_web.sh)
+dist/

@@ -34,6 +34,7 @@ Every code file starts with a CONTENTS list; search `SECTION` inside a file to j
 | `tests/validate_house_edge.py` | House edge vs published figures (a slow script, not part of pytest) |
 | `pyproject.toml` | pytest settings (where the tests are, which files count as tests) |
 | `requirements-dev.txt`, `requirements-plot.txt` | What to install to run the tests, and for the optional charts |
+| `web/`, `scripts/build_web.sh` | The website (see [website.md](website.md)) |
 | `docs/` | The guides; `docs/make_images.sh` regenerates the chart images used in the README |
 
 ## Add or change a rule

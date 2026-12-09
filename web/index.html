@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Blackjack</title>
+  <meta name="description" content="Play blackjack under rules you choose, then see the house edge with a Monte Carlo simulation.">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Custom Blackjack</h1>
+    <p class="lede">Blackjack under rules you choose, and a Monte Carlo simulation that shows what they do to your money.
+      The same Python engine as the command-line game runs right here in your browser.</p>
+
+    <p id="status" role="status">Loading the Python engine… (about 10&nbsp;MB, only the first time)</p>
+
+    <section aria-labelledby="sim-title">
+      <h2 id="sim-title">Quick simulation</h2>
+      <p>Plays 10,000 real hands by basic strategy under the default rules (6 decks, blackjack pays 3:2, dealer stands on soft 17),
+        then replays them as sessions of 1,000 hands from a $1,000 bankroll.</p>
+      <button id="run" type="button" disabled>Run simulation</button>
+      <dl id="results" hidden></dl>
+    </section>
+  </main>
+  <footer>
+    <a href="https://github.com/KS20000/blackjack_game">Source on GitHub</a> · Phase 1 preview: play and full charts are coming.
+  </footer>
+</body>
+</html>
