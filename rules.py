@@ -2,9 +2,9 @@
 rules.py - every customisable rule, how to change one, and the help screens.
 
 CONTENTS (press Ctrl+F and search the section name):
-  SECTION 1: THE RULES TABLE        <- to add / edit / remove a rule, change ONLY this table
+  SECTION 1: THE RULES TABLE        <- to add / edit / remove a rule, change ONLY this table (and the styles under it)
   SECTION 2: THE RULES OBJECT
-  SECTION 3: CHANGING A RULE        (/set and its validation)
+  SECTION 3: CHANGING RULES         (/set and its validation, /style)
   SECTION 4: SCREENS                (quick start, /rules, /?, command list)
 """
 
@@ -25,24 +25,25 @@ RULES = [
     ("TABLE & ROLE", "decks", 6, (1, 8), "Number of decks in the shoe"),
     ("TABLE & ROLE", "penetration", 75, (20, 95), "Percent of the shoe dealt before reshuffling"),
     ("TABLE & ROLE", "shuffle_every_hand", False, None, "Reshuffle before every round"),
-    ("TABLE & ROLE", "table_seats", 5, (1, 7), "Betting spots at the table (bots + your hands must fit)"),
+    ("TABLE & ROLE", "table_seats", 7, (1, 7), "Betting spots at the table (bots + your hands must fit)"),
     ("TABLE & ROLE", "bots", 0, (0, 6), "AI players sitting at the table (they play basic strategy)"),
     ("TABLE & ROLE", "hands", 1, (1, 7), "Hands YOU play each round, each with its own bet (player role)"),
     # ---- dealer
     ("DEALER", "dealer_hits_soft_17", False, None, "Dealer hits on soft 17 (H17) instead of standing (S17)"),
-    ("DEALER", "dealer_peeks", False, None, "Dealer peeks for blackjack when showing an Ace or 10-value"),
+    ("DEALER", "dealer_peeks", False, None, "On: hidden second card, checked for blackjack on an Ace or 10. Off: dealt after you play"),
+    ("DEALER", "dealer_bj_takes", "original", ("original", "all"), "No peek only: a dealer blackjack takes just your original bet (plus hands that bust), or doubles and splits too"),
     ("DEALER", "dealer_22_pushes", False, None, "Dealer total of exactly 22 pushes instead of busting"),
     ("DEALER", "house_must_follow_rules", False, None, "House role: dealer is forced to hit/stand by the rules"),
     # ---- payouts & side rules
     ("PAYOUTS & SIDE RULES", "blackjack_payout", "3:2", ("3:2", "6:5", "1:1", "2:1"), "Payout for a natural blackjack"),
     ("PAYOUTS & SIDE RULES", "insurance", True, None, "Offer insurance when the dealer shows an Ace"),
     ("PAYOUTS & SIDE RULES", "five_card_charlie", False, None, "5 cards totalling 21 or less wins automatically"),
-    ("PAYOUTS & SIDE RULES", "surrender", "none", ("none", "late"), "Allow surrender (forfeit half your bet)"),
+    ("PAYOUTS & SIDE RULES", "surrender", "not-ace", ("none", "late", "not-ace"), "Give up half your bet: never, late (a dealer blackjack still takes it all), or any time except against an Ace"),
     # ---- doubling & splitting
     ("DOUBLING & SPLITTING", "double_on", "any", ("any", "9-11", "10-11"), "Hard totals you may double on"),
     ("DOUBLING & SPLITTING", "double_after_split", True, None, "Allow doubling after a split"),
     ("DOUBLING & SPLITTING", "max_splits", 3, (0, 7), "Times you may split per round (0 = no splitting, 1 = split once)"),
-    ("DOUBLING & SPLITTING", "split_by", "rank", ("rank", "value"), "Split identical ranks only, or any equal-value cards"),
+    ("DOUBLING & SPLITTING", "split_by", "value", ("rank", "value"), "Split identical ranks only, or any equal-value cards (such as K-Q)"),
     ("DOUBLING & SPLITTING", "resplit_aces", False, None, "Allow re-splitting aces"),
     ("DOUBLING & SPLITTING", "hit_split_aces", False, None, "Allow drawing more than one card on split aces"),
     # ---- money
@@ -51,6 +52,16 @@ RULES = [
     ("MONEY", "min_bet", 10, (1, 10_000), "Table minimum bet"),
     ("MONEY", "max_bet", 500, (1, 100_000), "Table maximum bet"),
 ]
+
+# Table styles: ready-made sets of the rules a casino decides. A style lists only what differs from the defaults above,
+# so "singapore" IS the default table. Choosing one never touches your seats, bots, hands, bankroll or bet limits.
+STYLES = {
+    "singapore": {},
+    "american": {"dealer_hits_soft_17": True, "dealer_peeks": True, "surrender": "late"},
+    "european": {"dealer_bj_takes": "all", "surrender": "none", "max_splits": 2},
+}
+STYLE_RULES = ["decks"] + [name for group, name, *_ in RULES if name != "house_must_follow_rules"
+                           and group in ("DEALER", "PAYOUTS & SIDE RULES", "DOUBLING & SPLITTING")]
 
 # Extra words that /set accepts for a rule (typed -> real name).
 ALIASES = {"players": "hands", "seats": "table_seats"}
@@ -88,7 +99,7 @@ def _options(name):
 
 
 # =====================================================================
-# SECTION 3: CHANGING A RULE  (/set <rule> <value>)
+# SECTION 3: CHANGING RULES  (/set <rule> <value>, /style <name>)
 # =====================================================================
 def set_rule(rules, name, raw):
     """Validate and apply one rule change. Returns an error message, or None on success."""
@@ -118,6 +129,24 @@ def set_rule(rules, name, raw):
         setattr(rules, name, old)
         return "Rejected: " + problem
     return None
+
+
+def style_values(style):
+    """Every rule a style decides, with its value."""
+    return {name: STYLES[style].get(name, INFO[name][0]) for name in STYLE_RULES}
+
+
+def set_style(rules, style):
+    """Apply a ready-made table style. Returns an error message, or None on success."""
+    if style.lower() not in STYLES:
+        return f"Unknown style '{style}'. Choose one of: {', '.join(STYLES)}."
+    vars(rules).update(style_values(style.lower()))
+    return None
+
+
+def current_style(rules):
+    """The style these rules match, or "custom"."""
+    return next((s for s in STYLES if all(getattr(rules, k) == v for k, v in style_values(s).items())), "custom")
 
 
 def _cross_check(r):
@@ -151,6 +180,12 @@ def _block(title, lines):
     return f"  {title}\n" + "\n".join(f"    {line}" for line in lines)
 
 
+def dealer_text(peeks, bj_takes):
+    """How the dealer's second card works, in a few words (used by the chart and the simulation reports)."""
+    if peeks: return "dealer peeks"
+    return f"dealer does not peek (a dealer blackjack takes {'all bets' if bj_takes == 'all' else 'only the original bet'})"
+
+
 def quick_start(r):
     """The 'how do I begin?' block shown at the top of the rules screen (lobby only)."""
     def row(step, label, command, now=""):
@@ -174,6 +209,7 @@ def commands_help():
         "/start                  start a game (from the lobby)",
         "/end                    end the current game",
         "/set <rule> <value>     change a rule (between games only)",
+        f"/style <name>           switch to a table style: {', '.join(STYLES)}",
         "/rules                  re-read the current rules",
         "/?                      list the rules you can change",
         "/chart                  basic-strategy chart for the current rules",
@@ -193,7 +229,7 @@ def describe(r, in_game=False):
                 "AI players use basic strategy; their results never affect your bankroll."]
     blocks = [] if in_game else [quick_start(r)]
     blocks += [
-        _block("ROLE & TABLE", role),
+        _block("ROLE & TABLE", [f"Table style: {current_style(r)}."] + role),
         _block("THE SHOE", [
             f"{r.decks} deck(s) in play.",
             "Reshuffled before every round." if r.shuffle_every_hand
@@ -201,7 +237,8 @@ def describe(r, in_game=False):
         _block("THE DEALER", [
             f"{'Hits' if r.dealer_hits_soft_17 else 'Stands on'} soft 17.",
             "Peeks for blackjack when showing an Ace or 10." if r.dealer_peeks
-            else "Does NOT peek - you can lose doubles/splits to a dealer blackjack.",
+            else "Takes the second card after everyone plays (no peek) - a dealer blackjack takes "
+                 + ("doubles and splits too." if r.dealer_bj_takes == "all" else "only your original bet (and any hands that bust)."),
             f"A dealer 22 {'pushes' if r.dealer_22_pushes else 'busts'}."]),
         _block("MONEY & PAYOUTS", [
             f"Bankroll ${r.starting_bankroll}; bets ${r.min_bet} to ${r.max_bet}; /montecarlo flat bet ${r.flat_bet}.",
@@ -213,7 +250,8 @@ def describe(r, in_game=False):
             "Splitting: disabled." if r.max_splits == 0 else
             f"Splitting: up to {r.max_splits} time(s) per round, by {r.split_by}.",
             f"Re-split aces: {_show(r.resplit_aces)}.  Hit split aces: {_show(r.hit_split_aces)}.",
-            f"Surrender: {r.surrender}."]),
+            "Surrender: " + {"none": "none.", "late": "late (half your bet back, unless the dealer has blackjack).",
+                             "not-ace": "half your bet back, except against a dealer Ace."}[r.surrender]]),
         _block("BASICS", [
             "Get closer to 21 than the dealer without going over.",
             "Cards: 2-10 face value, J/Q/K = 10, Ace = 1 or 11."]),

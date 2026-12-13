@@ -54,6 +54,14 @@ function s(tag, attrs = {}, text) {
   return node;
 }
 
+// The published house edge of each table style, measured once with far more hands than a run here (scripts/compare_styles.py).
+fetch("published.json").then((r) => r.json()).then(({ styles }) => {
+  const names = Object.keys(styles);
+  const parts = names.flatMap((name, i) => [i ? ", " : "", h("strong", { text: `${name[0].toUpperCase()}${name.slice(1)} ${pct(styles[name].edge)}` })]);
+  $("sim-published-text").append(`House edge over ${num(Math.round(styles[names[0]].hands / 1e6))} million hands each: `, ...parts, ".");
+  $("sim-published").hidden = false;
+}).catch(() => {});                                   // only a reference line: the page works without it
+
 /** Round numbers for an axis from 0 to max. */
 function ticks(max, count = 4) {
   const raw = max / count, mag = 10 ** Math.floor(Math.log10(raw));

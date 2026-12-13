@@ -30,12 +30,12 @@ export function feltLines(r) {
   const payout = r.blackjack_payout.replace(":", " to ");
   const dealer = r.role === "house" && !r.house_must_follow_rules
     ? "The dealer plays as the house decides"
-    : r.dealer_hits_soft_17 ? "Dealer must hit soft 17" : "Dealer must stand on soft 17";
+    : r.dealer_hits_soft_17 ? "Dealer must hit soft 17" : "Dealer must draw to 16 and stand on all 17s";
   const insurance = r.insurance ? "Insurance pays 2 to 1" : "No insurance";
   const small = [
     `${r.decks} ${r.decks === 1 ? "deck" : "decks"}`,
     r.dealer_peeks && "dealer peeks",
-    r.surrender === "late" && "late surrender",
+    r.surrender === "late" ? "late surrender" : r.surrender === "not-ace" && "surrender",
     r.double_on === "any" ? "double any two" : `double ${r.double_on}`,
     r.double_after_split && "double after split",
     r.max_splits === 0 ? "no splitting" : `split ${r.max_splits === 1 ? "once" : `to ${r.max_splits + 1} hands`}`,
@@ -52,10 +52,11 @@ export function ruleItems(r) {
   const money = (x) => `$${x.toLocaleString("en-US")}`;
   const items = feltLines(r).slice(0, 3);
   items.push(`${r.decks} ${r.decks === 1 ? "deck" : "decks"}, reshuffled at ${r.shuffle_every_hand ? "every round" : `${r.penetration}%`}`);
-  items.push(r.surrender === "late" ? "Late surrender allowed" : "No surrender");
+  items.push({ none: "No surrender", late: "Late surrender allowed", "not-ace": "Surrender allowed, except against an ace" }[r.surrender]);
   items.push(r.double_on === "any" ? "Double on any two cards" : `Double on ${r.double_on} only`);
   items.push(r.max_splits ? `Split up to ${r.max_splits} time${r.max_splits > 1 ? "s" : ""}${r.double_after_split ? ", double after split" : ""}` : "No splitting");
-  if (r.dealer_peeks) items.push("Dealer peeks for blackjack");
+  items.push(r.dealer_peeks ? "Dealer peeks for blackjack" : "Dealer's second card comes after you play");
+  if (!r.dealer_peeks) items.push(r.dealer_bj_takes === "all" ? "Dealer blackjack takes doubles and splits too" : "Dealer blackjack takes only your original bet");
   if (r.dealer_22_pushes) items.push("Dealer 22 pushes");
   if (r.five_card_charlie) items.push("Five-card Charlie wins");
   items.push(`Bets ${money(r.min_bet)} to ${money(r.max_bet)}`);
@@ -87,6 +88,7 @@ export function drawLayout(svg, rules, options = {}) {
   const g = GEOMETRY[options.kind || "preview"];
   const id = svg.id;
   const lines = feltLines(rules);
+  if (phone.matches) lines[1] = lines[1].replace("must draw to 16 and stand", "stands");   // the full line does not fit
   svg.setAttribute("viewBox", phone.matches ? g.phoneViewBox : g.viewBox);
   svg.classList.toggle("layout--phone", phone.matches);
   if (!svg.dataset.built) {
@@ -116,7 +118,7 @@ export function drawLayout(svg, rules, options = {}) {
   spots.replaceChildren();
   if (options.seats) {
     const n = options.seats.length, r = 1090;
-    const spread = phone.matches ? Math.min(13, 3 + n * 2) : Math.min(26, 6 + n * 3.2);
+    const spread = phone.matches ? Math.min(13, 3 + n * 2) : Math.min(23, 6 + n * 3.2);
     options.seats.forEach((seat, i) => {
       const angle = n === 1 ? 0 : -spread + (2 * spread * i) / (n - 1);
       const a = (angle * Math.PI) / 180;

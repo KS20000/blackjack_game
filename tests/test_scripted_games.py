@@ -15,7 +15,7 @@ from rules import Rules, set_rule
 SCENARIOS = [
     [],
     [("bots", "3"), ("starting_bankroll", "5000"), ("role", "house")],
-    [("bots", "1"), ("hands", "2")],                                   # 1 bot, 2 hands at a 5-seat table
+    [("bots", "1"), ("hands", "2")],                                   # 1 bot, 2 hands at a 7-seat table
     [("bots", "0"), ("hands", "5")],
     [("table_seats", "7"), ("bots", "6"), ("starting_bankroll", "5000"), ("role", "house")],
     [("bots", "3"), ("surrender", "late"), ("dealer_peeks", "on")],     # the classic casino table

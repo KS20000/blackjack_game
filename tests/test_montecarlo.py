@@ -53,7 +53,7 @@ def test_measure_game_returns_exactly_pool_results_in_valid_bet_units():
     random.seed(1)
     results = montecarlo.measure_game(make_rules(bots=0), 2_000)
     assert len(results) == 2_000
-    allowed = {-2, -1, -0.5, 0, 1, 1.5, 2, -4, 4, -3, 3}
+    allowed = {-0.5, 1.5, *range(-8, 9)}           # at most 4 split hands, each doubled
     assert set(results) <= allowed | {float(x) for x in allowed}
 
 

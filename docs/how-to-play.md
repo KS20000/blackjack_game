@@ -28,6 +28,7 @@ They work at any prompt.
 | `/start` | Start a game (from the lobby) |
 | `/end` | End the current game and return to the lobby |
 | `/set <rule> <value>` | Change a rule (**between games only** - end the game first) |
+| `/style <name>` | Switch to a ready-made table style: `singapore` (the default), `american` or `european` |
 | `/rules` | Re-read the current rules |
 | `/?` | List every rule you can change, with options and current value |
 | `/chart` | Basic-strategy chart for your current rules |
@@ -38,7 +39,7 @@ They work at any prompt.
 
 You bet, the cards are dealt, you choose what to do with each hand, the AI players and dealer play, and everything is settled.
 (What you type is shown after each prompt. This example uses `/set bots 2`, `/set dealer_peeks on` and `/set surrender late`;
-the default table has no bots, no surrender and a dealer who does not peek.)
+on the default table there are no bots, and the dealer takes the second card only after everyone has played.)
 
 ```
   Place your bet ($10-$500): 10
@@ -89,4 +90,4 @@ dealer's decisions. The house needs at least $5,000 to start, and if you lose it
 `/?` lists every rule and `/set <rule> <value>` changes one (for example `/set decks 2` or `/set dealer_hits_soft_17 on`).
 Rules are **locked during a game**: type `/end`, change what you like, then `/start` again.
 
-All 25 rules, with options and defaults, are in [rules.md](rules.md).
+All 26 rules, with options and defaults, are in [rules.md](rules.md).

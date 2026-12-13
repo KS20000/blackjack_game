@@ -28,7 +28,7 @@ import sys
 
 import montecarlo
 from game import Game, total, rank, PAY
-from rules import Rules, INFO, RULES, set_rule, describe
+from rules import Rules, INFO, RULES, STYLES, set_rule, style_values, describe
 
 
 # =====================================================================
@@ -63,12 +63,13 @@ def _rules(changes=None):
 
 
 def info():
-    """What the page needs at start-up: the Python version and every rule (group, default, allowed values, description)."""
+    """What the page needs at start-up: the Python version, every rule (group, default, allowed values, description) and the table styles."""
     rules = [{"group": group, "name": name, "default": default,
               "type": "bool" if isinstance(default, bool) else "int" if isinstance(default, int) else "choice",
               "allowed": list(allowed) if allowed else None, "desc": desc}
              for group, name, default, allowed, desc in RULES]
-    return json.dumps({"python": sys.version.split()[0], "rules": rules})
+    return json.dumps({"python": sys.version.split()[0], "rules": rules,
+                       "styles": [{"name": s, "values": style_values(s)} for s in STYLES]})
 
 
 def check_rules(changes=None):
@@ -161,9 +162,11 @@ def _why(g, h, dealer, dbj):
     """A short reason for a hand's result, naming the rule that decided it where one did."""
     r = g.r
     dt, ht = total(dealer)[0], total(h.cards)[0]
-    if h.surrendered: return "Surrendered: half the bet back"
+    if h.surrendered: return "Surrendered, but the dealer has blackjack" if dbj and r.surrender == "late" else "Surrendered: half the bet back"
     if ht > 21: return "Bust"
     if h.bj: return "Blackjack vs dealer blackjack: push" if dbj else f"Blackjack pays {r.blackjack_payout}"
+    if dbj and h.extra and r.dealer_bj_takes == "original":
+        return "Dealer blackjack: extra bet returned"
     if dbj: return "Dealer blackjack"
     if r.five_card_charlie and len(h.cards) >= 5: return "Five-card Charlie"
     if dt > 21: return "Dealer 22 pushes" if (dt == 22 and r.dealer_22_pushes) else "Dealer busts"
@@ -229,8 +232,8 @@ def _state(s, prompt, error=None):
         seats.append({"name": seat.name, "human": seat.human, "bet": seat.bet, "insurance": seat.ins,
                       "net": seat.net, "hands": hands})
     dealer = [_card(c) for c in g.dealer]
-    if hide and len(dealer) > 1:
-        dealer = [dealer[0], {"rank": None, "suit": None}]
+    if hide:
+        dealer = dealer[:1] + [{"rank": None, "suit": None}] * (len(dealer) > 1)   # no hole card unless the dealer peeks
         dealer_total = None
     else:
         dealer_total = total(g.dealer)[0] if g.dealer else None

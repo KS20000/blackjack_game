@@ -107,6 +107,7 @@ class Hand:
     split: bool = False        # came from a split (a 21 is then NOT a natural blackjack)
     done: bool = False         # no more actions allowed (after double / split aces)
     surrendered: bool = False
+    extra: float = 0           # the part of `bet` added after the deal (doubles, and all of a split-off hand)
 
     @property
     def bj(self):
@@ -186,7 +187,10 @@ class Game:
 
     # --- 4b. one round (deal, insurance, peek) ---
     def round(self):
-        """Bet -> deal -> insurance/peek -> everyone plays -> dealer plays -> settle."""
+        """
+        Bet -> deal -> insurance/peek -> everyone plays -> dealer plays -> settle.
+        A dealer who peeks takes both cards now; one who does not takes the second only after everyone has played.
+        """
         r, con = self.r, self.con
         self.rounds += 1
         if r.shuffle_every_hand or self.shoe.needs_shuffle():
@@ -195,13 +199,12 @@ class Game:
         seats = self.take_bets()          # also returns the playing order
         for s in seats:
             s.hands = [Hand([self.shoe.draw(), self.shoe.draw()], s.bet)]; s.ins = 0
-        dealer = [self.shoe.draw(), self.shoe.draw()]
+        dealer = [self.shoe.draw() for _ in range(2 if r.dealer_peeks else 1)]
         up = dealer[0]
         self.dealer, self.dbj = dealer, total(dealer)[0] == 21   # kept on the game so a front-end can draw the table
 
         con.say(f"\n{'-' * WIDTH}\n  ROUND {self.rounds}   |   Bankroll ${self.bank:.2f}\n{'-' * WIDTH}\n")
         self.show(seats, dealer, hide=not self.house)
-        dbj = self.dbj
 
         if rank(up) == "A" and r.insurance and self.spots and not self.auto:
             wager = sum(sp.bet for sp in self.spots)
@@ -212,9 +215,9 @@ class Game:
                 for sp in self.spots: sp.ins = sp.bet / 2
         if r.dealer_peeks and val(up) >= 10:
             con.say(f"\n{IND}Dealer peeks for blackjack...")
-            if dbj:
+            if self.dbj:
                 con.say(f"{IND}Dealer has BLACKJACK: {fmt(dealer)}\n")
-                return self.settle(seats, dealer, dbj)
+                return self.settle(seats, dealer, self.dbj)
             con.say(f"{IND}No blackjack.")
 
         for s in seats:
@@ -225,7 +228,7 @@ class Game:
         live = any(total(h.cards)[0] <= 21 and not h.surrendered and not h.bj
                    for s in seats for h in s.hands)
         self.dealer_turn(dealer, live)
-        self.settle(seats, dealer, dbj)
+        self.settle(seats, dealer, self.dbj)
 
     def take_bets(self):
         """
@@ -281,7 +284,7 @@ class Game:
             can_d = (two and (not h.split or r.double_after_split) and self.afford(seat, h.bet)
                      and (r.double_on == "any" or (not soft and (9 if r.double_on == "9-11" else 10) <= t <= 11)))
             can_s = same and not ace_lock and len(seat.hands) <= r.max_splits and self.afford(seat, h.bet)
-            can_r = r.surrender == "late" and first and two and len(seat.hands) == 1 and not h.split
+            can_r = (r.surrender == "late" or (r.surrender == "not-ace" and rank(up) != "A")) and first and two and len(seat.hands) == 1 and not h.split
             act = self.human_action(seat, i, h, can_d, can_s, can_r) if seat.human and not self.auto \
                 else self.ai_action(h, up, can_d, can_s, can_r)
             first = False
@@ -290,13 +293,13 @@ class Game:
             elif act == "s":
                 break
             elif act == "d":
-                h.bet *= 2; h.cards.append(self.shoe.draw()); h.done = True
+                h.extra += h.bet; h.bet *= 2; h.cards.append(self.shoe.draw()); h.done = True
             elif act == "r":
                 h.surrendered = True
                 con.say(f"{IND}{seat.name} surrender{'s' if not seat.human else ''}.")
                 break
             elif act == "p":
-                h2 = Hand([h.cards.pop()], h.bet, split=True); h.split = True
+                h2 = Hand([h.cards.pop()], h.bet, split=True, extra=h.bet); h.split = True
                 h.cards.append(self.shoe.draw()); h2.cards.append(self.shoe.draw())
                 seat.hands.insert(i + 1, h2)
                 if rank(h.cards[0]) == "A" and not r.hit_split_aces:
@@ -331,10 +334,15 @@ class Game:
             self.con.say(f"{IND}Not an available action.")
 
     def dealer_turn(self, dealer, live):
-        """Reveal the hole card and draw. In house role the user decides (unless forced by rules)."""
+        """Show (or first deal) the second card, then draw. In house role the user decides (unless forced by rules)."""
         r, con = self.r, self.con
         self.turn = None
-        con.say(f"\n{IND}Dealer reveals: {fmt(dealer)}")
+        if len(dealer) == 1:                             # no peek: the second card is only dealt now
+            dealer.append(self.shoe.draw())
+            self.dbj = total(dealer)[0] == 21
+            con.say(f"\n{IND}Dealer takes a second card: {fmt(dealer)}")
+        else:
+            con.say(f"\n{IND}Dealer reveals: {fmt(dealer)}")
         if not live: return
         while True:
             t, soft = total(dealer)
@@ -355,10 +363,12 @@ class Game:
         """Profit/loss for one hand (negative = lost). Order of checks matters: see comments."""
         r = self.r
         dt, ht = total(dealer)[0], total(h.cards)[0]
-        if h.surrendered: return -h.bet / 2
+        if h.surrendered:                                      # late surrender does not save you from a dealer natural
+            return -h.bet if dbj and r.surrender == "late" else -h.bet / 2
         if ht > 21: return -h.bet                              # player busts first, always loses
         if h.bj: return 0 if dbj else h.bet * PAY[r.blackjack_payout]
-        if dbj: return -h.bet                                  # dealer natural beats everything else
+        if dbj:                                                # dealer natural beats everything else
+            return h.extra - h.bet if r.dealer_bj_takes == "original" else -h.bet
         if r.five_card_charlie and len(h.cards) >= 5: return h.bet
         if dt > 21: return 0 if (dt == 22 and r.dealer_22_pushes) else h.bet
         return h.bet if ht > dt else -h.bet if ht < dt else 0
@@ -386,9 +396,9 @@ class Game:
         con.say(f"\n{IND}Bankroll: ${self.bank:.2f}\n")
 
     def show(self, seats, dealer, hide):
-        """Print the table after the deal. The dealer's hole card is hidden from the player role."""
+        """Print the table after the deal. A hole card (only dealt if the dealer peeks) is hidden from the player role."""
         con = self.con
-        con.say(f"{IND}Dealer : {dealer[0]} [??]" if hide
+        con.say(f"{IND}Dealer : {dealer[0]}" if len(dealer) == 1 else f"{IND}Dealer : {dealer[0]} [??]" if hide
                 else f"{IND}Dealer : {fmt(dealer)}   (you can see the hole card)")
         con.say("")
         for s in seats:

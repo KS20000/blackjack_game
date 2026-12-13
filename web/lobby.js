@@ -1,4 +1,4 @@
-// lobby.js - the house-rules sheet. Every control is one rule from rules.py; the felt preview reprints as they change.
+// lobby.js - the house-rules sheet: the table styles, then every rule. Every control is one rule from rules.py; the felt preview reprints as they change.
 
 import { engine } from "./engine.js";
 import { drawLayout, previewSeats } from "./layout.js";
@@ -8,6 +8,7 @@ const LABELS = {
   role: "You play as", decks: "Decks in the shoe", penetration: "Deal before reshuffling (%)",
   shuffle_every_hand: "Shuffle every round", table_seats: "Seats at the table", bots: "AI players",
   hands: "Hands you play", dealer_hits_soft_17: "Dealer hits soft 17", dealer_peeks: "Dealer peeks for blackjack",
+  dealer_bj_takes: "Dealer blackjack takes",
   dealer_22_pushes: "Dealer 22 pushes", house_must_follow_rules: "House follows dealer rules",
   blackjack_payout: "Blackjack pays", insurance: "Offer insurance", five_card_charlie: "Five-card Charlie",
   surrender: "Surrender", double_on: "Double down on", double_after_split: "Double after split",
@@ -21,12 +22,19 @@ const HINTS = {
   starting_bankroll: "Your money at the start of a game, and in the simulator.",
   flat_bet: "The bet per hand the simulator uses. At the table you choose each bet.",
   hands: "Each hand has its own bet.",
-  surrender: "Give up a hand on your first decision and get half your bet back.",
+  surrender: "Give up a hand on your first decision and get half your bet back. Late: a dealer blackjack still takes it all.",
+  dealer_peeks: "On: the dealer checks a hidden second card for blackjack before you play. Off: that card is dealt after you play.",
+  dealer_bj_takes: "When the dealer does not peek: only your first bet (plus any hands that bust), or your doubles and splits too.",
   // These would only repeat their label:
   decks: "", penetration: "", shuffle_every_hand: "", blackjack_payout: "", double_on: "Hard totals only, when limited.",
   double_after_split: "", resplit_aces: "", min_bet: "", max_bet: "",
 };
-const CHOICE_LABELS = { player: "Player", house: "House", none: "None", late: "Late", any: "Any two", rank: "Rank", value: "Value" };
+const CHOICE_LABELS = { player: "Player", house: "House", none: "None", late: "Late", "not-ace": "Not vs ace", original: "First bet", all: "All bets", any: "Any two", rank: "Rank", value: "Value" };
+const STYLE_NOTES = {
+  singapore: "The dealer\u2019s second card comes last. Surrender is allowed, except against an ace.",
+  american: "The dealer checks for blackjack before you play, and hits soft 17.",
+  european: "The dealer\u2019s second card comes last, and a dealer blackjack takes doubles and splits too.",
+};
 /** A rule's name and a value as the sheet words them (the simulator lists what changed between runs). */
 export const ruleLabel = (name) => (LABELS[name] || name).replace(/ \(.*\)$/, "");
 export const valueLabel = (v) => (v === true ? "on" : v === false ? "off" : typeof v === "number" ? v.toLocaleString("en-US") : CHOICE_LABELS[v] || v);
@@ -41,7 +49,7 @@ function readable(message) {
   return text.replace(/^./, (c) => c.toUpperCase());
 }
 
-export function createLobby({ rules, ready, onStart }) {
+export function createLobby({ rules, styles, ready, onStart }) {
   const fields = document.getElementById("rules-fields");
   const form = document.getElementById("rules-form");
   const error = document.getElementById("rules-error");
@@ -49,6 +57,8 @@ export function createLobby({ rules, ready, onStart }) {
   const svg = document.getElementById("preview-layout");
   const defaults = Object.fromEntries(rules.map((r) => [r.name, r.default]));
   const values = { ...defaults };
+  let base = { ...defaults };                        // the style you picked: a dot marks every rule you changed from it
+  let baseName = styles[0].name;
   let effective = { ...defaults };
   let checkId = 0;
 
@@ -62,6 +72,43 @@ export function createLobby({ rules, ready, onStart }) {
     chapter.append(legend);
     for (const rule of rules.filter((r) => r.group === group)) chapter.append(field(rule));
     fields.append(chapter);
+  }
+
+  // ----- the table styles: each one sets the rules a casino decides, and leaves seats, bots and money alone -----
+  for (const style of styles) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    Object.assign(input, { type: "radio", name: "table-style", value: style.name });
+    input.addEventListener("change", () => pickStyle(style));
+    label.append(input, document.createTextNode(titleCase(style.name)));
+    document.getElementById("style-options").append(label);
+  }
+
+  function pickStyle(style) {
+    baseName = style.name;
+    base = { ...defaults, ...style.values };
+    Object.assign(values, style.values);
+    check();
+  }
+
+  /** Select the style the rules match. If they match none, say which one they started from. */
+  function showStyle() {
+    const match = styles.find((s) => Object.entries(s.values).every(([k, v]) => values[k] === v));
+    if (match && match.name !== baseName) { baseName = match.name; base = { ...defaults, ...match.values }; }
+    document.querySelectorAll('[name="table-style"]').forEach((i) => { i.checked = i.value === match?.name; });
+    document.getElementById("style-note").textContent = match ? STYLE_NOTES[match.name]
+      : `Custom: ${titleCase(baseName)} style with your own changes.`;
+  }
+
+  /** Make every control show the current values, and mark the rules that differ from the style. */
+  function showValues() {
+    for (const rule of rules) {
+      const row = fields.querySelector(`[data-rule="${rule.name}"]`);
+      if (rule.type === "choice") row.querySelectorAll("input").forEach((i) => { i.checked = i.value === values[rule.name]; });
+      else if (rule.type === "bool") row.querySelector("input").checked = values[rule.name];
+      else if (document.activeElement !== row.querySelector("input")) row.querySelector("input").value = values[rule.name];
+      row.classList.toggle("changed", values[rule.name] !== base[rule.name]);
+    }
   }
 
   function field(rule) {
@@ -129,9 +176,14 @@ export function createLobby({ rules, ready, onStart }) {
     return Object.fromEntries(Object.entries(values).filter(([k, v]) => v !== defaults[k]));
   }
 
-  async function update(name, value) {
+  function update(name, value) {
     values[name] = value;
-    fields.querySelector(`[data-rule="${name}"]`).classList.toggle("changed", value !== defaults[name]);
+    return check();
+  }
+
+  async function check() {
+    showStyle();
+    showValues();
     const id = ++checkId;
     const res = await engine("check_rules", { changes: changes() });
     if (id !== checkId) return;                      // a newer change is already being checked
@@ -153,9 +205,7 @@ export function createLobby({ rules, ready, onStart }) {
 
   document.getElementById("rules-reset").addEventListener("click", () => {
     Object.assign(values, defaults);
-    form.reset();
-    fields.querySelectorAll(".changed").forEach((f) => f.classList.remove("changed"));
-    update("decks", defaults.decks);
+    check();
   });
 
   form.addEventListener("submit", (e) => {
@@ -164,6 +214,7 @@ export function createLobby({ rules, ready, onStart }) {
   });
 
   let engineUp = false;
+  showStyle();
   render();
   ready.then(() => { engineUp = true; seat.disabled = !!error.textContent; });
   return { get rules() { return effective; }, get changes() { return changes(); } };

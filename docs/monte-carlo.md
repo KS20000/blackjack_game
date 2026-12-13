@@ -31,7 +31,7 @@ played first to learn how the game behaves, so it changes how trustworthy the ho
 
 ## Reading the report
 
-A real report (the default table: no surrender, and the dealer does not peek; $1,000 start, flat $10 bet, 10,000 hands per session):
+A real report (the default table, Singapore style; $1,000 start, flat $10 bet, 10,000 hands per session):
 
 ```
 
@@ -40,43 +40,43 @@ A real report (the default table: no surrender, and the dealer does not peek; $1
 ==============================================================
 
   SETUP (your current rules)
-    Rules      : 6 deck(s), dealer stands on soft 17, blackjack 3:2, surrender none, dealer does not peek, double after split on
+    Rules      : 6 deck(s), dealer stands on soft 17, blackjack 3:2, surrender not-ace, dealer does not peek (a dealer blackjack takes only the original bet), double after split on
     You are    : the PLAYER, playing basic strategy
     Money      : start with $1,000 (starting_bankroll), flat bet $10 per hand (flat_bet)
     Session    : 10,000 hands      Sessions simulated: 1,000
 
   STEP 1 - THE GAME ITSELF (100,000 real hands played by the engine)
-    Player wins 43.3%   House wins 47.9%   Pushes 8.8%
-    HOUSE EDGE  +0.67%   (95% range: -0.04% to +1.39%)
-    On average your result per hand: -$0.067
-    So over 10,000 hands the expected result is -$673   (95% range: -$1,392 to +$45)
+    Player wins 41.8%   House wins 49.9%   Pushes 8.3%
+    HOUSE EDGE  +0.31%   (95% range: -0.39% to +1.02%)
+    On average your result per hand: -$0.031
+    So over 10,000 hands the expected result is -$313   (95% range: -$1,015 to +$389)
 
   THE FIRST REAL SESSION (hand by hand, from the real hands above)
-    Ended with $1,060   lowest $115   highest $1,405
+    Ended with $770   lowest $555   highest $1,540
 
   STEP 2 - 1,000 IMAGINARY SESSIONS OF 10,000 HANDS (starting with $1,000)
     Worst 5% of sessions ended at or below  $           0
-    25% ended at or below                   $           0
-    Median (the middle session)             $           5
-    75% ended at or below                   $       1,000
-    Best 5% of sessions ended at or above   $       2,260
-    Average final bankroll                  $         538
+    25% ended at or below                   $           5
+    Median (the middle session)             $         315
+    75% ended at or below                   $       1,290
+    Best 5% of sessions ended at or above   $       2,460
+    Average final bankroll                  $         720
 
-    Finished AHEAD of the starting $1,000: 25.0% of sessions
-    Went BROKE (couldn't cover another $10 bet): 58.6% of sessions
-    Average lowest point $194   Average highest point $1,613
+    Finished AHEAD of the starting $1,000: 32.3% of sessions
+    Went BROKE (couldn't cover another $10 bet): 47.8% of sessions
+    Average lowest point $256   Average highest point $1,690
 
     Where sessions ended (final bankroll):
-      $         0 to $       384  ############################## 62.4%
-      $       384 to $       769  ####                            7.5%
-      $       769 to $     1,154  ####                            8.6%
-      $     1,154 to $     1,538  ####                            7.7%
-      $     1,538 to $     1,922  ###                             6.2%
-      $     1,922 to $     2,307  #                               3.1%
-      $     2,307 to $     2,692  #                               2.4%
-      $     2,692 to $     3,076                                  0.7%
-      $     3,076 to $     3,460  #                               1.2%
-      $     3,460 to $     3,845                                  0.2%
+      $         0 to $       363  ############################## 50.9%
+      $       363 to $       726  #####                           8.8%
+      $       726 to $     1,089  ######                          9.7%
+      $     1,089 to $     1,452  #####                           9.1%
+      $     1,452 to $     1,815  ####                            7.2%
+      $     1,815 to $     2,178  ###                             5.7%
+      $     2,178 to $     2,541  ##                              4.1%
+      $     2,541 to $     2,904  #                               2.0%
+      $     2,904 to $     3,267  #                               1.4%
+      $     3,267 to $     3,630  #                               1.1%
 ```
 
 - **STEP 1** is the game itself: how often the player and the house win, and the **house edge** with its 95% range.
@@ -86,9 +86,9 @@ A real report (the default table: no surrender, and the dealer does not peek; $1
 - **STEP 2** is the spread of outcomes across the imaginary sessions: the worst 5%, the middle session (median), the best
   5%, the share that finished ahead, the share that went broke (could not cover another bet), and a histogram.
 
-(In this sample the measured edge is +0.67%, but its 95% range runs from -0.04% to +1.39%. The true edge is nearer +0.5%, so this
-is an example of the noise explained below. It also shows why a short session is mostly luck: more than half the sessions
-went broke, so the median session ended with almost nothing.)
+(In this sample the measured edge is +0.31%, but its 95% range runs from -0.39% to +1.02%: that is the noise explained below. With
+60 million hands it is [0.18%](style-comparison.md). Even with an edge that small, nearly half the sessions went broke, because $1,000 is not much to
+play 10,000 hands with.)
 
 ## Card counting and Kelly sizing (steps 3 and 4)
 
@@ -99,25 +99,30 @@ For the player role, every report continues with two extra steps that replay the
 - **Step 4 - Kelly sizing.** Bets are a share of your current bankroll, compared as half and full Kelly. Kelly needs a deep
   bankroll: with $1,000 and a $10 minimum it plays like flat betting.
 
-**A small example** ($10,000 bankroll, late surrender, dealer peeks; trimmed):
+**A small example** ($10,000 bankroll on the default table, 1,000,000 real hands; trimmed):
 
 ```
                             flat bet   counting
-House edge (- = you win)     +0.47%     -0.48%
-Median final bankroll         $9,445    $10,625
-Finished ahead                 33.4%      62.4%
+House edge (- = you win)     +0.05%     -0.98%
+Median final bankroll         $9,935    $11,625
+Finished ahead                 48.0%      75.3%
 
-Counting changed your result by +$0.116 per hand vs flat betting (95% range: +$0.058 to +$0.175).
+Counting changed your result by +$0.148 per hand vs flat betting (95% range: +$0.116 to +$0.180).
 That gain is bigger than the noise, so the count really helps.
 
                          flat bet   half Kelly   full Kelly
-Median final bankroll      $9,445      $10,902      $11,954
-Worst 5% ended at          $7,590       $6,442       $4,790
+Median final bankroll      $9,935      $12,693      $16,217
+Worst 5% ended at          $8,165       $6,758       $4,728
 ```
 
+**This was a lucky sample.** Its measured edge is +0.05%, but over 60 million hands the default table's is
+[0.18%](style-comparison.md), so every column here looks a little better than you should expect. Kelly is flattered most, because it
+sizes its bets from the measured edge. With `--seed 1` the sample is unlucky instead (+0.54%): counting then ends at $10,720, half Kelly
+at $10,796 and full Kelly at $11,762. The gain from counting is clear in both.
+
 How to read it:
-- **House edge:** + means the house is ahead, - means you are. Counting flipped it from +0.47% to -0.48%.
-- **The "95% range" line:** if the range stays above zero (+$0.058 to +$0.175 here), the gain is real and not luck.
+- **House edge:** + means the house is ahead, - means you are. Counting flipped it from +0.05% to -0.98%.
+- **The "95% range" line:** if the range stays above zero (+$0.116 to +$0.180 here), the gain is real and not luck.
   If it includes zero, the report says the difference is within the noise.
 - **Kelly:** a higher median means more growth in a typical session, but a lower "worst 5%" means a bigger hit in an unlucky
   one. That is the trade-off.
@@ -151,8 +156,7 @@ median marked. The bar at $0 is the sessions that went broke.
 **3. `bet-sizing.png` - four ways to size a bet** (player role only). The same hands bet as flat, spread, half Kelly and full
 Kelly. The left panel is the typical (median) session and the right panel is an unlucky one (worst 5%), so you see both
 sides of the trade-off: Kelly grows faster, and its bad luck hurts more. Use a deep bankroll (`starting_bankroll=10000`), or
-Kelly just looks like flat betting (the chart says so). The image below uses a friendlier table (late surrender, dealer peeks),
-because on the default table counting has almost no edge to exploit.
+Kelly just looks like flat betting (the chart says so).
 
 ![bet sizing](images/bet-sizing.png)
 

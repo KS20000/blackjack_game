@@ -7,8 +7,8 @@ Used for three things, all from ONE function so they can never disagree:
   3. the chart shown by /chart and printed in the README.
 
 Based on the standard published multi-deck charts (4-8 decks), adjusted for:
-  dealer hits/stands on soft 17, double-after-split, late surrender, and the
-  well-known single-deck differences. 2-deck games use the multi-deck chart
+  dealer hits/stands on soft 17, double-after-split, surrender, the well-known
+  single-deck differences, and a dealer who does not peek. 2-deck games use the multi-deck chart
   (the true 2-deck chart differs in a couple of marginal spots).
 
 CONTENTS (press Ctrl+F and search the section name):
@@ -18,6 +18,7 @@ CONTENTS (press Ctrl+F and search the section name):
 This module deliberately imports nothing from game.py (game.py imports it),
 so it works on plain numbers: total, softness, pair value and dealer card.
 """
+from rules import dealer_text
 
 # ===== SECTION 1: THE DECISION =====
 DEALER_CARDS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]   # 11 = Ace
@@ -46,6 +47,12 @@ def basic_action(t, soft, pair, u, rules, can_d, can_s, can_r, two=True):
     ("double if allowed, otherwise hit/stand").
     """
     h17, das, one = rules.dealer_hits_soft_17, rules.double_after_split, rules.decks == 1
+    # No peek: the dealer may still turn over a blackjack against a 10 or an Ace. If it takes doubled and split bets
+    # too, the close ones are no longer worth it (11, 8-8, and A-A vs A): just hit.
+    no_peek = not rules.dealer_peeks and u >= 10
+    risky = no_peek and rules.dealer_bj_takes == "all"
+    # Surrendering before the dealer can have blackjack is worth more: also give up 14 and 8-8 against a 10.
+    early = no_peek and u == 10 and rules.surrender == "not-ace" and can_r and two
 
     def dbl(fallback):
         return "d" if can_d else fallback
@@ -53,13 +60,17 @@ def basic_action(t, soft, pair, u, rules, can_d, can_s, can_r, two=True):
     # 1) Pairs
     if pair and can_s:
         if pair == 8 and u == 11 and h17 and can_r: return "r"   # surrender 8-8 vs A (H17 only)
-        if _split_pair(pair, u, das, one): return "p"
+        if pair == 8 and early: return "r"
+        too_risky = risky and (pair == 8 or (pair == 11 and u == 11))
+        if pair == 8 and u == 11 and h17 and no_peek: too_risky = True   # split hands that bust are lost either way
+        if _split_pair(pair, u, das, one) and not too_risky: return "p"
 
     # 2) Surrender: only hard hands, only as the first decision
     if can_r and two and not soft:
         if (t == 16 and u in (9, 10, 11)) or (t == 15 and (u == 10 or (u == 11 and h17))) \
                 or (t == 17 and u == 11 and h17):
             return "r"
+        if t == 14 and early and (pair == 7 or not one): return "r"
 
     # 3) Soft totals (Ace counted as 11)
     if soft:
@@ -79,7 +90,7 @@ def basic_action(t, soft, pair, u, rules, can_d, can_s, can_r, two=True):
     if t >= 17: return "s"
     if t >= 13: return "s" if u <= 6 else "h"
     if t == 12: return "s" if 4 <= u <= 6 else "h"
-    if t == 11: return dbl("h") if (u <= 10 or h17 or one) else "h"
+    if t == 11: return dbl("h") if (u <= 10 or h17 or one) and not risky else "h"
     if t == 10: return dbl("h") if u <= 9 else "h"
     if t == 9: return dbl("h") if 3 <= u <= 6 else "h"
     return "h"
@@ -88,7 +99,7 @@ def basic_action(t, soft, pair, u, rules, can_d, can_s, can_r, two=True):
 # ===== SECTION 2: THE CHART =====
 def _cell(t, soft, pair, u, rules):
     """One chart cell as a short code: H S D Ds P Rh Rs Rp (see legend)."""
-    can_r = rules.surrender == "late"
+    can_r = rules.surrender == "late" or (rules.surrender == "not-ace" and u != 11)
     a = basic_action(t, soft, pair, u, rules, True, True, can_r)
     if a == "d":   # "Ds" = double if allowed, otherwise stand
         return "Ds" if basic_action(t, soft, pair, u, rules, False, True, can_r) == "s" else "D"
@@ -119,7 +130,7 @@ def chart(rules, markdown=False):
     head = [str(u) if u < 11 else "A" for u in DEALER_CARDS]
     title = (f"Basic strategy: {rules.decks} deck(s), dealer {'hits' if rules.dealer_hits_soft_17 else 'stands on'} "
              f"soft 17, double after split {'on' if rules.double_after_split else 'off'}, "
-             f"surrender {rules.surrender}")
+             f"surrender {rules.surrender}, {dealer_text(rules.dealer_peeks, rules.dealer_bj_takes)}")
     out = [title, ""]
     for name, rows in _rows(rules):
         if markdown:

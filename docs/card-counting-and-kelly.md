@@ -44,8 +44,8 @@ Example: the running count is **+6** and **3 decks** are left, so the true count
 
 The running count ends at **+1**. With 4 decks left the true count is +0.25, which is basically neutral.
 
-**What it is worth.** As a rule of thumb, each +1 of true count adds about **0.5%** to the player's edge. A normal game costs the
-player roughly 0.5% at a true count of 0, so a true count of +2 or more is where the player is ahead. That is why the counter
+**What it is worth.** As a rule of thumb, each +1 of true count adds about **0.5%** to the player's edge. Many games cost the
+player roughly 0.5% at a true count of 0 (the default Singapore style costs less), so a true count of +2 or more is where the player is ahead. That is why the counter
 bets more only when the count is high.
 
 ## The bet spread
@@ -104,19 +104,23 @@ Neither is better; it is a trade-off between **growth** and **swings**.
 - **Full Kelly** grows fastest in the long run, *if your edge estimate is exactly right*, but it is very swingy.
 - **Half Kelly** bets half as much. In theory it keeps about **75% of the growth with about half the swings**.
 
-An example run ($10,000 bankroll, a friendlier table with late surrender and a peeking dealer, 10,000 hands per session, seed 1):
+An example run ($10,000 bankroll on the default table, 1,000,000 real hands, 10,000 hands per session, seed 2):
 
 | | Median final bankroll | Worst 5% of sessions ended at |
 |---|---:|---:|
-| flat bet | $9,445 | $7,590 |
-| spread | $10,625 | $7,045 |
-| half Kelly | $10,902 | $6,442 |
-| full Kelly | $11,954 | $4,790 |
+| flat bet | $9,935 | $8,165 |
+| spread | $11,625 | $7,815 |
+| half Kelly | $12,693 | $6,758 |
+| full Kelly | $16,217 | $4,728 |
 
 ![flat, spread, half Kelly and full Kelly: typical and unlucky sessions](images/bet-sizing.png)
 
-Full Kelly ended higher in the middle (about $1,000 more than half Kelly), and lower in bad luck (about $1,650 less). Half Kelly
+Full Kelly ended higher in the middle (about $3,500 more than half Kelly), and lower in bad luck (about $2,000 less). Half Kelly
 gave up some upside to avoid the worst outcomes.
+
+**Don't read these as typical profits.** This sample was lucky: its house edge came out at 0.05%, while the table's real one is about
+0.18%. The same run with seed 1 was unlucky (0.54%), and there the medians were $9,480 flat, $10,720 spread, $10,796 half Kelly and
+$11,762 full Kelly. The order is the same; the size of the gain depends heavily on luck, even with a million hands.
 
 **The bigger reason to use half Kelly is estimation error.** Real edges are never known exactly. If you overestimate your edge
 and bet twice the right amount, your long-run growth falls to about zero, and bets beyond that lose money. Half Kelly turns
@@ -144,20 +148,18 @@ In the game lobby:
 
 ```
 /set starting_bankroll 10000
-/set surrender late
-/set dealer_peeks on
-/montecarlo 10000 300000
+/montecarlo 10000 1000000
 ```
 
 or from the command line:
 
 ```
-python3 montecarlo.py -n 10000 --pool 300000 --set starting_bankroll=10000 --set surrender=late --set dealer_peeks=on --seed 1
+python3 montecarlo.py -n 10000 --pool 1000000 --set starting_bankroll=10000 --seed 2
 ```
 
-Late surrender and a peeking dealer are not the default. They are there because **the table matters more than the counting**: on
-the default table (no surrender, no peek) the counter only breaks even or edges slightly ahead, so Kelly has little to work
-with. Try the run without those two settings and compare.
+**The table matters more than the counting.** A counter only gains a little per hand, so a table with a bigger house edge can eat all
+of it. Add `--style american` or `--style european` (in the game: `/style american`) and compare.
+
 Read STEP 3 for flat vs counting, and STEP 4 for the four bet sizes. A bigger pool (the second number) makes the comparison
 clearer; at the default pool the gain from counting is often "within the noise".
 
@@ -182,7 +184,7 @@ cards left are rich in tens and aces, which favours the player.
 **What is the true count and why divide?** Running count divided by decks left. The same running count means more when fewer
 cards remain, so dividing makes the number comparable at any point in the shoe.
 
-**Does counting guarantee a win?** No. It turns the player's edge from about -0.5% to slightly positive by betting more at good
+**Does counting guarantee a win?** No. It turns the player's edge from slightly negative to slightly positive by betting more at good
 moments, but the edge is small and the variance is large. Short sessions are still mostly luck.
 
 **What is the Kelly criterion?** The bet size that maximizes long-run growth of a bankroll when you have an edge: roughly

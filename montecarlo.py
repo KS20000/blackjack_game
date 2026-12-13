@@ -29,7 +29,7 @@ from collections import Counter
 from itertools import accumulate, repeat
 
 from game import Game
-from rules import Rules, set_rule, WIDTH
+from rules import STYLES, Rules, dealer_text, set_rule, set_style, WIDTH
 
 
 # =====================================================================
@@ -358,7 +358,7 @@ def report(res):
     L = ["", "=" * WIDTH, "  MONTE CARLO - WHAT COULD HAPPEN TO YOUR MONEY", "=" * WIDTH, "",
          "  SETUP (your current rules)",
          f"    Rules      : {r['decks']} deck(s), dealer {'hits' if r['dealer_hits_soft_17'] else 'stands on'} soft 17, "
-         f"blackjack {r['blackjack_payout']}, surrender {r['surrender']}, dealer {'peeks' if r['dealer_peeks'] else 'does not peek'}, "
+         f"blackjack {r['blackjack_payout']}, surrender {r['surrender']}, {dealer_text(r['dealer_peeks'], r['dealer_bj_takes'])}, "
          f"double after split {'on' if r['double_after_split'] else 'off'}",
          f"    You are    : the {res['role'].upper()}, playing basic strategy",
          f"    Money      : start with ${res['bankroll']:,} (starting_bankroll), flat bet ${res['bet']} per hand (flat_bet)",
@@ -450,12 +450,15 @@ def main():
     ap.add_argument("-n", "--hands", type=int, default=10_000, help=f"hands per session ({MIN_HANDS:,}-{MAX_HANDS:,})")
     ap.add_argument("--pool", type=int, default=POOL_HANDS, help=f"real hands to measure the game with ({MIN_POOL:,}-{MAX_POOL:,}, default {POOL_HANDS:,})")
     ap.add_argument("--sessions", type=int, default=None, help="imaginary sessions to simulate")
+    ap.add_argument("--style", choices=STYLES, default=None, help="start from a table style (default: singapore)")
     ap.add_argument("--set", action="append", default=[], metavar="RULE=VALUE", help="set a rule (repeatable)")
     ap.add_argument("--seed", type=int, default=None, help="fixed seed for repeatable results")
     ap.add_argument("--plot", nargs="?", const="plots", default=None, metavar="DIR",
                     help="also save charts as PNG files into DIR (default: plots). Needs matplotlib")
     a = ap.parse_args()
     rules = Rules()
+    if a.style:
+        set_style(rules, a.style)
     for item in a.set:
         name, _, value = item.partition("=")
         err = set_rule(rules, name.strip(), value.strip())

@@ -42,6 +42,7 @@ async function leaveTable() {
 fetch("py/info.json").then((r) => r.json()).then((info) => {
   lobby = createLobby({
     rules: info.rules,
+    styles: info.styles,
     ready: engineReady,
     onStart: async (changes, rules) => {
       $("engine-status").hidden = true;

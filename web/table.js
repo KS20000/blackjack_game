@@ -69,6 +69,7 @@ export function createTable({ onLeave, onBank }) {
     const seats = $("seats");
     seats.replaceChildren();
     const n = state.seats.length;
+    seats.classList.toggle("seats--full", n >= 6);               // smaller cards, so a full table stays on one row
     state.seats.forEach((seat, index) => {
       const col = document.createElement("div");
       col.className = `seat ${seat.human ? "seat--you" : "seat--bot"}`;
@@ -154,7 +155,7 @@ export function createTable({ onLeave, onBank }) {
     const bank = line.match(/^Bankroll: \$([\d.]+)/);
     if (bank) return `Bankroll now ${money(+bank[1], +bank[1] % 1 !== 0)}`;
     return line
-      .replace(/^Dealer : (\S+) \[\?\?\]$/, "Dealer shows $1")
+      .replace(/^Dealer : (\S+)(?: \[\?\?\])?$/, "Dealer shows $1")
       .replace(/^Dealer : (.*?)\s+\(you can see the hole card\)$/, "Dealer has $1")
       .replace(/^(.+?)\s*: (.*?)\s+bet \$([\d.]+)$/, (_, who, cards, b) => `${who}: ${cards}, bet $${b}`)
       .replace(/^=> /, "Now holding ")

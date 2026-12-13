@@ -48,7 +48,8 @@ def _play(changes, rounds, seed=0):
                 done += 1
             a = q["min"]
         elif q["kind"] == "move":
-            assert st["dealer"]["cards"][1]["rank"] is None      # hole card stays hidden while you play
+            assert [c["rank"] for c in st["dealer"]["cards"][1:]] == [None] * bool(changes.get("dealer_peeks"))   # hidden, or not dealt yet
+            assert st["dealer"]["total"] is None
             assert sum(h["active"] for s in st["seats"] for h in s["hands"]) == 1
             a = q["moves"][-1]                                   # exercise double/split/surrender when offered
         elif q["kind"] == "insurance":
@@ -59,8 +60,9 @@ def _play(changes, rounds, seed=0):
     return st
 
 
-def test_play_many_rounds_with_bots_and_two_hands():
-    st = _play({"bots": 2, "hands": 2, "surrender": "late"}, rounds=25)
+@pytest.mark.parametrize("peeks", [False, True])
+def test_play_many_rounds_with_bots_and_two_hands(peeks):
+    st = _play({"bots": 2, "hands": 2, "surrender": "late", "dealer_peeks": peeks}, rounds=25)
     assert st["question"]["kind"] in ("bet", "over")
     assert len(st["seats"]) == 4
     assert all(r["word"] in ("win", "lose", "push") for r in st["last_round"]["results"])

@@ -1,7 +1,10 @@
 """Rule validation: /set must accept good values and reject bad ones without changing anything."""
+import json
+from pathlib import Path
+
 import pytest
 
-from rules import INFO, RULES, Rules, describe, list_rules, set_rule
+from rules import INFO, RULES, STYLES, Rules, current_style, describe, list_rules, set_rule, set_style, style_values
 
 
 def test_every_rule_starts_at_its_default():
@@ -37,12 +40,12 @@ def test_invalid_changes_are_rejected_and_leave_rules_unchanged(name, raw):
 def test_aliases():
     r = Rules()
     assert set_rule(r, "players", "2") is None and r.hands == 2
-    assert set_rule(r, "seats", "7") is None and r.table_seats == 7
+    assert set_rule(r, "seats", "4") is None and r.table_seats == 4
 
 
 def test_bots_plus_hands_must_fit_the_table():
     r = Rules()
-    assert set_rule(r, "bots", "3") is None                      # 5 seats, 3 bots, 1 hand
+    assert set_rule(r, "table_seats", "5") is None and set_rule(r, "bots", "3") is None   # 5 seats, 3 bots, 1 hand
     assert "Rejected" in set_rule(r, "hands", "5")
     assert r.hands == 1
     assert set_rule(r, "bots", "1") is None and set_rule(r, "hands", "2") is None
@@ -91,6 +94,34 @@ def test_players_are_told_about_the_house_bankroll_before_they_try():
     assert "/set bots 1" in describe(r) and "starting_bankroll 5000" in describe(r)   # in the lobby quick start
 
 
-def test_the_default_table_has_no_surrender_no_peek_and_no_bots():
+def test_the_default_table_is_singapore_style_with_no_bots():
     r = Rules()
-    assert (r.surrender, r.dealer_peeks, r.bots) == ("none", False, 0)
+    assert current_style(r) == "singapore" and r.bots == 0
+    assert (r.surrender, r.dealer_peeks, r.dealer_bj_takes, r.max_splits) == ("not-ace", False, "original", 3)
+
+
+@pytest.mark.parametrize("style", STYLES)
+def test_a_style_sets_the_casino_rules_and_leaves_your_seats_and_money_alone(style):
+    r = Rules()
+    for name, value in [("bots", "2"), ("starting_bankroll", "5000"), ("min_bet", "25"), ("five_card_charlie", "on"), ("decks", "2")]:
+        assert set_rule(r, name, value) is None
+    assert set_style(r, style.upper()) is None
+    assert current_style(r) == style
+    assert (r.bots, r.starting_bankroll, r.min_bet, r.five_card_charlie, r.decks) == (2, 5000, 25, False, 6)
+    assert f"Table style: {style}" in describe(r)
+    set_rule(r, "decks", "1")
+    assert current_style(r) == "custom"
+
+
+def test_every_style_value_is_one_set_would_accept_and_unknown_styles_change_nothing():
+    for style in STYLES:
+        for name, value in style_values(style).items():
+            assert set_rule(Rules(), name, str(value)) is None, (style, name)
+    r = Rules()
+    assert "Unknown style" in set_style(r, "martian") and vars(r) == vars(Rules())
+
+
+def test_the_published_comparison_was_measured_with_todays_style_rules():
+    # if this fails, a style changed: run scripts/compare_styles.py and docs/make_style_charts.py, then update docs/style-comparison.md
+    published = json.loads((Path(__file__).resolve().parent.parent / "web" / "published.json").read_text())["styles"]
+    assert {s: r["rules"] for s, r in published.items()} == {s: style_values(s) for s in STYLES}

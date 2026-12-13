@@ -17,6 +17,8 @@ CONTENTS (press Ctrl+F and search the section name):
 """
 import os
 
+from rules import dealer_text
+
 INSTALL_HINT = "Charts need matplotlib. Install it with:  pip install -r requirements-plot.txt"
 
 
@@ -187,8 +189,8 @@ def chart_bet_sizing(res, path):
         note = "\nKelly bets stay near the minimum at this bankroll, so Kelly looks like flat betting here."
     _titles(fig, "Four ways to size a bet, on the same hands",
             f"Start {_dollars(res['bankroll'])}, {res['hands']:,} hands, {res['sessions']:,} sessions. "
-            f"Table: surrender {res['rules']['surrender']}, dealer {'peeks' if res['rules']['dealer_peeks'] else 'does not peek'}.\n"
-            f"Lines show the middle and the unlucky end of the sessions.{note}")
+            f"Lines show the middle and the unlucky end of the sessions.{note}\n"
+            f"Table: surrender {res['rules']['surrender']}, {dealer_text(res['rules']['dealer_peeks'], res['rules']['dealer_bj_takes'])}.")
     fig.savefig(path, facecolor=SURFACE)
     plt.close(fig)
 

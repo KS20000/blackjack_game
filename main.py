@@ -10,7 +10,7 @@ CONTENTS (press Ctrl+F and search the section name):
 
 The game itself lives in game.py, the rules in rules.py, the simulation in montecarlo.py.
 """
-from rules import Rules, describe, list_rules, set_rule, banner
+from rules import STYLES, Rules, describe, list_rules, set_rule, set_style, banner
 from game import Game, EndSession
 import montecarlo
 import strategy
@@ -54,6 +54,7 @@ class Console:
         elif cmd == "/?": print(list_rules(self.rules))
         elif cmd == "/chart": print("  " + strategy.chart(self.rules).replace("\n", "\n  "))
         elif cmd == "/set": self._set(parts)
+        elif cmd == "/style": self._style(parts)
         elif cmd == "/montecarlo": self._montecarlo(parts)
         elif cmd == "/end":
             if self.in_game: raise EndSession
@@ -73,6 +74,14 @@ class Console:
         else:
             print("  " + (set_rule(self.rules, parts[1].lower(), parts[2])
                           or f"OK: {parts[1].lower()} is now {parts[2].lower()}"))
+
+    def _style(self, parts):
+        if self.in_game:
+            print("  Rules are locked during a game. Type /end to finish the current game first.")
+        elif len(parts) != 2:
+            print(f"  Usage: /style <name>     ({', '.join(STYLES)})")
+        else:
+            print("  " + (set_style(self.rules, parts[1]) or f"OK: the table now plays {parts[1].lower()} style. Type /rules to see it."))
 
     def _montecarlo(self, parts):
         if self.in_game:

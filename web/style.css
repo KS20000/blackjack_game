@@ -125,6 +125,10 @@ kbd { font: 700 0.7rem/1 var(--ui); padding: 0.2rem 0.35rem; border-radius: 4px;
 .sheet-head { padding: 1.5rem 1.5rem 1rem; border-bottom: 1px solid var(--rail-line); }
 .sheet-head h1 { font-size: 1.9rem; color: var(--print); }
 .sheet-head p { margin: 0.35rem 0 0; color: var(--text-2); }
+.style-picker { border: 0; padding: 0; margin: 1rem 0 0; }
+.style-picker .segments { display: flex; justify-self: stretch; }
+.style-picker .segments label { flex: 1; text-align: center; font-size: 1rem; padding: 0.45rem 0.5rem; }
+.sheet-head .style-picker .hint { margin-top: 0.6rem; min-height: 2.9em; font-size: 0.9rem; line-height: 1.45; }
 .sheet-body { overflow-y: auto; padding: 0.5rem 1.5rem 1rem; overscroll-behavior: contain; }
 .sheet-foot { padding: 1rem 1.5rem 1.25rem; border-top: 1px solid var(--rail-line); }
 .sheet-actions { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
@@ -176,6 +180,20 @@ input[type="number"]:invalid { border-color: var(--red); }
 
 .seats { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 1.25rem 2rem; width: 100%; }
 .seat { display: grid; justify-items: center; gap: 0.35rem; min-width: 8.5rem; transform: translateY(calc(var(--lift, 0) * -1.75rem)); }
+.seats--full { gap: 1.25rem 0.4rem; }
+.table-main, .felt--table, .table-main > *, .seats { min-width: 0; }
+.table-main, .felt--table { grid-template-columns: minmax(0, 1fr); }   /* a full table shrinks to its column */
+.seats--full .seat { min-width: 7.2rem; }
+.seats--full .hand { padding-inline: 0.35rem; }
+.seats--full .hand-meta { flex-wrap: wrap; justify-content: center; gap: 0 0.5rem; font-size: 0.92rem; white-space: nowrap; }
+.seats--full .card { width: 3.1rem; }
+.seats--full .card + .card { margin-left: -2rem; }
+.seats--full .result { top: 1.7rem; max-width: none; white-space: nowrap; font-size: 0.8rem; }
+@media (min-width: 1001px) {                    /* one row, sharing the width; split hands may still wrap */
+  .seats--full:not(:has(.hand + .hand)) { flex-wrap: nowrap; }
+  .seats--full:not(:has(.hand + .hand)) .seat { flex: 1 1 0; min-width: 0; transform: translateY(calc(var(--lift, 0) * -4rem)); }
+}
+.seats--full .cards { min-height: 4.4rem; }
 .bet-spot { width: 3.6rem; height: 3.6rem; border-radius: 50%; border: 2.5px solid var(--print); display: grid; place-items: center; background: rgb(0 0 0 / 0.08); }
 .seat--you .bet-spot { border-color: var(--gold); border-width: 3.5px; background: rgb(212 178 90 / 0.14); }
 .seat--you > .spot-label { color: var(--gold); }
@@ -294,6 +312,8 @@ input[type="number"]:invalid { border-color: var(--red); }
 .sim-status { color: var(--text-2); font-size: 0.9rem; }
 .sim-status:empty, .sim-error:empty { display: none; }
 .sim-error { margin: -0.5rem 0 0; color: var(--red-text); }
+.sim-published { margin: 0; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.sim-published strong { color: var(--text); white-space: nowrap; }
 
 .sim-head h1 { font-size: 1.75rem; color: var(--print); margin-bottom: 0.25rem; }
 .sim-head h1:focus { outline: none; }
@@ -396,6 +416,7 @@ input[type="number"]:invalid { border-color: var(--red); }
   .topbar nav { order: 3; width: 100%; }
   .felt { border-width: 8px; border-radius: 20px 20px 40% 40% / 20px 20px 18% 18%; }
   .felt--table { padding: 1rem 0.5rem 3rem; min-height: 0; }
+  .field .segments label { padding-inline: 0.55rem; }
   .card { width: 3.1rem; }
   .card + .card { margin-left: -1.3rem; }
   .cards { min-height: 4.4rem; }

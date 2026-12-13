@@ -48,7 +48,12 @@
       <form class="sheet" id="rules-form" novalidate>
         <div class="sheet-head">
           <h1 id="lobby-title">House rules</h1>
-          <p>Set the table, then take a seat. The felt prints the rules in force.</p>
+          <p>Pick a table style, change any rule you like, then take a seat.</p>
+          <fieldset class="style-picker">
+            <legend class="visually-hidden">Table style</legend>
+            <div class="segments" id="style-options"></div>
+            <p class="hint" id="style-note" aria-live="polite"></p>
+          </fieldset>
         </div>
         <div class="sheet-body" id="rules-fields"></div>
         <div class="sheet-foot">
@@ -128,6 +133,8 @@
         </div>
       </form>
       <p id="sim-error" class="sim-error" role="alert"></p>
+      <p id="sim-published" class="sim-published" hidden><span id="sim-published-text"></span>
+        <a href="https://github.com/KS20000/blackjack_game/blob/main/docs/style-comparison.md">See the full comparison</a></p>
 
       <section id="sim-help" class="sim-panel sim-help" aria-label="What the numbers mean" hidden>
         <dl>

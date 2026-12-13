@@ -1,6 +1,6 @@
 # Custom Blackjack Simulator
 
-A blackjack game where **you make the rules**. Play as the player or as the house, change over twenty rules, then
+A blackjack game where **you make the rules**. Play as the player or as the house, pick a table style or change any rule, then
 run a **Monte Carlo simulation** to see the house edge under your rules and what could happen to your money.
 
 **▶ Play it in your browser: [blackjack-game.kelvinnothere.workers.dev](https://blackjack-game.kelvinnothere.workers.dev)**
@@ -10,10 +10,10 @@ run a **Monte Carlo simulation** to see the house edge under your rules and what
 
 - **Two ways to play:** a website with a card table and a simulator page, and the original terminal game. Both run the same Python engine.
 - **Playable:** split, double, surrender, insurance, AI players, and a house (dealer) role.
-- **Configurable:** 25 rules, changed in the game with `/set`.
+- **Configurable:** three table styles (Singapore, American, European) and 26 rules you can change one by one.
 - **Simulated:** house edge and risk of going broke, plus silent Hi-Lo card counting and Kelly bet sizing.
 - **Validated:** the simulated house edge matches published figures for 6 rule sets ([details](docs/monte-carlo.md#does-it-match-published-figures)).
-- **Tested:** 205 pytest tests, run on Python 3.10-3.14 by GitHub Actions.
+- **Tested:** 221 pytest tests, run on Python 3.10-3.14 by GitHub Actions.
 
 ---
 
@@ -22,9 +22,8 @@ run a **Monte Carlo simulation** to see the house edge under your rules and what
 Open **[blackjack-game.kelvinnothere.workers.dev](https://blackjack-game.kelvinnothere.workers.dev)**. The first visit
 downloads the Python engine (about 10 MB), then everything runs on your own device.
 
-- **Table:** set the house rules, take a seat and play hands on the felt.
-- **Simulator:** pick Quick, Standard or Deep, run it, then change a rule and run again to see what the change did to your
-  money, with the noise marked on every number.
+- **Table:** pick a style or set your own rules, take a seat and play hands on the felt.
+- **Simulator:** pick Quick, Standard or Deep, run it, then change a rule and run again to see what the change did to your money, with the noise marked on every number.
 
 ---
 
@@ -54,17 +53,18 @@ basic-strategy chart, and `/quit` to exit. More in the **[how-to-play guide](doc
 
 ## Rules
 
-Change any rule with `/set <rule> <value>` between games (for example `/set decks 2`). The ones people change most:
+The default table plays **Singapore style**. `/style american` or `/style european` switches all the casino's rules at once, and
+`/set <rule> <value>` changes one rule (for example `/set decks 2`). Both work between games. The rules people change most:
 
 | Rule | Options | Default | What it does |
 |---|---|---|---|
 | `decks` | 1-8 | 6 | Number of decks in the shoe |
 | `dealer_hits_soft_17` | on / off | off | Dealer hits on soft 17 instead of standing |
 | `blackjack_payout` | 3:2 / 6:5 / 1:1 / 2:1 | 3:2 | Payout for a natural blackjack |
-| `surrender` | none / late | none | Allow surrender (forfeit half your bet) |
+| `surrender` | none / late / not-ace | not-ace | Give up half your bet: never, late, or any time except against an ace |
 | `role` | player / house | player | Play as the player or as the dealer (the house needs `/set bots 1` and a `starting_bankroll` of at least 5000) |
 
-All 25 rules and the basic-strategy chart are in **[docs/rules.md](docs/rules.md)**.
+All 26 rules, the three styles and the basic-strategy chart are in **[docs/rules.md](docs/rules.md)**.
 
 ---
 
@@ -79,16 +79,24 @@ and how often you would finish ahead or go broke. Run it again after changing a 
 python3 montecarlo.py -n 10000  # or from the command line
 ```
 
-![Twenty imaginary sessions from a $1,000 bankroll: most drift down, some soar, and more than half go broke](docs/images/bankroll-paths.png)
+![Twenty imaginary sessions from a $1,000 bankroll: most drift down, some soar, and about four in ten go broke](docs/images/bankroll-paths.png)
 
 The same hands are also replayed by a silent **Hi-Lo card counter** and by **Kelly** bet sizing (a share of your bankroll), so
 you can compare betting methods. Add `plot` for PNG charts (`/montecarlo 10000 100000 plot`; needs the optional
 `pip install -r requirements-plot.txt`).
 
-![Flat, spread, half Kelly and full Kelly on a $10,000 bankroll and a friendlier table (late surrender, dealer peeks): Kelly grows faster in a typical session and falls further in an unlucky one](docs/images/bet-sizing.png)
+![Flat, spread, half Kelly and full Kelly on a $10,000 bankroll: Kelly grows faster in a typical session and falls further in an unlucky one](docs/images/bet-sizing.png)
 
 **Takeaway:** the house edge is small but relentless. Counting cards can turn it around, but only with a deep bankroll and
 perfect play, and even then a single session can end badly.
+
+### Which table style is kindest?
+
+We played 60 million hands at each. Singapore style keeps the least of your money: **0.18%** of every bet, against 0.57% at the
+American table and 0.56% at the European one. The rules behind the gap, and what it does to $1,000, are in
+**[the full comparison](docs/style-comparison.md)**.
+
+![House edge of each table style: Singapore 0.18%, American 0.57%, European 0.56%](docs/images/style-house-edge.png)
 
 **Learn more:** [Monte Carlo details and proof it is correct](docs/monte-carlo.md) - [Card counting and Kelly explained](docs/card-counting-and-kelly.md)
 

@@ -1,0 +1,210 @@
+{
+ "bankroll": 1000,
+ "bet": 10,
+ "styles": {
+  "singapore": {
+   "hands": 60000000,
+   "edge": 0.0018013083333333333,
+   "ci": 0.00028622467169890685,
+   "sd": 1.1311667211872976,
+   "win": 0.41915765,
+   "lose": 0.4974322333333333,
+   "rules": {
+    "decks": 6,
+    "dealer_hits_soft_17": false,
+    "dealer_peeks": false,
+    "dealer_bj_takes": "original",
+    "dealer_22_pushes": false,
+    "blackjack_payout": "3:2",
+    "insurance": true,
+    "five_card_charlie": false,
+    "surrender": "not-ace",
+    "double_on": "any",
+    "double_after_split": true,
+    "max_splits": 3,
+    "split_by": "value",
+    "resplit_aces": false,
+    "hit_split_aces": false
+   },
+   "sessions": [
+    {
+     "hands": 1000,
+     "sessions": 20000,
+     "broke": 0.00705,
+     "ahead": 0.47535,
+     "p5": 385.0,
+     "median": 980.0,
+     "p95": 1565.0
+    },
+    {
+     "hands": 10000,
+     "sessions": 5000,
+     "broke": 0.4296,
+     "ahead": 0.3958,
+     "p5": 0.0,
+     "median": 605.0,
+     "p95": 2655.0
+    }
+   ]
+  },
+  "american": {
+   "hands": 60000000,
+   "edge": 0.005673983333333334,
+   "ci": 0.0002896183020907545,
+   "sd": 1.1445784293411845,
+   "win": 0.42162031666666666,
+   "lose": 0.49470623333333336,
+   "rules": {
+    "decks": 6,
+    "dealer_hits_soft_17": true,
+    "dealer_peeks": true,
+    "dealer_bj_takes": "original",
+    "dealer_22_pushes": false,
+    "blackjack_payout": "3:2",
+    "insurance": true,
+    "five_card_charlie": false,
+    "surrender": "late",
+    "double_on": "any",
+    "double_after_split": true,
+    "max_splits": 3,
+    "split_by": "value",
+    "resplit_aces": false,
+    "hit_split_aces": false
+   },
+   "sessions": [
+    {
+     "hands": 1000,
+     "sessions": 20000,
+     "broke": 0.00875,
+     "ahead": 0.43195,
+     "p5": 350.0,
+     "median": 940.0,
+     "p95": 1540.0
+    },
+    {
+     "hands": 10000,
+     "sessions": 5000,
+     "broke": 0.5542,
+     "ahead": 0.285,
+     "p5": 0.0,
+     "median": 5.0,
+     "p95": 2315.0
+    }
+   ]
+  },
+  "european": {
+   "hands": 60000000,
+   "edge": 0.005643316666666667,
+   "ci": 0.00028693401681754603,
+   "sd": 1.1339700699946478,
+   "win": 0.43330196666666665,
+   "lose": 0.47891248333333336,
+   "rules": {
+    "decks": 6,
+    "dealer_hits_soft_17": false,
+    "dealer_peeks": false,
+    "dealer_bj_takes": "all",
+    "dealer_22_pushes": false,
+    "blackjack_payout": "3:2",
+    "insurance": true,
+    "five_card_charlie": false,
+    "surrender": "none",
+    "double_on": "any",
+    "double_after_split": true,
+    "max_splits": 2,
+    "split_by": "value",
+    "resplit_aces": false,
+    "hit_split_aces": false
+   },
+   "sessions": [
+    {
+     "hands": 1000,
+     "sessions": 20000,
+     "broke": 0.0088,
+     "ahead": 0.4399,
+     "p5": 355.0,
+     "median": 950.0,
+     "p95": 1535.0
+    },
+    {
+     "hands": 10000,
+     "sessions": 5000,
+     "broke": 0.5438,
+     "ahead": 0.2826,
+     "p5": 0.0,
+     "median": 5.0,
+     "p95": 2300.0
+    }
+   ]
+  }
+ },
+ "one_change": {
+  "no_surrender": {
+   "hands": 60000000,
+   "edge": 0.004169866666666667,
+   "ci": 0.0002920744071045049,
+   "sd": 1.1542850148664825,
+   "win": 0.43358165,
+   "lose": 0.47871416666666666,
+   "changes": {
+    "surrender": "none"
+   }
+  },
+  "bj_takes_all": {
+   "hands": 60000000,
+   "edge": 0.0027910666666666668,
+   "ci": 0.00028184127689569844,
+   "sd": 1.1138434405008912,
+   "win": 0.41922481666666667,
+   "lose": 0.49717485,
+   "changes": {
+    "dealer_bj_takes": "all"
+   }
+  },
+  "three_hands": {
+   "hands": 60000000,
+   "edge": 0.0018852416666666667,
+   "ci": 0.00028588970204522924,
+   "sd": 1.1298429131360952,
+   "win": 0.41911791666666665,
+   "lose": 0.49744496666666665,
+   "changes": {
+    "max_splits": 2
+   }
+  },
+  "peek_late_surrender": {
+   "hands": 60000000,
+   "edge": 0.0036848833333333335,
+   "ci": 0.00028868154684220015,
+   "sd": 1.1408763502828954,
+   "win": 0.42398053333333335,
+   "lose": 0.49107355,
+   "changes": {
+    "dealer_peeks": true,
+    "surrender": "late"
+   }
+  },
+  "hits_soft_17": {
+   "hands": 60000000,
+   "edge": 0.004029158333333334,
+   "ci": 0.00028774860545148934,
+   "sd": 1.1371893436816602,
+   "win": 0.41822715,
+   "lose": 0.49914891666666666,
+   "changes": {
+    "dealer_hits_soft_17": true
+   }
+  },
+  "pays_6_to_5": {
+   "hands": 60000000,
+   "edge": 0.015512664999999998,
+   "ci": 0.00028206670968994037,
+   "sd": 1.1147343562741443,
+   "win": 0.41913608333333335,
+   "lose": 0.49748848333333334,
+   "changes": {
+    "blackjack_payout": "6:5"
+   }
+  }
+ }
+}

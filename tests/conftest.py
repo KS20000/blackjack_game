@@ -23,7 +23,8 @@ def make_rules(**changes):
 def rigged_game(sequence, **changes):
     """
     An auto-playing game (basic strategy, minimum bet, no bots) whose shoe deals `sequence` in order.
-    Deal order: your 2 cards, then the dealer's up-card and hole card, then every later draw.
+    Deal order: your 2 cards, the dealer's up-card, your draws, then the dealer's second card and draws.
+    With dealer_peeks on, the dealer's second card comes right after the up-card instead.
     """
     rules = make_rules(bots=0, **changes)
     game = Game(rules, SilentConsole(), auto=True)

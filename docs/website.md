@@ -9,7 +9,8 @@ The website runs the **same Python engine** as the command-line game, inside the
 |---|---|
 | `web/index.html`, `web/style.css` | The page: lobby (house rules), table, simulator |
 | `web/app.js` | Starts everything and switches between the lobby, the table and the simulator |
-| `web/lobby.js` | The house-rules sheet: one control per rule in `rules.py`, checked by the engine as you change it |
+| `web/published.json` | The measured house edge of each table style, shown on the simulator page (made by `scripts/compare_styles.py`) |
+| `web/lobby.js` | The house-rules sheet: the table-style buttons and one control per rule in `rules.py`, checked by the engine as you change it |
 | `web/table.js` | The table: draws the state the engine sends, turns clicks and keys (H, S, D, P, R, Enter) into answers |
 | `web/simulator.js` | The Monte Carlo page: Quick / Standard / Deep or an exact size, a progress bar, each run beside the previous one with what changed and whether it beats the noise, and the charts |
 | `web/layout.js` | Prints the rules along the felt's arcs; changing a rule reprints only that line |
@@ -18,7 +19,7 @@ The website runs the **same Python engine** as the command-line game, inside the
 | `web/engine-worker.js` | Loads Pyodide and the engine in a background thread, so long runs never freeze the page |
 | `web/favicon.svg`, `web/apple-touch-icon.png`, `web/og-image.png` | The tab icon, the phone home-screen icon, and the preview image shown when the link is shared (its full address is in the `og:` tags in `index.html`; change it there if the site moves) |
 | `web/web_api.py` | The bridge: the only Python functions the page may call. Each takes plain values and returns JSON |
-| `scripts/build_web.sh` | Copies `web/` and the engine (`game.py`, `rules.py`, `strategy.py`, `montecarlo.py`) into `dist/`, and writes `py/info.json` (every rule) so the lobby draws before Python has loaded |
+| `scripts/build_web.sh` | Copies `web/` and the engine (`game.py`, `rules.py`, `strategy.py`, `montecarlo.py`) into `dist/`, and writes `py/info.json` (every rule and style) so the lobby draws before Python has loaded |
 | `tests/test_web_api.py` | Tests the bridge in normal Python, including whole games and simulator runs (which match the CLI for the same seed) |
 
 To let the page use a new engine feature, add a function to `web_api.py` and list it in `PUBLIC` at the bottom.

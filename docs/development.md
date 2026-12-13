@@ -35,9 +35,11 @@ Every code file starts with a CONTENTS list; search `SECTION` inside a file to j
 | `pyproject.toml` | pytest settings (where the tests are, which files count as tests) |
 | `requirements-dev.txt`, `requirements-plot.txt` | What to install to run the tests, and for the optional charts |
 | `web/`, `scripts/build_web.sh` | The website (see [website.md](website.md)) |
-| `docs/` | The guides; `docs/make_images.sh` regenerates the chart images used in the README |
+| `scripts/compare_styles.py` | Plays 60 million hands per table style and writes `web/published.json` (about 30 minutes on 8 cores) |
+| `docs/` | The guides; `docs/make_images.sh` and `docs/make_style_charts.py` regenerate the chart images |
 
 ## Add or change a rule
 
 Edit the one table at the top of `rules.py`. Every screen, the `/set` validation and the rule tables are built from it; the
-game logic that uses the rule goes in `game.py`.
+game logic that uses the rule goes in `game.py`. The table styles sit right under the rules table. If you change one, a test reminds
+you to run `scripts/compare_styles.py` again, because the published comparison would no longer match.
