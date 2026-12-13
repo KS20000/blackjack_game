@@ -43,7 +43,7 @@ a static house-edge table cannot truthfully claim both.
 ## Operating Context
 
 - A single visitor in a browser, desktop or phone; no accounts and no saved data yet.
-- Play mirrors the CLI: a lobby where rules are set, then rounds with hit, stand, double, split, surrender and insurance,
+- Three pages: Play (home: a short explanation, choose a seat, Play now), Rules and Simulator. Play mirrors the CLI: rounds with hit, stand, double, split, surrender and insurance,
   optional AI players at the table, and a house (dealer) role.
 - Simulations run on the visitor's own machine. They take seconds (a 10,000-hand pool is about 2 s in Pyodide, roughly
   3x slower than native Python), so long runs need visible progress and must not freeze the page.
@@ -61,7 +61,7 @@ a static house-edge table cannot truthfully claim both.
 - **Charts**: the CLI makes matplotlib PNGs (bankroll paths, final bankroll, bet sizing); the website draws the same
   three in the browser.
 - **Basic-strategy chart** available for the current rules (`strategy.chart`).
-- Built: engine loading, the house-rules lobby, the table with every CLI move, AI players, several hands and the
+- Built: engine loading, the Play and Rules pages, the table with every CLI move, AI players, several hands and the
   house role, and the Monte Carlo page (the CLI's whole report, each run beside the previous one). Still to come: polish.
 - Undecided: whether game state or past runs persist between visits; whether to show counting during play (the CLI
   deliberately never shows a count).

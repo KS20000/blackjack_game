@@ -330,7 +330,8 @@ Every other chart mark is drawn from the existing palette. On felt: the 90% band
 
 Desktop first, single column on phones. The page is a three-row grid (top bar, main, footer) on the rail. Horizontal page padding is `clamp(1rem, 3vw, 2.5rem)`.
 
-- **Lobby:** felt preview (1.8fr) beside the rules sheet (min 330px, 1fr); both sticky at 1.5rem. The sheet scrolls internally with its action row pinned at its foot.
+- **Play (home):** the same felt (1.8fr) beside the headline, one large gold Play now and the table in force; a ruled two-column "How it works" below. On phones the headline and button come first.
+- **Rules:** felt preview (1.8fr) beside the rules sheet (min 330px, 1fr); both sticky at 1.5rem. The sheet scrolls internally with its action row pinned at its foot.
 - **Table:** felt plus control bar (1fr) beside a 19rem side rail. Seats sit along the felt's curve: outer seats are lifted by `--lift × 1.75rem`. The move buttons live in one fixed bar under the felt so hands can split and move without the controls moving.
 - **Simulator:** one column with 1.25rem gaps. The run bar spans the width (size control, size note, Exact size, Run button; rule chips on a second row under a hairline). Below the headline sentence, two equal felt columns, Previous run and This run, share subgrid rows so their titles, figures and charts line up. With no previous run, This run takes 2fr and a dashed placeholder takes 1fr. Under the runs, rail panels sit two to a row; the counting and bet-sizing panels span both.
 - **≤1000px:** both views stack; panels stop being sticky; the sheet's action row becomes a sticky footer. In the simulator, run columns and panels stack with This run first, and the Run button takes its own full-width row.
@@ -368,7 +369,7 @@ Simulator run columns are felt cut as a slab rather than a table: a 10px leather
 
 ### Buttons
 - **Shape:** pill (999px), min height 2.75rem, padding 0.55rem 1.25rem, 700 weight.
-- **Primary:** gold on ink with a soft drop; hover to Bright Gold. One per decision point (Take a seat, Deal, Run simulation, the default move).
+- **Primary:** gold on ink with a soft drop; hover to Bright Gold. One per decision point (Play now, Deal, Run simulation, the default move).
 - **Table:** transparent, cream text, Faded Print 1.5px border; hover fills cream at 10% and the border goes full cream. Used for the other legal moves.
 - **Quiet:** underlined Rail Secondary text with no border (Reset to standard, Leave the table, Clear).
 - **States:** press nudges down 1px; disabled at 45% opacity; focus is the global 3px gold outline at 2px offset. Move buttons carry a `kbd` key hint (H, S, D, P, R, Enter) hidden on touch devices.

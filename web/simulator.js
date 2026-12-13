@@ -1,4 +1,4 @@
-// simulator.js - the Monte Carlo page. Runs web_api.simulate under the house rules from the lobby and shows each run
+// simulator.js - the Monte Carlo page. Runs web_api.simulate under the rules from the Rules page and shows each run
 // next to the previous one, so a rule change shows what it did to your money and whether that beats the noise.
 
 import { engine } from "./engine.js";
@@ -321,7 +321,7 @@ export function createSimulator({ getRules, getChanges }) {
       runs.replaceChildren(b.col, h("aside", { class: "run-next" },
         h("h2", { text: "Previous run" }),
         h("p", { text: "Change a rule or the run size, then run again. This run moves here, and every change is checked against the noise." }),
-        h("a", { href: "#lobby", text: "Edit the house rules" })));
+        h("a", { href: "#rules", text: "Edit the house rules" })));
       runs.className = "runs runs--one";
       charts.push(b);
     }

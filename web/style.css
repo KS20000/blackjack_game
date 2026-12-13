@@ -123,10 +123,30 @@ kbd { font: 700 0.7rem/1 var(--ui); padding: 0.2rem 0.35rem; border-radius: 4px;
 .spot:focus { outline: none; }
 .spot:focus-visible circle { stroke: var(--gold); stroke-width: 7; stroke-opacity: 1; stroke-dasharray: none; }
 
-/* ---------- lobby: felt preview + rules sheet ---------- */
+/* ---------- before a game: the felt beside the Play or Rules column ---------- */
 .lobby { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(330px, 1fr); gap: clamp(1rem, 2.5vw, 2.5rem); align-items: start; }
 .lobby-table { position: sticky; top: 1.5rem; min-width: 0; }
 .felt--preview { padding: 4% 3% 7%; }
+.home-start { order: 1; padding-top: clamp(0rem, 4vw, 3.5rem); }      /* read first, but drawn to the right of the felt, like the rules sheet */
+.home-start h1 { font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.15; color: var(--print); text-wrap: balance; }
+.home-lead { margin: 1rem 0 1.75rem; font-size: 1.2rem; text-wrap: balance; }
+.btn--big { min-height: 3.5rem; padding-inline: 2.5rem; font-size: 1.2rem; }
+.home-start .form-error { margin: 0.75rem 0 0; }
+.home-table { margin: 1.25rem 0 0; color: var(--text-2); }
+.home-table a { white-space: nowrap; }
+.how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem clamp(1.5rem, 5vw, 5rem); margin-top: clamp(2rem, 4vw, 3.25rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem); border-top: 1px solid var(--rail-line); }
+.how h2 { font-size: 1.45rem; color: var(--print); margin-bottom: 0.6rem; }
+.how p { margin: 0 0 0.75rem; max-width: 60ch; }
+.how-hand { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.25rem; }
+.how-hand p { margin: 0; max-width: 30ch; }
+.how-hand strong { color: var(--gold); white-space: nowrap; }
+.how dl { margin: 0; }
+.how dl > div { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 0.65rem 0; border-bottom: 1px solid var(--rail-line); }
+.how dl > div:last-child { border-bottom: 0; }
+.how dt { font-weight: 700; color: var(--print); }
+.how dd { margin: 0; color: var(--text-2); }
+.rules-live { margin: 0 0 0.75rem; color: var(--text-2); font-size: 0.9rem; }
 .seat-hint { margin: 0.85rem 0 0; text-align: center; color: var(--text-2); }
 .sheet { display: flex; flex-direction: column; background: var(--rail-2); border: 1px solid var(--rail-line); border-radius: 16px;
   max-height: calc(100dvh - 9.5rem); position: sticky; top: 1.5rem; min-width: 0; }
@@ -141,7 +161,7 @@ kbd { font: 700 0.7rem/1 var(--ui); padding: 0.2rem 0.35rem; border-radius: 4px;
 .sheet-foot { padding: 1rem 1.5rem 1.25rem; border-top: 1px solid var(--rail-line); }
 .sheet-actions { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .sheet-actions .btn--primary { flex: 1; max-width: 16rem; white-space: nowrap; }
-.sheet-actions .btn--quiet { padding-inline: 0; }
+.sheet-actions .btn--quiet { padding-inline: 0; white-space: nowrap; }
 .form-error { margin: 0 0 0.75rem; color: var(--red-text); min-height: 0; }
 .form-error:empty { display: none; }
 
@@ -444,6 +464,8 @@ input[type="number"]:invalid { border-color: var(--red); }
   .runbar { grid-template-columns: auto minmax(0, 1fr) auto; }
   .runbar .btn--primary { grid-column: 1 / -1; }
   .lobby-table, .sheet, .rail { position: static; }
+  .home-start { order: 0; padding-top: 0; }
+  .how { grid-template-columns: minmax(0, 1fr); }
   .sheet { max-height: none; }
   .sheet-body { overflow: visible; }
   .sheet-foot { position: sticky; bottom: 0; background: var(--rail-2); border-radius: 0 0 16px 16px; box-shadow: 0 -10px 24px rgb(0 0 0 / 0.45); z-index: 2; }

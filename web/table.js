@@ -257,7 +257,7 @@ export function createTable({ onLeave, onBank }) {
       row.append(button("Deal next round", () => send(""), { primary: true, key: "enter" }));
     } else if (q.kind === "over") {
       prompt.textContent = `${summary}Game over: ${state.house ? "the house is broke" : "you can no longer cover the minimum bet"}.`;
-      row.append(button("Back to the rules", () => onLeave(), { primary: true }));
+      row.append(button("Leave the table", () => onLeave(), { primary: true }));
     }
     const first = row.querySelector("input, .btn--primary");
     if (first && !row.contains(document.activeElement)) first.focus({ preventScroll: true });

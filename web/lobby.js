@@ -1,7 +1,9 @@
-// lobby.js - the house-rules sheet: the table styles, then every rule. Every control is one rule from rules.py; the felt preview reprints as they change.
+// lobby.js - what you set before a game: the Play page (your seat, Play now) and the Rules page (the table styles, then every
+// rule). Every control is one rule from rules.py; the felt on both pages reprints as they change.
 
 import { engine } from "./engine.js";
 import { drawLayout, previewSeats } from "./layout.js";
+import { cardEl, money } from "./cards.js";
 
 // Friendlier names for the sheet; the rule's own description from rules.py is shown under each one.
 const LABELS = {
@@ -55,13 +57,15 @@ export function createLobby({ rules, styles, ready, onStart }) {
   const form = document.getElementById("rules-form");
   const error = document.getElementById("rules-error");
   const seat = document.getElementById("take-seat");
-  const svg = document.getElementById("preview-layout");
+  const playNow = document.getElementById("play-now");
+  const felts = ["play-layout", "preview-layout"].map((id) => document.getElementById(id));
   const defaults = Object.fromEntries(rules.map((r) => [r.name, r.default]));
   const values = { ...defaults };
   let base = { ...defaults };                        // the style you picked: a dot marks every rule you changed from it
   let baseName = styles[0].name;
   let effective = { ...defaults };
   let checkId = 0;
+  let engineUp = false, starting = false, playing = false;
   let fillSeats = false;                             // after you click a spot, bots keep the other seats full...
   let botsByHand = false;                            // ...unless you chose the number of AI players yourself
 
@@ -211,19 +215,45 @@ export function createLobby({ rules, styles, ready, onStart }) {
     if (res.ok) {
       effective = res.rules;
       error.textContent = "";
-      seat.disabled = !engineUp;
       render();
     } else {
       error.textContent = readable(res.error);
-      seat.disabled = true;
     }
+    seat.disabled = playNow.disabled = !res.ok;
+    document.getElementById("play-now-error").textContent = res.ok ? "" : "Some of your rules clash. Fix them on the Rules page.";
   }
 
   function render() {
     const house = effective.role === "house";
-    drawLayout(svg, effective, { seats: previewSeats(effective), onPick: house ? null : sitAt });
+    for (const svg of felts) drawLayout(svg, effective, { seats: previewSeats(effective), onPick: house ? null : sitAt });
     document.getElementById("seat-hint").hidden = house;
-    seat.textContent = effective.role === "house" ? "Run the house" : "Take a seat";
+    if (!starting) {
+      playNow.textContent = house ? "Run the house" : "Play now";
+      seat.textContent = playing ? "Start a new game" : "Play with these rules";
+    }
+    document.getElementById("rules-live").hidden = !playing;
+    // the Play page's words follow the rules too
+    const style = styles.find((s) => Object.entries(s.values).every(([k, v]) => effective[k] === v));
+    document.getElementById("home-style").textContent = `${style ? `${titleCase(style.name)} style` : "Your own rules"}, ${money(effective.starting_bankroll)} to start.`;
+    document.getElementById("how-pays").textContent = effective.blackjack_payout.replace(":", " to ");
+    document.getElementById("how-dealer").textContent = house && !effective.house_must_follow_rules
+      ? "You are the dealer, so you decide when to stop." : "Then the dealer draws to at least 17.";
+    document.querySelector('[data-move="split"]').hidden = effective.max_splits === 0;
+    document.querySelector('[data-move="surrender"]').hidden = effective.surrender === "none";
+  }
+
+  /** Start a game. The buttons work while Python is still loading: the game then starts as soon as it can. */
+  async function start(button, view) {
+    if (starting) return;
+    starting = true;
+    if (!engineUp) button.textContent = "Starting when loaded\u2026";
+    try {
+      await ready;
+      await check();                                 // the engine may not have checked the last change yet
+      if (!error.textContent && !document.getElementById(view).hidden) await onStart(changes(), effective);
+    } catch { /* the message at the top of the page says why Python could not load */ }
+    starting = false;
+    render();
   }
 
   document.getElementById("rules-reset").addEventListener("click", () => {
@@ -234,12 +264,16 @@ export function createLobby({ rules, styles, ready, onStart }) {
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (!seat.disabled) onStart(changes(), effective);
+    if (!seat.disabled) start(seat, "view-rules");
   });
+  playNow.addEventListener("click", () => start(playNow, "view-play"));
 
-  let engineUp = false;
+  document.getElementById("how-cards").append(cardEl({ rank: "A", suit: "♠" }), cardEl({ rank: "K", suit: "♥" }));
   showStyle();
   render();
-  ready.then(() => { engineUp = true; seat.disabled = !!error.textContent; });
-  return { get rules() { return effective; }, get changes() { return changes(); } };
+  ready.then(() => { engineUp = true; }, () => {});
+  return {
+    get rules() { return effective; }, get changes() { return changes(); },
+    setPlaying(on) { playing = on; render(); },      // a game is running: the Rules page says when changes count
+  };
 }

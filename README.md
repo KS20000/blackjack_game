@@ -22,7 +22,8 @@ run a **Monte Carlo simulation** to see the house edge under your rules and what
 Open **[blackjack-game.kelvinnothere.workers.dev](https://blackjack-game.kelvinnothere.workers.dev)**. The first visit
 downloads the Python engine (about 10 MB), then everything runs on your own device.
 
-- **Table:** pick a style or set your own rules, click a spot to choose your seat and play hands on the felt.
+- **Play:** how blackjack works, then press **Play now**. Click a spot first to choose your seat.
+- **Rules:** pick a table style or change any rule, and see it printed on the felt.
 - **Simulator:** pick Quick, Standard or Deep, run it, then change a rule and run again to see what the change did to your money, with the noise marked on every number.
 
 ---

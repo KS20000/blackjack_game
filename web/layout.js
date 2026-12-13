@@ -111,8 +111,9 @@ export function drawLayout(svg, rules, options = {}) {
     const text = tp.parentNode;
     if (svg.dataset.printed) {                    // reprint: replay the ink animation on this line only
       text.classList.remove("reprint");
-      void text.getBBox();
+      void svg.getBoundingClientRect();           // makes the browser notice the class went away
       text.classList.add("reprint");
+      text.addEventListener("animationend", () => text.classList.remove("reprint"), { once: true });   // or it replays each time the page is shown
     }
   });
   svg.dataset.printed = "1";

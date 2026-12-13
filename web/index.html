@@ -28,9 +28,10 @@
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="topbar">
-    <a class="wordmark" href="#lobby" data-view-link="lobby">Custom Blackjack</a>
+    <a class="wordmark" href="#play" data-view-link="play">Custom Blackjack</a>
     <nav aria-label="Main">
-      <a href="#lobby" data-view-link="lobby">Table</a>
+      <a href="#play" data-view-link="play">Play</a>
+      <a href="#rules" data-view-link="rules">Rules</a>
       <a href="#simulator" data-view-link="simulator">Simulator</a>
     </nav>
     <p class="bank" id="bank" hidden><span>Bankroll</span> <strong id="bank-value">$1,000</strong></p>
@@ -39,19 +40,56 @@
   <main id="main">
     <p id="engine-status" class="engine-status engine-status--loading" role="status"><span class="engine-status-text">Loading the Python engine (about 10&nbsp;MB, only the first time)…</span></p>
 
-    <!-- LOBBY: set the rules, see them printed on the felt -->
-    <section id="view-lobby" class="view lobby" aria-labelledby="lobby-title">
+    <!-- PLAY: the home page. What blackjack is, pick a seat, start -->
+    <section id="view-play" class="view" aria-labelledby="play-title">
+      <div class="lobby home">
+        <div class="home-start">
+          <h1 id="play-title">Play blackjack by your own rules</h1>
+          <p class="home-lead">Get closer to 21 than the dealer without going over.</p>
+          <button type="button" class="btn btn--primary btn--big" id="play-now">Play now</button>
+          <p class="form-error" id="play-now-error" role="alert"></p>
+          <p class="home-table"><span id="home-style"></span> <a href="#rules">Change the rules</a></p>
+        </div>
+        <div class="lobby-table">
+          <div class="felt felt--preview">
+            <svg class="layout" id="play-layout" viewBox="0 0 1000 560" role="group" aria-label="Choose your seat"></svg>
+          </div>
+          <p id="seat-hint" class="seat-hint">Click a spot to sit there. Bots fill the other seats.</p>
+        </div>
+      </div>
+
+      <section class="how" aria-labelledby="how-title">
+        <div>
+          <h2 id="how-title">How it works</h2>
+          <p>Number cards count as printed. Jacks, queens and kings are 10. An ace is 1 or 11, whichever helps you.</p>
+          <p>You play first. Go over 21 and you lose at once. <span id="how-dealer"></span></p>
+          <div class="how-hand">
+            <div class="cards" id="how-cards" role="list" aria-label="An example blackjack"></div>
+            <p>An ace and a 10 on the deal is a blackjack. It pays <strong id="how-pays"></strong>.</p>
+          </div>
+        </div>
+        <dl id="how-moves">
+          <div><dt>Hit</dt><dd>Take another card.</dd></div>
+          <div><dt>Stand</dt><dd>Keep the hand you have.</dd></div>
+          <div><dt>Double</dt><dd>Double your bet for exactly one more card.</dd></div>
+          <div data-move="split"><dt>Split</dt><dd>Turn a pair into two hands, each with its own bet.</dd></div>
+          <div data-move="surrender"><dt>Surrender</dt><dd>Give up the hand and get half your bet back.</dd></div>
+        </dl>
+      </section>
+    </section>
+
+    <!-- RULES: pick a style or change any rule, and see it printed on the felt -->
+    <section id="view-rules" class="view lobby" aria-labelledby="rules-title" hidden>
       <div class="lobby-table">
         <div class="felt felt--preview">
           <svg class="layout" id="preview-layout" viewBox="0 0 1000 560" role="group" aria-label="Choose your seat"></svg>
         </div>
-        <p id="seat-hint" class="seat-hint">Click a spot to sit there. Bots fill the other seats.</p>
       </div>
 
       <form class="sheet" id="rules-form" novalidate>
         <div class="sheet-head">
-          <h1 id="lobby-title">House rules</h1>
-          <p>Pick a table style, change any rule you like, then take a seat.</p>
+          <h1 id="rules-title">House rules</h1>
+          <p>Pick a table style, or change any rule you like.</p>
           <fieldset class="style-picker">
             <legend class="visually-hidden">Table style</legend>
             <div class="segments" id="style-options"></div>
@@ -61,9 +99,10 @@
         <div class="sheet-body" id="rules-fields"></div>
         <div class="sheet-foot">
           <p class="form-error" id="rules-error" role="alert"></p>
+          <p class="rules-live" id="rules-live" hidden>Your game keeps its old rules. Changes count from the next one.</p>
           <div class="sheet-actions">
-            <button type="button" class="btn btn--quiet" id="rules-reset">Reset to standard</button>
-            <button type="submit" class="btn btn--primary" id="take-seat" disabled>Take a seat</button>
+            <button type="button" class="btn btn--quiet" id="rules-reset">Reset</button>
+            <button type="submit" class="btn btn--primary" id="take-seat">Play with these rules</button>
           </div>
         </div>
       </form>
@@ -129,7 +168,7 @@
         <div class="runbar-rules">
           <ul id="sim-rules" class="rule-chips" aria-label="Rules in force"></ul>
           <button id="sim-more" type="button" class="chip-more" aria-expanded="false" hidden></button>
-          <a href="#lobby">Edit rules</a>
+          <a href="#rules">Edit rules</a>
         </div>
         <div id="sim-progress" class="sim-progress" hidden>
           <div id="sim-bar" class="sim-bar" role="progressbar" aria-label="Simulation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
