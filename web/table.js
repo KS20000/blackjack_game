@@ -38,6 +38,25 @@ export function createTable({ onLeave, onBank }) {
   phone.addEventListener("change", placeControls);
   placeControls();
 
+  // On a big monitor the cards, chips and seats grow with the window (style.css uses --grow): 1 up to a laptop, 1.75 at most.
+  // 520 is the height of everything that does not grow, 364 that of the dealer's and the players' cards.
+  let bigScreen = false;
+  function fitScreen() {
+    const grow = window.innerWidth <= 1440 ? 1 : Math.max(1, Math.min(window.innerWidth / 1440, (window.innerHeight - 520) / 364, 1.75));
+    $("view-table").style.setProperty("--grow", grow.toFixed(3));
+    bigScreen = grow >= 1.2;
+    if (state) fitSeats();
+  }
+
+  /** Full tables share one row in equal places, and stack split hands. On a big monitor every wide table does, at full card size. */
+  function fitSeats() {
+    const wide = rules.table_seats >= 6;
+    $("seats").classList.toggle("seats--full", state.seats.length >= 6 || (wide && bigScreen));
+    $("seats").classList.toggle("seats--wide", wide);            // the row reaches the felt's edges, where the curve is steeper
+  }
+  window.addEventListener("resize", fitScreen);
+  fitScreen();
+
   async function send(value) {
     if (busy) return;
     busy = true;
@@ -77,13 +96,11 @@ export function createTable({ onLeave, onBank }) {
   function drawSeats() {
     const seats = $("seats");
     seats.replaceChildren();
-    const n = state.seats.length;
     const people = [...state.seats];                             // in playing order, so they fill the taken spots one by one
     const spots = seating(rules).map((who) => (who ? people.shift() : null));
     const q = state.question;
     const bettingSeat = q.kind === "bet" ? state.seats.filter((s) => s.human)[q.hand - 1] : null;
-    seats.classList.toggle("seats--full", n >= 6);               // smaller cards, so a full table stays on one row
-    seats.classList.toggle("seats--wide", spots.length >= 6);    // the row reaches the felt's edges, where the curve is steeper
+    fitSeats();
     spots.forEach((seat, index) => {
       if (!seat) { seats.append(emptySpot(index + 1)); return; }
       const col = document.createElement("div");

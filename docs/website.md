@@ -14,7 +14,7 @@ The website runs the **same Python engine** as the command-line game, inside the
 | `web/seating.js` | Who sits where, and what changes when someone is dragged to another seat. `seating()` is the same as the one in `rules.py`, which a test checks |
 | `web/drag.js` | Picking up a bot (or yourself) on the Play page's felt with a mouse or a finger |
 | `web/lobby.js` | Everything before a game: the Play page's seats, **Bots** counter and **Play now**, and the Rules page with the Singapore, American and European buttons, clicking a spot to sit there, and one control per rule in `rules.py`, checked by the engine as you change it. The setup is saved in the browser (`localStorage`) |
-| `web/table.js` | The table: draws the state the engine sends, turns clicks and keys (H, S, D, P, R, Enter) into answers. While you bet, chips land in your circle. Empty seats are drawn too, where there is room |
+| `web/table.js` | The table: draws the state the engine sends, turns clicks and keys (H, S, D, P, R, Enter) into answers. While you bet, chips land in your circle. Empty seats are drawn too, where there is room. On a big monitor the cards, chips and seats grow with the window |
 | `web/simulator.js` | The Monte Carlo page: Quick / Standard / Deep or an exact size, a progress bar, each run beside the previous one with what changed and whether it beats the noise, the charts, and the comparison of every seat |
 | `web/layout.js` | Prints the rules along the felt's arcs; changing a rule reprints only that line |
 | `web/cards.js` | Cards, chips and money formatting |
