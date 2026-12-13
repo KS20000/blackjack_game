@@ -27,6 +27,9 @@ function setPlaying(on) {
   lobby.setPlaying(on);
 }
 
+// A refresh or a closed tab ends the game, so the browser asks first.
+window.addEventListener("beforeunload", (e) => { if (playing) e.preventDefault(); });
+
 function route() {
   const name = location.hash.slice(1);
   if (name === "main") return;                        // the "Skip to content" link, not a page

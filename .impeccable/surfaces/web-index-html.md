@@ -8,10 +8,10 @@ related_targets: []
 # Surface: the play table (lobby + table)
 
 Scope: `web/index.html` lobby (rules sheet) and table (play). Visitor mode: Operate. Desktop first, must work on phones.
-Audience and job: curious players, strategy enthusiasts, portfolio viewers; set the rules, then play every CLI move
+Audience and job: curious players and strategy enthusiasts; set the rules, then play every CLI move
 (hit, stand, double, split, surrender, insurance, bots, several hands, house role) quickly. Constraints: engine is the
 Python code via web_api; never real money; WCAG 2.1 AA; first screen is the rules lobby; must not feel slow, lifeless
-or hide the rules. Unresolved: whether to persist rules or bankroll between visits.
+or hide the rules. Rules, seat and bots are saved in the browser; the bankroll is not.
 
 ## Direction contract
 

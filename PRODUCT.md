@@ -15,14 +15,13 @@ See `docs/website.md`.
 
 ## Users
 
-A mix of three audiences, served by one site:
+Two audiences, served by one site:
 
 - **Curious players**: casual blackjack players who want to try a game under rules they choose and see why the house wins.
 - **Strategy and stats enthusiasts**: people who want to dig into basic strategy, Hi-Lo counting, Kelly bet sizing and the
   numbers behind them.
-- **Portfolio viewers**: recruiters and engineers looking at the project as a showcase of the author's work.
 
-Play comes first for casual visitors; depth is there for those who look for it; the whole thing must hold up to scrutiny.
+Play comes first for casual visitors; depth is there for those who look for it.
 
 ## Product Purpose
 
@@ -42,7 +41,7 @@ a static house-edge table cannot truthfully claim both.
 
 ## Operating Context
 
-- A single visitor in a browser, desktop or phone; no accounts and no saved data yet.
+- A single visitor in a browser, desktop or phone; no accounts. The rules, seat and bots are saved in the browser.
 - Three pages: Play (home: a short explanation, choose a seat, Play now), Rules and Simulator. Play mirrors the CLI: rounds with hit, stand, double, split, surrender and insurance,
   optional AI players at the table, and a house (dealer) role.
 - Simulations run on the visitor's own machine. They take seconds (a 10,000-hand pool is about 2 s in Pyodide, roughly
@@ -63,7 +62,7 @@ a static house-edge table cannot truthfully claim both.
 - **Basic-strategy chart** available for the current rules (`strategy.chart`).
 - Built: engine loading, the Play and Rules pages, the table with every CLI move, AI players, several hands and the
   house role, and the Monte Carlo page (the CLI's whole report, each run beside the previous one). Still to come: polish.
-- Undecided: whether game state or past runs persist between visits; whether to show counting during play (the CLI
+- Undecided: whether a game in progress or past runs persist between visits; whether to show counting during play (the CLI
   deliberately never shows a count).
 
 ## Brand Commitments
@@ -77,7 +76,7 @@ a static house-edge table cannot truthfully claim both.
 ## Evidence on Hand
 
 - Validation against published house-edge figures for six rule sets: `docs/monte-carlo.md`, `tests/validate_house_edge.py`.
-- 235 pytest tests run on Python 3.10-3.14 in GitHub Actions.
+- 238 pytest tests run on Python 3.10-3.14 in GitHub Actions.
 - Guides: `docs/how-to-play.md`, `docs/rules.md`, `docs/monte-carlo.md`, `docs/card-counting-and-kelly.md`.
 - Example charts: `docs/images/bankroll-paths.png`, `final-bankroll.png`, `bet-sizing.png`.
 - Source: https://github.com/KS20000/blackjack_game

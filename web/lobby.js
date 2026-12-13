@@ -20,13 +20,14 @@ const LABELS = {
   hit_split_aces: "Hit split aces", starting_bankroll: "Starting bankroll ($)", flat_bet: "Simulator flat bet ($)",
   min_bet: "Table minimum ($)", max_bet: "Table maximum ($)",
 };
+const CLICK = matchMedia("(pointer: coarse)").matches ? "Tap" : "Click";
 // Hints that differ from rules.py's, which talk about CLI commands.
 const HINTS = {
   role: "Play against the dealer, or be the dealer against AI players (needs at least 1 AI player and a $5,000 bankroll).",
   starting_bankroll: "Your money at the start of a game, and in the simulator.",
   flat_bet: "The bet per hand the simulator uses. At the table you choose each bet.",
   hands: "Each hand has its own bet, side by side.",
-  your_seat: "Or click a spot on the table. Seat 1, on the right, plays first.",
+  your_seat: `Or ${CLICK.toLowerCase()} a spot on the table. Seat 1, on the right, plays first.`,
   surrender: "Give up a hand on your first decision and get half your bet back. Late: a dealer blackjack still takes it all.",
   dealer_peeks: "On: the dealer checks a hidden second card for blackjack before you play. Off: that card is dealt after you play.",
   dealer_bj_takes: "When the dealer does not peek: only your first bet (plus any hands that bust), or your doubles and splits too.",
@@ -54,6 +55,22 @@ function readable(message) {
   return text.replace(/^./, (c) => c.toUpperCase());
 }
 
+// Your setup is kept in this browser, so it is still there after a refresh. Nothing is sent anywhere.
+const SAVED = "blackjack-setup";
+
+/** The saved setup as {base, changes}, without anything today's rules would not accept. */
+function loadSetup(rules) {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(SAVED)); } catch { /* storage is blocked, or not ours */ }
+  const changes = {};
+  for (const { name, type, allowed } of rules) {
+    const v = saved?.changes?.[name];
+    if (type === "bool" ? typeof v === "boolean" : type === "int" ? Number.isInteger(v) && v >= allowed[0] && v <= allowed[1] : allowed.includes(v)) changes[name] = v;
+  }
+  if (/^[1-7](,[1-7])*$/.test(saved?.changes?.bot_seats)) changes.bot_seats = saved.changes.bot_seats;
+  return { base: saved?.base, changes };
+}
+
 export function createLobby({ rules, styles, ready, onStart }) {
   const fields = document.getElementById("rules-fields");
   const form = document.getElementById("rules-form");
@@ -64,10 +81,12 @@ export function createLobby({ rules, styles, ready, onStart }) {
   const felts = ["play-layout", "preview-layout"].map((id) => document.getElementById(id));
   const defaults = Object.fromEntries(rules.map((r) => [r.name, r.default]));
   defaults.bot_seats = "";                           // where the bots sit: set on the felt, so it has no row on the Rules page
-  const values = { ...defaults };
-  let base = { ...defaults };                        // the style you picked: a dot marks every rule you changed from it
-  let baseName = styles[0].name;
-  let effective = { ...defaults };
+  const saved = loadSetup(rules);
+  const values = { ...defaults, ...saved.changes };
+  const startFrom = styles.find((s) => s.name === saved.base) || styles[0];
+  let baseName = startFrom.name;
+  let base = { ...defaults, ...startFrom.values };      // the style you picked: a dot marks every rule you changed from it
+  let effective = { ...values };
   let checkId = 0;
   const maxBots = rules.find((r) => r.name === "bots").allowed[1];
   let engineUp = false, starting = false, playing = false;
@@ -186,6 +205,15 @@ export function createLobby({ rules, styles, ready, onStart }) {
     return Object.fromEntries(Object.entries(values).filter(([k, v]) => v !== defaults[k]));
   }
 
+  function save() {
+    try { localStorage.setItem(SAVED, JSON.stringify({ base: baseName, changes: changes() })); } catch { /* storage is blocked: play on */ }
+  }
+
+  function reset() {
+    Object.assign(values, defaults);
+    return check();
+  }
+
   function update(name, value) {
     values[name] = value;
     if (name === "hands" || name === "table_seats") values.your_seat = Math.max(1, Math.min(values.your_seat, values.table_seats - values.hands + 1));
@@ -200,6 +228,7 @@ export function createLobby({ rules, styles, ready, onStart }) {
     const { your_seat, bots, bot_seats } = values;
     effective = { ...effective, your_seat, bots, bot_seats };
     render();
+    if (!error.textContent) save();
     check();
   }
 
@@ -240,12 +269,14 @@ export function createLobby({ rules, styles, ready, onStart }) {
     if (res.ok) {
       effective = res.rules;
       error.textContent = "";
+      save();
       render();
     } else {
       error.textContent = readable(res.error);
     }
     seat.disabled = playNow.disabled = !res.ok;
     document.getElementById("play-now-error").textContent = res.ok ? "" : "Some of your rules clash. Fix them on the Rules page.";
+    return res.ok;
   }
 
   function render() {
@@ -254,7 +285,7 @@ export function createLobby({ rules, styles, ready, onStart }) {
       const onNudge = svg === felts[0] ? (from, step) => nudge(svg, from, step) : null;       // bots are moved on the Play page
       drawLayout(svg, effective, { seats: previewSeats(effective, !!onNudge), onPick: house ? null : sitAt, onNudge });
     }
-    document.getElementById("seat-hint").textContent = [house ? "" : "Click a seat to sit there.", effective.bots ? "Drag bots to move them." : ""].filter(Boolean).join(" ");
+    document.getElementById("seat-hint").textContent = [house ? "" : `${CLICK} a seat to sit there.`, effective.bots ? "Drag bots to move them." : ""].filter(Boolean).join(" ");
     const [min, max] = botLimits(effective);
     document.getElementById("bots-count").textContent = effective.bots;
     fewer.disabled = effective.bots <= min;
@@ -288,10 +319,7 @@ export function createLobby({ rules, styles, ready, onStart }) {
     render();
   }
 
-  document.getElementById("rules-reset").addEventListener("click", () => {
-    Object.assign(values, defaults);
-    check();
-  });
+  document.getElementById("rules-reset").addEventListener("click", reset);
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -304,7 +332,9 @@ export function createLobby({ rules, styles, ready, onStart }) {
 
   document.getElementById("how-cards").append(cardEl({ rank: "A", suit: "♠" }), cardEl({ rank: "K", suit: "♥" }));
   showStyle();
+  showValues();
   render();
+  if (Object.keys(saved.changes).length) check().then((ok) => { if (ok === false) reset(); }, () => {});   // rules that no longer go together
   ready.then(() => { engineUp = true; }, () => {});
   return {
     get rules() { return effective; }, get changes() { return changes(); },

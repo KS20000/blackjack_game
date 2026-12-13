@@ -13,7 +13,7 @@ run a **Monte Carlo simulation** to see the house edge under your rules and what
 - **Configurable:** Singapore, American and European rules, and 27 settings you can change one by one.
 - **Simulated:** house edge and risk of going broke, plus silent Hi-Lo card counting and Kelly bet sizing.
 - **Validated:** the simulated house edge matches published figures for 6 rule sets ([details](docs/monte-carlo.md#does-it-match-published-figures)).
-- **Tested:** 235 pytest tests, run on Python 3.10-3.14 by GitHub Actions.
+- **Tested:** 238 pytest tests, run on Python 3.10-3.14 by GitHub Actions.
 
 ---
 
@@ -23,7 +23,7 @@ Open **[blackjack-game.kelvinnothere.workers.dev](https://blackjack-game.kelvinn
 downloads the Python engine (about 10 MB), then everything runs on your own device.
 
 - **Play:** how blackjack works, then press **Play now**. Before you start, click a seat to sit there, add bots with **+**, and drag them to any seat. Click chips to bet: they land in your circle, and clicking the circle takes the last one back.
-- **Rules:** pick ready-made rules or change any of them, and see it printed on the felt.
+- **Rules:** pick ready-made rules or change any of them, and see it printed on the felt. Your setup is saved in your browser for next time.
 - **Simulator:** pick Quick, Standard or Deep, run it, then change a rule and run again to see what the change did to your money, with the noise marked on every number.
 
 ---
