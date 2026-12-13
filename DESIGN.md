@@ -57,38 +57,38 @@ typography:
     fontWeight: 700
     letterSpacing: "0.08em"
   section-label:
-    fontFamily: "Cinzel, Trajan Pro, Times New Roman, serif"
-    fontSize: "0.95rem"
+    fontFamily: "Libre Franklin, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "1.1rem"
     fontWeight: 700
-    letterSpacing: "0.14em"
+    letterSpacing: "0"
   body:
-    fontFamily: "Atkinson Hyperlegible, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Libre Franklin, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
   body-strong:
-    fontFamily: "Atkinson Hyperlegible, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Libre Franklin, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "1rem"
     fontWeight: 700
     lineHeight: 1.5
   hint:
-    fontFamily: "Atkinson Hyperlegible, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Libre Franklin, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "0.85rem"
     fontWeight: 400
     lineHeight: 1.4
   money:
-    fontFamily: "Atkinson Hyperlegible, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Libre Franklin, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 700
     fontFeature: "\"tnum\""
   figure:
-    fontFamily: "Atkinson Hyperlegible, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Libre Franklin, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "1.75rem"
     fontWeight: 700
     lineHeight: 1.15
     fontFeature: "\"tnum\""
   chart-label:
-    fontFamily: "Atkinson Hyperlegible, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Libre Franklin, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "12px"
     fontWeight: 700
     fontFeature: "\"tnum\""
@@ -102,7 +102,7 @@ rounded:
   panel: "16px"
   felt-run: "24px"
   felt: "28px"
-  pill: "999px"
+  control: "6px"
 spacing:
   xxs: "0.25rem"
   xs: "0.5rem"
@@ -117,7 +117,7 @@ components:
     backgroundColor: "{colors.gold}"
     textColor: "{colors.ink}"
     typography: "{typography.body-strong}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0.55rem 1.25rem"
     height: "2.75rem"
   button-primary-hover:
@@ -127,7 +127,7 @@ components:
     backgroundColor: "transparent"
     textColor: "{colors.print}"
     typography: "{typography.body-strong}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0.55rem 1.25rem"
     height: "2.75rem"
   button-quiet:
@@ -139,12 +139,12 @@ components:
   nav-link:
     backgroundColor: "transparent"
     textColor: "{colors.text-2}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0.4rem 0.8rem"
   nav-link-current:
     backgroundColor: "{colors.print}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0.4rem 0.8rem"
   input-number:
     backgroundColor: "{colors.rail}"
@@ -155,7 +155,7 @@ components:
   segmented-option-checked:
     backgroundColor: "{colors.print}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0.3rem 0.8rem"
   panel:
     backgroundColor: "{colors.rail-2}"
@@ -183,17 +183,17 @@ components:
     rounded: "{rounded.card}"
     padding: "0.25rem 0.6rem"
   chip-button:
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     size: "3.4rem"
   rule-chip:
     backgroundColor: "transparent"
     textColor: "{colors.text-2}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0.15rem 0.7rem"
   rule-chip-changed:
     backgroundColor: "transparent"
     textColor: "{colors.print}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0.15rem 0.7rem"
   popover:
     backgroundColor: "{colors.rail-3}"
@@ -203,11 +203,11 @@ components:
     width: "16rem"
   progress-track:
     backgroundColor: "{colors.rail-2}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     height: "0.5rem"
   progress-fill:
     backgroundColor: "{colors.gold}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     height: "0.5rem"
   run-column:
     backgroundColor: "{colors.felt}"
@@ -247,7 +247,7 @@ The system rejects the generic centred card-game app with a gradient background,
 **Key Characteristics:**
 - Two materials only: the leather rail (interface) and the baize felt (play surface).
 - Rules printed on the felt as arc lettering, re-inked line by line when they change.
-- Engraved roman capitals (Cinzel) for the felt and headings; Atkinson Hyperlegible for every control and sentence.
+- Engraved roman capitals (Cinzel) for the felt and headings; Libre Franklin for every control and sentence.
 - Gold means "yours or active"; chip red means "lost"; nothing else gets an accent.
 - Money always in tabular figures.
 
@@ -271,14 +271,14 @@ A warm, low-key palette: leather browns and baize green carry the surface, silks
 - **Stitch Line** (#45372a): every hairline divider and panel border on the rail.
 - **Baize** (#0e5a3c): the felt, with a faint fractal-noise grain and a soft top light.
 - **Deep Baize** (#09452e): the card back field.
-- **Silkscreen Cream** (#efe3c2): primary text everywhere, felt lettering, open betting circles, current nav pill. 6.5:1 on baize.
+- **Silkscreen Cream** (#efe3c2): primary text everywhere, felt lettering, open betting circles, current nav link. 6.5:1 on baize.
 - **Faded Print** (#cfc4a3): secondary lettering on the felt and secondary text on felt; 4.7:1 on baize.
 - **Rail Secondary** (#b9ab8e): secondary text on the rail (hints, nav, log); 7.7:1 on rail-2.
 - **Cardstock** (#fbfaf6): card faces and the card-back frame.
 - **Ink** (#17130f): text on gold, cream and cardstock.
 
 ### Chip denominations
-$1 bone (#ece7da, dark edge #6d6658), $5 red (#b3261e), $25 green (#1f7a4c), $100 black (#1a1a1a), $500 purple (#5b2a86), $1,000 amber (#c9861a), $5,000 brown (#7a5c38). Every chip carries a dashed white edge ring (#6d6658 on the $1 chip). These colours belong to chips only.
+$1 bone (#ece7da, dark edge #6d6658), $5 red (#b3261e), $25 green (#1f7a4c), $100 black (#1a1a1a), $500 purple (#5b2a86), $1,000 amber (#c9861a), $5,000 brown (#7a5c38). Every chip has six cream edge spots (#f6f1e4; #6d6658 on the $1 chip) around a moulded ring. These colours belong to chips only.
 
 ### Data series
 The simulator compares four ways to size a bet, always in this order and always in these colours: **Flat bet blue** (#338ced), **Count spread aqua** (#00a888), **Half Kelly violet** (#9887ef), **Full Kelly magenta** (#e24d8b). They share one lightness band, were chosen to stay apart under colour-blindness, and leave out gold and red, which on this page mean the typical session and losses. On the Rail Panel they measure 4.7 to 5.8:1; on baize they fall to 2.2 to 2.8:1, so they live on rail panels only.
@@ -299,9 +299,9 @@ Every other chart mark is drawn from the existing palette. On felt: the 90% band
 ## Typography
 
 **Display Font:** Cinzel 500/700 (with Trajan Pro, Times New Roman, serif)
-**Body Font:** Atkinson Hyperlegible 400/700 (with system-ui, sans-serif)
+**Body Font:** Libre Franklin 400/700 (with system-ui, sans-serif)
 
-**Character:** Cinzel is the engraved roman of a casino's printed layout and appears only where a table would be lettered: the felt, the wordmark, headings. Atkinson Hyperlegible does all the work of reading and operating, chosen for unambiguous numerals and letterforms.
+**Character:** Cinzel is the engraved roman of a casino's printed layout and appears only where a table would be lettered: the felt, the wordmark, page titles. Libre Franklin does all the work of reading and operating; its zeros have no slash, so money reads as money.
 
 ### Hierarchy
 - **Felt print** (Cinzel 700, 34px in SVG units, 4px tracking, uppercase): the payout line on the felt arc.
@@ -310,13 +310,13 @@ Every other chart mark is drawn from the existing palette. On felt: the 90% band
 - **Felt small print** (Cinzel 500, 14px, 1.5px tracking): the condensed rule list; dropped on phones.
 - **Headline** (Cinzel 700, 1.9rem, 0.04em): view titles such as "House rules".
 - **Wordmark** (Cinzel 700, 1.35rem, 0.08em; 1.1rem on phones).
-- **Section label** (Cinzel 700, 0.95rem, 0.14em, uppercase, gold): fieldset legends for rule chapters and rail section headings ("Rules in force", "This round"). These are real headings for real groups, never decorative kickers above another heading.
-- **Body** (Atkinson 400, 1rem/1.5): sentences, prompts (1.1rem in the control bar), footer (0.875rem, max 70ch).
-- **Body strong** (Atkinson 700, 1rem): field labels, buttons, hand totals.
-- **Hint** (Atkinson 400, 0.85rem/1.4, max 60ch): rule explanations under each field.
-- **Money** (Atkinson 700, tabular figures): bankroll (1.25rem), bet amounts, totals, log lines. Negative values use a true minus (−).
-- **Figure** (Atkinson 700, 1.75rem/1.15, tabular; 1.45rem on phones): the four headline figures of a simulator run. Its term sits above in 0.85rem faded print; its ± range and its change since the last run sit below in 0.85rem.
-- **Chart label** (Atkinson 700, 12px, tabular): direct labels on chart lines ("typical $1,080", "start $1,000"), haloed in the surface colour so they read over the lines. Axis figures use the same size at regular weight.
+- **Section label** (Libre Franklin 700, 1.1–1.15rem, sentence case, cream): fieldset legends for rule chapters, simulator panels and the headings beside the table ("Also at this table", "This round"). These are real headings for real groups, never decorative kickers above another heading.
+- **Body** (Libre Franklin 400, 1rem/1.5): sentences, prompts (1.1rem in the control bar), footer (0.875rem, max 70ch).
+- **Body strong** (Libre Franklin 700, 1rem): field labels, buttons, hand totals.
+- **Hint** (Libre Franklin 400, 0.85rem/1.4, max 60ch): rule explanations under each field.
+- **Money** (Libre Franklin 700, tabular figures): bankroll (1.25rem), bet amounts, totals, log lines. Negative values use a true minus (−).
+- **Figure** (Libre Franklin 700, 1.75rem/1.15, tabular; 1.45rem on phones): the four headline figures of a simulator run. Its term sits above in 0.85rem faded print; its ± range and its change since the last run sit below in 0.85rem.
+- **Chart label** (Libre Franklin 700, 12px, tabular): direct labels on chart lines ("typical $1,080", "start $1,000"), haloed in the surface colour so they read over the lines. Axis figures use the same size at regular weight.
 - **Simulator headings:** run column titles are the section label at 1.05rem on the felt (cream; Felt Gold for This run); a panel's one-sentence answer is body at 1.1rem in full cream above the explanation in Rail Secondary.
 
 ### Named Rules
@@ -346,7 +346,7 @@ Depth is physical and sparse: the felt sits in a padded rail, cards and chips si
 ### Shadow Vocabulary
 - **Felt well** (`inset 0 0 0 2px #a8883a, inset 0 10px 40px rgb(0 0 0 / 0.35), 0 12px 32px rgb(0 0 0 / 0.45)`): the felt only: gold inlay, recessed baize, rail lifted from the page.
 - **Card** (`0 1px 1px rgb(0 0 0 / 0.25), 0 4px 10px rgb(0 0 0 / 0.3)`): playing cards.
-- **Active hand** (`0 0 0 4px rgb(212 178 90 / 0.18), 0 8px 20px rgb(0 0 0 / 0.3)`): with the 2px gold border on the hand in play.
+- **Active hand:** no shadow; a 2px gold border and a slightly darker felt mark the hand in play.
 - **Primary button** (`0 2px 8px rgb(0 0 0 / 0.35)`).
 - **Result tag** (`0 3px 10px rgb(0 0 0 / 0.45)`): win/lose/push tags laid over a hand.
 - **Chip** (`0 1px 2px rgb(0 0 0 / 0.5)`; bet buttons `0 2px 6px rgb(0 0 0 / 0.45)`).
@@ -361,41 +361,41 @@ Simulator run columns are pieces of felt and carry the felt well. Popovers and t
 
 ## Shapes
 
-Soft, physical shapes. The felt is a table outline: squared shoulders at the dealer side and a deep elliptical belly at the player side (`28px 28px 50% 50% / 28px 28px 34% 34%`; `20px 20px 40% 40% / 20px 20px 18% 18%` on phones). Buttons, nav links, segmented controls, switches, chips and betting circles are fully round (999px / 50%). Panels use 16px corners, hands 14px, inputs 8px, cards and result tags 6px, key hints 4px. Borders are 1px hairlines on the rail and 1.5px on controls; betting circles use a 2.5px cream ring (3.5px gold for yours, dashed at 35% for an open seat). Cards are 5:7.
+Soft, physical shapes. The felt is a table outline: squared shoulders at the dealer side and a deep elliptical belly at the player side (`28px 28px 50% 50% / 28px 28px 34% 34%`; `20px 20px 40% 40% / 20px 20px 18% 18%` on phones). Only switches, chips and betting circles are round. Buttons use 6px corners, segmented controls 7px, panels 10px, hands and inputs 8px, cards 6px, result tags and rule tags 4px. Borders are 1px hairlines on the rail and 1.5px on controls; betting circles use a 2.5px cream ring (3.5px gold for yours, dashed at 35% for an open seat). Cards are 5:7.
 
 Simulator run columns are felt cut as a slab rather than a table: a 10px leather border and plain 24px corners (8px and 18px on phones), no belly. The empty Previous run slot is the same 24px shape drawn as a 1.5px dashed Stitch Line outline. Popovers use 12px corners; histogram bars have 4px top corners.
 
 ## Components
 
 ### Buttons
-- **Shape:** pill (999px), min height 2.75rem, padding 0.55rem 1.25rem, 700 weight.
-- **Primary:** gold on ink with a soft drop; hover to Bright Gold. One per decision point (Play now, Deal, Run simulation, the default move).
+- **Shape:** 6px corners, min height 2.75rem, padding 0.55rem 1.25rem, 700 weight.
+- **Primary:** flat gold on ink; hover to Bright Gold. One per decision point (Play now, Deal, never a move such as Stand: the table does not coach; Run simulation).
 - **Table:** transparent, cream text, Faded Print 1.5px border; hover fills cream at 10% and the border goes full cream. Used for the other legal moves.
 - **Quiet:** underlined Rail Secondary text with no border (Reset to standard, Leave the table, Clear).
 - **States:** press nudges down 1px; disabled at 45% opacity; focus is the global 3px gold outline at 2px offset. Move buttons carry a `kbd` key hint (H, S, D, P, R, Enter) hidden on touch devices.
-- **Chip buttons:** 3.4rem (3rem on phones) round chips in their denomination colour with a 4px dashed white edge; hover lifts 2px.
+- **Chip buttons:** 3.4rem (3rem on phones) round chips in their denomination colour with cream edge spots and the plain value in the middle; hover lifts 2px.
 
 ### Inputs / Fields
 - **Number input:** rail-coloured well, 1.5px Stitch Line border, 8px corners, right-aligned tabular figures; hover border to Rail Secondary; invalid border to Chip Red; gold caret.
 - **Switch:** 2.75 × 1.6rem pill; off is a rail well with a Rail Secondary knob; on fills gold with an ink knob.
-- **Segmented choice:** pill track on the rail well; the checked option is a cream pill with ink text.
+- **Segmented choice:** a 7px-cornered track on the rail well; the checked option is a cream block with ink text.
 - **Field row:** label and control on one line, hint beneath, hairline between rows. A rule changed from the standard gets a small gold dot before its label.
 
 ### Navigation
-Top bar with the Cinzel wordmark, then pill links in Rail Secondary; hover lifts to a rail-2 fill; the current page is a cream pill with ink text. The bankroll sits at the far right in tabular cream figures, shown only while a game runs.
+Top bar with the Cinzel wordmark, then plain links in Rail Secondary; the current page is cream with a 2px gold underline. The bankroll sits at the far right in tabular cream figures, shown only while a game runs.
 
 ### Cards / Containers
-- **Panel** (sheet, control bar, side rail): Rail Panel fill, 1px Stitch Line border, 16px corners, 1.25–1.5rem padding, flat.
+- **Panel** (rules sheet, simulator panels): Rail Panel fill, no border, 10px corners, (the moves and the notes beside the table sit straight on the rail, with no box) 1.25–1.5rem padding, flat.
 - **Status box:** the same, 10px corners; error variant switches border to Chip Red and text to Loss Text Red.
 
 ### Signature: the printed layout
 An inline SVG draws concentric arcs sharing a centre above the felt: payout, dealer rule, gold insurance band between two gold rule lines, and two lines of small print. The lobby uses deep arcs plus betting circles; the table uses flatter arcs so the lettering stays large without pushing the cards down. When a rule changes, only the lines whose text changed replay the `reprint` animation (600ms: blur and fade in, flash to #fff8e4, settle).
 
 ### Playing cards and chips
-Cards are 4rem wide (3.1rem on phones) cardstock with rank and drawn suit in opposite corners, a large centre suit, and Cinzel letters for court cards; overlapped by −1.6rem. Red suits use Chip Red. The back is Deep Baize with a gold diamond lattice inside a 4px cardstock frame. New cards deal in from the upper right (260ms, 60ms stagger). Bets are stacks of up to three 1.3rem chips on a betting circle. Results appear as small tags over the hand: gold "Win", Chip Red "Lose", cream "Push", each with the reason on a second line.
+Cards are 4rem wide (3.1rem on phones) cardstock with rank and drawn suit in opposite corners, a large centre suit, and Cinzel letters for court cards; overlapped by −1.6rem. Red suits use Chip Red. The back is Deep Baize with a gold diamond lattice inside a 4px cardstock frame. New cards deal in from the upper right (260ms, 60ms stagger). Bets are stacks of up to three 1.4rem chips on a betting circle. Results appear as one-line tags across the foot of the cards, below the ranks: gold "Win", Chip Red "Lose", cream "Push"; the reason is there for screen readers.
 
 ### Run bar
-The simulator's one control strip: a Rail Panel with 16px corners. A segmented size control (Quick, Standard, Deep) in the segmented-choice style at 0.95rem, then a tabular note in Rail Secondary giving the size and its time, then an underlined Exact size disclosure that opens a Rail Leather Edge popover with two number fields, then the gold Run simulation button (min 11rem). Under a hairline, the rules in force run as chips: 1px Stitch Line pills in Rail Secondary at 0.85rem; a rule changed since the last run gets a gold border, cream text and a small gold dot before it (with a spoken "Changed since the last run"). An Edit rules link sits at the end of the row.
+The simulator's one control strip: a Rail Panel with 10px corners and no border. A segmented size control (Quick, Standard, Deep) in the segmented-choice style at 0.95rem, then a tabular note in Rail Secondary giving the size and its time, then an underlined Exact size disclosure that opens a Rail Leather Edge popover with two number fields, then the gold Run simulation button (min 11rem). Under a hairline, the rules in force run as chips: 1px Stitch Line pills in Rail Secondary at 0.85rem; a rule changed since the last run gets a gold border, cream text and a small gold dot before it (with a spoken "Changed since the last run"). An Edit rules link sits at the end of the row.
 
 ### Progress
 A 0.5rem pill track in Rail Panel with a Stitch Line border, filled left to right in Table Gold as the run proceeds. Beneath it, a status line in Rail Secondary names the step being run, then the time taken; errors use Loss Text Red.

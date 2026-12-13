@@ -7,14 +7,15 @@ import { cardEl, cardName, inlineCard, chipStack, chipValues, chipClass, money, 
 const MOVES = { h: "Hit", s: "Stand", d: "Double", p: "Split", r: "Surrender" };
 const $ = (id) => document.getElementById(id);
 
-function button(text, onClick, { primary = false, key = null, cls = "" } = {}) {
+function button(text, onClick, { primary = false, key = null, cls = "", dflt = false } = {}) {
   const b = document.createElement("button");
   b.type = "button";
   b.className = `btn ${primary ? "btn--primary" : "btn--table"} ${cls}`.trim();
   b.append(text);
+  if (dflt) b.dataset.default = "";              // gets the focus, but looks like the others
   if (key) {
     const k = document.createElement("kbd");
-    k.textContent = key.toUpperCase();
+    k.textContent = key[0].toUpperCase() + key.slice(1);
     k.setAttribute("aria-hidden", "true");
     b.append(k);
     b.dataset.key = key;
@@ -218,7 +219,7 @@ export function createTable({ onLeave, onBank }) {
       chips.setAttribute("role", "group");
       chips.setAttribute("aria-label", "Add chips to the bet");
       for (const v of chipValues(q.min, q.max)) {
-        const chip = button(`+${money(v)}`, () => {
+        const chip = button(v.toLocaleString("en-US"), () => {
           betAmount = Math.min((Number(input.value) || 0) + v, q.max);
           input.value = betAmount;
         }, { cls: `chip-btn ${chipClass(v)}` });
@@ -248,7 +249,7 @@ export function createTable({ onLeave, onBank }) {
       prompt.textContent = active
         ? `${active.s.name}${active.s.hands.length > 1 ? `, hand ${active.i + 1}` : ""}: ${handLabel(active.h)} against the dealer's ${cardName(state.dealer.cards[0])}.`
         : "Your move.";
-      for (const m of q.moves) row.append(button(MOVES[m], () => send(m), { key: m, primary: m === "s" }));
+      for (const m of q.moves) row.append(button(MOVES[m], () => send(m), { key: m, dflt: m === "s" }));   // no gold button: the table never hints at a move
     } else if (q.kind === "dealer") {
       prompt.textContent = `You are the house. Dealer has ${state.dealer.total}: hit or stand?`;
       row.append(button("Dealer hits", () => send("h"), { key: "h" }), button("Dealer stands", () => send("s"), { primary: true, key: "s" }));
@@ -259,12 +260,13 @@ export function createTable({ onLeave, onBank }) {
       prompt.textContent = `${summary}Game over: ${state.house ? "the house is broke" : "you can no longer cover the minimum bet"}.`;
       row.append(button("Leave the table", () => onLeave(), { primary: true }));
     }
-    const first = row.querySelector("input, .btn--primary");
+    const first = row.querySelector("input, .btn--primary, [data-default]");
     if (first && !row.contains(document.activeElement)) first.focus({ preventScroll: true });
   }
 
+  /** The small print only: the first three lines are on the felt, and the limits are beside the bet. */
   function drawRules() {
-    $("rule-list").replaceChildren(...ruleItems(rules).map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+    $("rule-list").replaceChildren(...ruleItems(rules).slice(3, -1).map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
   }
 
 
