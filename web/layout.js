@@ -84,7 +84,8 @@ phone.addEventListener("change", () => drawn.forEach((args, svg) => drawLayout(s
 /**
  * Draw (or update) a layout into an <svg>. options.kind is "preview" (default) or "table";
  * options.seats: [{label, kind: "you"|"bot"|"open", say}] draws betting circles (preview only), seat 1 on the right:
- * the dealer's left, where play starts. options.onPick(seat number) makes them buttons.
+ * the dealer's left, where play starts. options.onPick(seat number) makes them buttons; options.onNudge(seat number, step)
+ * gets the arrow keys on a taken spot (step 1 is towards the higher seats, on the left).
  */
 export function drawLayout(svg, rules, options = {}) {
   drawn.set(svg, [rules, options]);
@@ -130,28 +131,32 @@ export function drawLayout(svg, rules, options = {}) {
       const x = CX - r * Math.sin(a), y = g.cy + r * Math.cos(a);
       const spot = el("g", { class: `spot spot--${seat.kind}`, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` });
       spot.append(el("circle", { r: phone.matches ? 34 : 38 }), el("text", { y: 6, "text-anchor": "middle" }, seat.label));
-      if (options.onPick) {
-        const pick = () => options.onPick(i + 1);
+      if (options.onPick || (options.onNudge && seat.kind !== "open")) {
+        const pick = () => options.onPick?.(i + 1);
         for (const [k, v] of Object.entries({ role: "button", tabindex: 0, "aria-label": seat.say, "aria-pressed": seat.kind === "you" })) spot.setAttribute(k, v);
         spot.addEventListener("click", pick);
-        spot.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+        spot.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
+          const step = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
+          if (step && options.onNudge && seat.kind !== "open") { e.preventDefault(); options.onNudge(i + 1, step); }
+        });
       }
       spots.append(spot);
     });
-    if (options.onPick && focused >= 0) spots.children[focused]?.focus({ preventScroll: true });   // the circles were redrawn: keep your place
+    if (focused >= 0) spots.children[focused]?.focus({ preventScroll: true });   // the circles were redrawn: keep your place
   }
 }
 
 /** The betting spots for the lobby's felt: what each one says, and what a screen reader hears. */
-export function previewSeats(r) {
+export function previewSeats(r, canMove = false) {
   let you = 0;
   return seating(r).map((who, i) => {
     const seat = `Seat ${i + 1}`;
     if (who === "you") {
       you++;
-      return { label: r.hands > 1 ? `You ${you}` : "You", kind: "you", say: `${seat}: you sit here` };
+      return { label: r.hands > 1 ? `You ${you}` : "You", kind: "you", say: `${seat}: you sit here${canMove ? ". Arrow keys move you" : ""}` };
     }
-    return who === "bot" ? { label: "Bot", kind: "bot", say: `${seat}: sit here instead of this bot` }
+    return who === "bot" ? { label: "Bot", kind: "bot", say: r.role === "house" ? `${seat}: bot${canMove ? ". Arrow keys move it" : ""}` : `${seat}: sit here instead of this bot${canMove ? ". Arrow keys move the bot" : ""}` }
       : { label: String(i + 1), kind: "open", say: `${seat}: empty, sit here` };
   });
 }

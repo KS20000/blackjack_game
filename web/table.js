@@ -2,6 +2,7 @@
 
 import { engine } from "./engine.js";
 import { drawLayout, ruleItems } from "./layout.js";
+import { seating } from "./seating.js";
 import { cardEl, cardName, inlineCard, breakIntoChips, chipStack, chipValues, chipClass, money, signed } from "./cards.js";
 
 const MOVES = { h: "Hit", s: "Stand", d: "Double", p: "Split", r: "Surrender" };
@@ -77,14 +78,17 @@ export function createTable({ onLeave, onBank }) {
     const seats = $("seats");
     seats.replaceChildren();
     const n = state.seats.length;
+    const people = [...state.seats];                             // in playing order, so they fill the taken spots one by one
+    const spots = seating(rules).map((who) => (who ? people.shift() : null));
     const q = state.question;
     const bettingSeat = q.kind === "bet" ? state.seats.filter((s) => s.human)[q.hand - 1] : null;
     seats.classList.toggle("seats--full", n >= 6);               // smaller cards, so a full table stays on one row
-    state.seats.forEach((seat, index) => {
+    seats.classList.toggle("seats--wide", spots.length >= 6);    // the row reaches the felt's edges, where the curve is steeper
+    spots.forEach((seat, index) => {
+      if (!seat) { seats.append(emptySpot(index + 1)); return; }
       const col = document.createElement("div");
       col.className = `seat ${seat.human ? "seat--you" : "seat--bot"}`;
-      const t = n > 1 ? (index - (n - 1) / 2) / ((n - 1) / 2) : 0;
-      col.style.setProperty("--lift", (t * t).toFixed(2));       // outer seats sit higher, along the felt's curve (style.css puts seat 1 on the right)
+      col.style.setProperty("--lift", lift(index, spots.length));       // outer seats sit higher, along the felt's curve (style.css puts seat 1 on the right)
       col.setAttribute("role", "listitem");
       const name = document.createElement("h3");
       name.className = "spot-label";
@@ -126,6 +130,26 @@ export function createTable({ onLeave, onBank }) {
     if (active && seats.scrollWidth > seats.clientWidth) {
       seats.scrollTo({ left: active.offsetLeft - (seats.clientWidth - active.offsetWidth) / 2, behavior: "smooth" });
     }
+  }
+
+  /** How far up the felt's curve a spot sits: 0 in the middle, 1 at either end. */
+  const lift = (index, n) => (n > 1 ? ((2 * index) / (n - 1) - 1) ** 2 : 0).toFixed(2);
+
+  /** A spot nobody took, so everyone else is where you put them. Only drawn where there is room (style.css). */
+  function emptySpot(number) {
+    const col = document.createElement("div");
+    col.className = "seat seat--empty";
+    col.style.setProperty("--lift", lift(number - 1, rules.table_seats));
+    col.setAttribute("aria-hidden", "true");
+    const [label, hands, spot] = ["spot-label", "hands", "bet-spot"].map((name) => {
+      const part = document.createElement("div");
+      part.className = name;
+      return part;
+    });
+    label.textContent = "\u00a0";                                // keeps the circle level with the others
+    spot.textContent = number;
+    col.append(label, hands, spot);
+    return col;
   }
 
   /** The printed betting circle under a seat, holding its chips (the same circles the lobby felt shows). */

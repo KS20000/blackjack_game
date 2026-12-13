@@ -43,6 +43,31 @@ def test_the_game_plays_the_seats_in_order():
     assert order(your_seat=6, bots=5, hands=2) == ["Bot 1", "Bot 2", "Bot 3", "Bot 4", "Bot 5", "You 1", "You 2"]
 
 
+def test_bots_sit_where_they_are_put():
+    assert spots(bots=3, bot_seats="1,2,7") == "bot bot - you - - bot"
+    assert spots(bots=1, bot_seats="1,7") == "bot - - you - - -"                  # fewer bots than seats: the nearest, then the lowest
+    assert spots(bots=3, bot_seats="7") == "- - bot you bot - bot"                # more bots than seats: the rest sit beside you
+    assert spots(bots=2, bot_seats="4,7") == "- - bot you - - bot"                # your own seat stays yours
+    assert spots(bots=2, bot_seats="1,7", table_seats=4) == "bot - bot you"
+    order = Game(make_rules(bots=2, bot_seats="1,7"), SilentConsole(), auto=True).order
+    assert [s.name for s in order] == ["Bot 1", "You", "Bot 2"]
+
+
+def test_setting_the_bot_seats():
+    r = make_rules(bots=2)
+    assert set_rule(r, "bot_seats", "7,1,7") is None and r.bot_seats == "1,7"
+    for bad in ("8", "0", "1,,2", "x", "1.5", "\u00b2"):
+        assert "seat numbers 1-7" in set_rule(r, "bot_seats", bad) and r.bot_seats == "1,7"
+    assert set_rule(r, "bot_seats", "auto") is None and r.bot_seats == ""
+    assert "bot_seats" not in montecarlo.run(make_rules(bots=1, bot_seats="7"), 1_000, pool=3_000, sessions=20, seed=5)["rules"]
+
+
+def run_js(expression):
+    # the file's own text plus one line, rather than importing it: older Node versions need a package.json for that
+    script = (ROOT / "web" / "seating.js").read_text() + f"\nconsole.log(JSON.stringify({expression}));"
+    return json.loads(subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True).stdout)
+
+
 def test_seat_is_a_short_name_for_your_seat():
     r = Rules()
     assert set_rule(r, "seat", "2") is None and r.your_seat == 2
@@ -53,16 +78,42 @@ def test_seat_is_a_short_name_for_your_seat():
 @pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the website's copy")
 def test_the_website_draws_the_same_seats():
     cases = []
-    for role, n, seat, bots, hands in product(("player", "house"), range(1, 8), range(1, 8), range(7), range(1, 8)):
+    for role, n, seat, bots, hands, at in product(("player", "house"), range(1, 8), range(1, 8), range(7), range(1, 8), ("", "1", "2,7", "1,3,4,6")):
         if bots + (hands if role == "player" else 0) <= n:
-            cases.append({"role": role, "table_seats": n, "your_seat": seat, "bots": bots, "hands": hands})
-    # the file's own text plus one line, rather than importing it: older Node versions need a package.json for that
-    script = (ROOT / "web" / "seating.js").read_text() + f"\nconsole.log(JSON.stringify({json.dumps(cases)}.map((c) => seating(c))));"
-    out = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True).stdout
-    for case, theirs in zip(cases, json.loads(out), strict=True):
+            cases.append({"role": role, "table_seats": n, "your_seat": seat, "bots": bots, "hands": hands, "bot_seats": at})
+    for case, theirs in zip(cases, run_js(f"{json.dumps(cases)}.map((c) => seating(c))"), strict=True):
         r = Rules()
         vars(r).update(case)
         assert theirs == seating(r), case
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node to run the website's code")
+def test_dragging_someone_to_another_seat():
+    def after(start, *moves):
+        steps = "".join(f"r = {{...r, ...moveSeat(r, {a}, {b})}};" for a, b in moves)
+        rules = json.dumps({"role": "player", "table_seats": 7, "your_seat": 4, "hands": 1, "bot_seats": "", **start})
+        return " ".join(s or "-" for s in run_js(f"(() => {{ let r = {rules}; {steps} return seating(r); }})()"))
+
+    two = {"bots": 2}                                                            # - - bot you bot - -
+    assert after(two, (3, 1)) == "bot - - you bot - -"                           # a bot to an empty seat; the other stays
+    assert after(two, (3, 1), (5, 7)) == "bot - - you - - bot"
+    assert after(two, (3, 5)) == "- - bot you bot - -"                           # a bot on a bot: nothing to see
+    assert after(two, (3, 1), (1, 4)) == "you - - bot bot - -"                   # a bot on you: you swap
+    assert after(two, (4, 5)) == "- - bot bot you - -"                           # you on a bot: you swap
+    assert after(two, (4, 7)) == "- - bot - bot - you"                           # you to an empty seat
+    assert after({"bots": 1, "hands": 2, "bot_seats": "1"}, (5, 7)) == "bot - - - - you you"
+    assert after({"bots": 2, "hands": 2, "bot_seats": "1,7"}, (7, 4)) == "bot - - bot - you you"
+    assert after({"bots": 2, "hands": 2, "bot_seats": "1,7"}, (7, 5)) == "bot - - - bot you you"
+    assert after({"bots": 2, "role": "house"}, (3, 7)).split().count("bot") == 2
+    # nobody is ever lost, and nobody else is added, whatever is dragged where
+    tables = [{"role": "player", "table_seats": 7, "your_seat": y, "hands": h, "bots": b, "bot_seats": at}
+              for y in range(1, 8) for h in (1, 2, 3) for b in range(5) for at in ("", "1,3", "2,6,7")]
+    lost = run_js(f"""{json.dumps(tables)}.flatMap((r) => [1,2,3,4,5,6,7].flatMap((a) => [1,2,3,4,5,6,7].filter((b) => {{
+        const count = (x) => seating(x).filter((s) => s === "bot").length * 10 + seating(x).filter((s) => s === "you").length;
+        const n = {{ ...r, ...moveSeat(r, a, b) }};
+        return count(n) !== count(r) || (seating(r)[a - 1] === "bot" && seating(r)[b - 1] && !seating(n)[b - 1]);
+    }})))""")
+    assert lost == []
 
 
 # ----- does the seat matter? -----

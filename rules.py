@@ -84,6 +84,7 @@ class Rules:
     def __init__(self):
         for name, (default, _, _) in INFO.items():
             setattr(self, name, default)
+        self.bot_seats = ""      # where the bots sit, such as "1,3,6"; "" = the seats nearest you. Not a rule: it changes no odds
 
 
 def _show(value):
@@ -105,6 +106,7 @@ def _options(name):
 def set_rule(rules, name, raw):
     """Validate and apply one rule change. Returns an error message, or None on success."""
     name = ALIASES.get(name, name)
+    if name == "bot_seats": return _set_bot_seats(rules, raw)
     if name not in INFO:
         return f"Unknown rule '{name}'. Type /? to see the list."
     default, allowed, _ = INFO[name]
@@ -129,6 +131,19 @@ def set_rule(rules, name, raw):
     if problem:
         setattr(rules, name, old)
         return "Rejected: " + problem
+    return None
+
+
+def _set_bot_seats(rules, raw):
+    """'/set bot_seats 1,3,6' says where the bots sit; 'auto' puts them back beside you. How many there are is the rule 'bots'."""
+    if raw.lower() in ("", "auto"):
+        rules.bot_seats = ""
+        return None
+    low, high = INFO["table_seats"][1]
+    seats = raw.split(",")
+    if not all(s.isascii() and s.isdigit() and low <= int(s) <= high for s in seats):
+        return f"bot_seats must be seat numbers {low}-{high} with commas between them (such as 1,3,6), or auto."
+    rules.bot_seats = ",".join(str(s) for s in sorted({int(s) for s in seats}))
     return None
 
 
@@ -171,15 +186,16 @@ def _cross_check(r):
 def seating(r):
     """
     Who sits where: one entry per betting spot, in playing order, each "you", "bot" or None (empty).
-    Your hands sit side by side starting at your_seat. The bots take the free spots closest to you.
-    (web/seating.js draws the same seats in the lobby; a test checks that the two agree.)
+    Your hands sit side by side starting at your_seat. The bots take the seats chosen for them (bot_seats),
+    then the free spots closest to you. (web/seating.js has a copy; a test checks that the two agree.)
     """
     n, mine = r.table_seats, 0 if r.role == "house" else r.hands
     first = min(r.your_seat, n - mine + 1) - 1 if mine else n // 2
     last = first + max(mine, 1) - 1
     spots = ["you" if mine and first <= i <= last else None for i in range(n)]
     free = [i for i in range(n) if spots[i] is None]
-    for i in sorted(free, key=lambda i: (max(first - i, i - last), i))[:r.bots]:
+    chosen = {int(s) - 1 for s in r.bot_seats.split(",") if s}
+    for i in sorted(free, key=lambda i: (i not in chosen, max(first - i, i - last), i))[:r.bots]:
         spots[i] = "bot"
     return spots
 

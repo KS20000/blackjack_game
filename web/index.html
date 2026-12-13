@@ -48,13 +48,19 @@
           <p class="home-lead">Get closer to 21 than the dealer without going over.</p>
           <button type="button" class="btn btn--primary btn--big" id="play-now">Play now</button>
           <p class="form-error" id="play-now-error" role="alert"></p>
+          <div class="bots-step" role="group" aria-label="Bots at your table">
+            <span aria-hidden="true">Bots</span>
+            <button type="button" id="bots-fewer" aria-label="One bot fewer">&minus;</button>
+            <output id="bots-count">0</output>
+            <button type="button" id="bots-more" aria-label="One bot more">+</button>
+          </div>
           <p class="home-table"><span id="home-style"></span> <a href="#rules">Change the rules</a></p>
         </div>
         <div class="lobby-table">
           <div class="felt felt--preview">
             <svg class="layout" id="play-layout" viewBox="0 0 1000 560" role="group" aria-label="Choose your seat"></svg>
           </div>
-          <p id="seat-hint" class="seat-hint">Click a spot to sit there. Bots fill the other seats.</p>
+          <p id="seat-hint" class="seat-hint">Click a seat to sit there.</p>
         </div>
       </div>
 

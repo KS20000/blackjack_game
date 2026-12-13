@@ -84,8 +84,9 @@ on the default table there are no bots, and the dealer takes the second card onl
 ## Rules and seats
 
 The table has `table_seats` betting spots. AI players (`bots`) and **your** hands (`hands`) share them, so
-`bots + hands <= table_seats`. Choose your seat with `/set your_seat 1` (seat 1 plays first; on the website, click a spot on the
-table and bots fill the others). With fewer bots than empty seats, they sit next to you. The bots play basic strategy beside you and their results never touch your bankroll. To play as
+`bots + hands <= table_seats`. Choose your seat with `/set your_seat 1` (seat 1 plays first). Bots sit next to you unless
+you say otherwise: `/set bot_seats 1,3,6` puts them in those seats, and `/set bot_seats auto` brings them back. On the website's Play page, click
+a seat to sit there and drag the bots where you want them (or use the arrow keys). The bots play basic strategy beside you and their results never touch your bankroll. To play as
 the **dealer**, type `/set bots 1`, `/set starting_bankroll 5000` and then `/set role house`: the bots bet against you and you make the
 dealer's decisions. The house needs at least $5,000 to start, and if you lose it all the game ends.
 

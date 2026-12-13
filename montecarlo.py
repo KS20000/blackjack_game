@@ -32,7 +32,7 @@ from itertools import accumulate, repeat
 from statistics import NormalDist
 
 from game import Game
-from rules import STYLES, Rules, dealer_text, seating, set_rule, set_style, WIDTH
+from rules import INFO, STYLES, Rules, dealer_text, seating, set_rule, set_style, WIDTH
 
 
 # =====================================================================
@@ -230,7 +230,7 @@ def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None, keep_paths=Fals
     fs = sorted(finals)
     count = _counting(rules, results, tcs, hands, bankroll, bet, sessions, traces, step) if sign == 1 else None   # STEP 3
     return {
-        "rules": dict(vars(rules)), "role": rules.role,
+        "rules": {name: getattr(rules, name) for name in INFO}, "role": rules.role,
         "hands": hands, "bankroll": bankroll, "bet": bet, "sessions": sessions, "pool": n,
         "win": sum(u > 0 for u in results) / n, "lose": sum(u < 0 for u in results) / n,
         "edge": -mean, "ci": ci,                             # house edge and its 95% noise
@@ -293,7 +293,7 @@ def compare_seats(rules, rounds=SEAT_ROUNDS, seed=None, progress=None):
     t0 = time.perf_counter()
     res = summarise_seats(play_every_seat(rules, rounds, progress), rounds)
     spots = seating(rules)
-    return {**res, "yours": spots.index("you") + 1 if "you" in spots else None, "rules": dict(vars(rules)),
+    return {**res, "yours": spots.index("you") + 1 if "you" in spots else None, "rules": {name: getattr(rules, name) for name in INFO},
             "secs": time.perf_counter() - t0}
 
 

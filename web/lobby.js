@@ -3,6 +3,8 @@
 
 import { engine } from "./engine.js";
 import { drawLayout, previewSeats } from "./layout.js";
+import { seating, botSeats, moveYou, moveSeat, nextFree } from "./seating.js";
+import { makeDraggable } from "./drag.js";
 import { cardEl, money } from "./cards.js";
 
 // Friendlier names for the sheet; the rule's own description from rules.py is shown under each one.
@@ -58,16 +60,17 @@ export function createLobby({ rules, styles, ready, onStart }) {
   const error = document.getElementById("rules-error");
   const seat = document.getElementById("take-seat");
   const playNow = document.getElementById("play-now");
+  const fewer = document.getElementById("bots-fewer"), more = document.getElementById("bots-more");
   const felts = ["play-layout", "preview-layout"].map((id) => document.getElementById(id));
   const defaults = Object.fromEntries(rules.map((r) => [r.name, r.default]));
+  defaults.bot_seats = "";                           // where the bots sit: set on the felt, so it has no row on the Rules page
   const values = { ...defaults };
   let base = { ...defaults };                        // the style you picked: a dot marks every rule you changed from it
   let baseName = styles[0].name;
   let effective = { ...defaults };
   let checkId = 0;
+  const maxBots = rules.find((r) => r.name === "bots").allowed[1];
   let engineUp = false, starting = false, playing = false;
-  let fillSeats = false;                             // after you click a spot, bots keep the other seats full...
-  let botsByHand = false;                            // ...unless you chose the number of AI players yourself
 
   // ----- build the sheet, one chapter per rule group -----
   const groups = [...new Set(rules.map((r) => r.group))];
@@ -185,25 +188,47 @@ export function createLobby({ rules, styles, ready, onStart }) {
 
   function update(name, value) {
     values[name] = value;
-    if (name === "bots") { botsByHand = true; fillSeats = false; }
-    if (name === "hands" || name === "table_seats") fitSeats();
+    if (name === "hands" || name === "table_seats") values.your_seat = Math.max(1, Math.min(values.your_seat, values.table_seats - values.hands + 1));
+    if (["bots", "hands", "table_seats", "your_seat"].includes(name) && values.bot_seats) values.bot_seats = botSeats(values);
     return check();
   }
 
-  /** Keep your seat on the table and, when bots fill the rest, their number right. */
-  function fitSeats() {
-    values.your_seat = Math.max(1, Math.min(values.your_seat, values.table_seats - values.hands + 1));
-    if (fillSeats) values.bots = Math.max(0, Math.min(6, values.table_seats - values.hands));
+  // ----- who sits where, set on the felt -----
+  /** Show new seats at once: the engine's check may still be waiting for Python to load. */
+  function seatChange(change) {
+    Object.assign(values, change);
+    const { your_seat, bots, bot_seats } = values;
+    effective = { ...effective, your_seat, bots, bot_seats };
+    render();
+    check();
   }
 
-  /** A click on the felt: you sit there, and bots fill the other seats. */
-  function sitAt(seatNumber) {
-    values.your_seat = seatNumber;
-    fillSeats = !botsByHand;
-    fitSeats();
-    effective = { ...effective, your_seat: values.your_seat, bots: values.bots };
-    render();                                        // at once: the engine's check may still be waiting for Python to load
-    check();
+  const sitAt = (seatNumber) => seatChange(moveYou(effective, seatNumber));
+
+  /** An arrow key on a taken seat: you move one along, a bot moves to the next empty seat. The keyboard focus goes along. */
+  function nudge(svg, from, step) {
+    const you = seating(effective)[from - 1] === "you";
+    const to = you ? from + step : nextFree(effective, from, step);
+    if (to < 1 || to > effective.table_seats) return;
+    const change = moveSeat(effective, from, to);
+    if (you && change.your_seat === effective.your_seat) return;
+    seatChange(change);
+    svg.querySelectorAll(".spot")[to - 1].focus({ preventScroll: true });
+  }
+
+  /** The most bots that fit, and the fewest: the house needs someone to play against. */
+  function botLimits(r) {
+    const house = r.role === "house";
+    return [house ? 1 : 0, Math.min(maxBots, r.table_seats - (house ? 0 : r.hands))];
+  }
+
+  /** The Play page's - and +: the others stay where they are. */
+  function changeBots(step) {
+    const [min, max] = botLimits(effective);
+    const bots = Math.max(min, Math.min(max, effective.bots + step));
+    if (bots === effective.bots) return;
+    const bot_seats = botSeats({ ...effective, bots, bot_seats: botSeats(effective) });
+    seatChange({ bots, bot_seats });
   }
 
   async function check() {
@@ -225,8 +250,15 @@ export function createLobby({ rules, styles, ready, onStart }) {
 
   function render() {
     const house = effective.role === "house";
-    for (const svg of felts) drawLayout(svg, effective, { seats: previewSeats(effective), onPick: house ? null : sitAt });
-    document.getElementById("seat-hint").hidden = house;
+    for (const svg of felts) {
+      const onNudge = svg === felts[0] ? (from, step) => nudge(svg, from, step) : null;       // bots are moved on the Play page
+      drawLayout(svg, effective, { seats: previewSeats(effective, !!onNudge), onPick: house ? null : sitAt, onNudge });
+    }
+    document.getElementById("seat-hint").textContent = [house ? "" : "Click a seat to sit there.", effective.bots ? "Drag bots to move them." : ""].filter(Boolean).join(" ");
+    const [min, max] = botLimits(effective);
+    document.getElementById("bots-count").textContent = effective.bots;
+    fewer.disabled = effective.bots <= min;
+    more.disabled = effective.bots >= max;
     if (!starting) {
       playNow.textContent = house ? "Run the house" : "Play now";
       seat.textContent = playing ? "Start a new game" : "Play with these rules";
@@ -258,7 +290,6 @@ export function createLobby({ rules, styles, ready, onStart }) {
 
   document.getElementById("rules-reset").addEventListener("click", () => {
     Object.assign(values, defaults);
-    fillSeats = botsByHand = false;
     check();
   });
 
@@ -267,6 +298,9 @@ export function createLobby({ rules, styles, ready, onStart }) {
     if (!seat.disabled) start(seat, "view-rules");
   });
   playNow.addEventListener("click", () => start(playNow, "view-play"));
+  fewer.addEventListener("click", () => changeBots(-1));
+  more.addEventListener("click", () => changeBots(1));
+  makeDraggable(felts[0], (from, to) => seatChange(moveSeat(effective, from, to)));
 
   document.getElementById("how-cards").append(cardEl({ rank: "A", suit: "♠" }), cardEl({ rank: "K", suit: "♥" }));
   showStyle();
