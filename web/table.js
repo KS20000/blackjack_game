@@ -48,11 +48,16 @@ export function createTable({ onLeave, onBank }) {
     if (state) fitSeats();
   }
 
-  /** Full tables share one row in equal places, and stack split hands. On a big monitor every wide table does, at full card size. */
+  /** Full tables share one row in equal places, and stack split hands. On a big monitor every wide table does, at full card size,
+   *  and so does any table where split hands would spill onto a third row (a second is fine). */
   function fitSeats() {
-    const wide = rules.table_seats >= 6;
-    $("seats").classList.toggle("seats--full", state.seats.length >= 6 || (wide && bigScreen));
-    $("seats").classList.toggle("seats--wide", wide);            // the row reaches the felt's edges, where the curve is steeper
+    const { classList, children } = $("seats"), wide = rules.table_seats >= 6;
+    const full = state.seats.length >= 6 || (wide && bigScreen);
+    classList.remove("seats--tight");
+    classList.toggle("seats--full", full);
+    classList.toggle("seats--wide", wide);                       // the row reaches the felt's edges, where the curve is steeper
+    const rows = new Set([...children].filter((seat) => seat.offsetParent).map((seat) => seat.offsetTop)).size;
+    if (!full && rows > 2) classList.add("seats--full", "seats--tight");
   }
   window.addEventListener("resize", fitScreen);
   fitScreen();
@@ -100,7 +105,6 @@ export function createTable({ onLeave, onBank }) {
     const spots = seating(rules).map((who) => (who ? people.shift() : null));
     const q = state.question;
     const bettingSeat = q.kind === "bet" ? state.seats.filter((s) => s.human)[q.hand - 1] : null;
-    fitSeats();
     spots.forEach((seat, index) => {
       if (!seat) { seats.append(emptySpot(index + 1)); return; }
       const col = document.createElement("div");
@@ -142,6 +146,7 @@ export function createTable({ onLeave, onBank }) {
       col.append(seat === bettingSeat ? myBetSpot(seat) : betSpot(seat));
       seats.append(col);
     });
+    fitSeats();
     // On a narrow screen the seats scroll sideways: keep the hand being played, or the seat you are betting on, in view.
     const active = seats.querySelector(".hand--active") || $("my-bet")?.closest(".seat") || seats.querySelector(".seat--you");
     if (active && seats.scrollWidth > seats.clientWidth) {

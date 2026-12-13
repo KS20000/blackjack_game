@@ -497,6 +497,19 @@ input[type="number"]:invalid { border-color: var(--red); }
 .sim-notes ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; max-width: 85ch; }
 
 /* ---------- bigger and smaller screens ---------- */
+/* Seats sharing one row: how much room each has (--roomy, 0 to 1) sets the card size. Split hands may spill onto
+   a second row; if they would need a third, table.js sets seats--tight and everyone shares one row instead. */
+@media (min-width: 1001px) {
+  .seats--tight { --roomy: 1; }
+  .seats--tight .seat--empty { display: none; }
+  .seats--full .hands:not(:has(.hand + .hand)) .card { width: calc(3.1rem + 0.9rem * var(--roomy, 0)); }
+  .seats--full .hands:not(:has(.hand + .hand)) .card + .card { margin-left: calc(-2rem + 0.4rem * var(--roomy, 0)); }
+  .seats--full .hands { min-height: calc(7.9rem + 1.2rem * var(--roomy, 0)); }
+  .seats--full .hands:not(:has(.hand + .hand)) .cards:has(.card:nth-child(4)) .card + .card { margin-left: calc(-2rem - 0.6rem * var(--roomy, 0)); }      /* long hands overlap more */
+  .seats--full .hands:not(:has(.hand + .hand)) .cards:has(.card:nth-child(5)) .card + .card { margin-left: calc(-2rem - 0.95rem * var(--roomy, 0)); }
+  .seats--tight .seat--you .hands:has(.hand + .hand) .hand-meta { flex-flow: row wrap; gap: 0 0.4rem; }      /* a line less each, so the buttons stay on the screen */
+  .seats--full .seat--you .hands:has(.hand + .hand) .card + .card { margin-left: calc(-1.65rem + 0.35rem * var(--roomy, 0)); }
+}
 /* A big monitor: the lettering stops growing, and what you play with grows instead. table.js sets --grow from the window (1 = laptop size). */
 @media (min-width: 1441px) {
   .table-view { --grow-text: calc(1 + (var(--grow, 1) - 1) * 0.4); --roomy: clamp(0, (var(--grow, 1) - 1) * 5, 1); grid-template-columns: minmax(0, 1fr) calc(16.5rem * var(--grow-text)); }
@@ -508,13 +521,7 @@ input[type="number"]:invalid { border-color: var(--red); }
   .seats { align-self: center; }
   .seats--wide:not(.seats--full) .seat { flex: 1 1 0; max-width: none; }
   .seats--wide:not(.seats--full) .seat:not(.seat--empty) { min-width: max-content; }
-  .seats--full .hands:not(:has(.hand + .hand)) .card { width: calc(3.1rem + 0.9rem * var(--roomy)); }
-  .seats--full .hands:not(:has(.hand + .hand)) .card + .card { margin-left: calc(-2rem + 0.4rem * var(--roomy)); }
-  .seats--full .hands { min-height: calc(7.9rem + 1.2rem * var(--roomy)); }
-  .seats--wide .hands:not(:has(.hand + .hand)) .cards:has(.card:nth-child(4)) .card + .card { margin-left: -2.6rem; }      /* long hands overlap more */
-  .seats--wide .hands:not(:has(.hand + .hand)) .cards:has(.card:nth-child(5)) .card + .card { margin-left: -2.95rem; }
-  .seats--full .seat--you .hands:has(.hand + .hand) .hand-meta { flex-flow: row wrap; gap: 0 0.4rem; }      /* a line less each, so the buttons stay on the screen */
-  .seats--full .seat--you .hands:has(.hand + .hand) .card + .card { margin-left: calc(-1.65rem + 0.35rem * var(--roomy)); }
+  .seats--full .seat--you .hands:has(.hand + .hand) .hand-meta { flex-flow: row wrap; gap: 0 0.4rem; }
   .seats--full.seats:has(.hand ~ .hand ~ .hand) .seat--empty { display: grid; }      /* there is room for both */
 }
 @media (max-width: 1200px) {                    /* the felt gets the full width; the rules and the log go under it */
