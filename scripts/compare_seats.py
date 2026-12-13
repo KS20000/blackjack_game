@@ -6,7 +6,7 @@ Its numbers are in docs/monte-carlo.md and on the simulator page.
     python3 scripts/compare_seats.py                      # 40 million rounds at a full table (takes a while)
     python3 scripts/compare_seats.py --rounds 1000000     # a quick, noisier look
 
-Uses the default table (Singapore style) with every seat playing basic strategy. The work is split into blocks with
+Uses the default table (Singapore rules) with every seat playing basic strategy. The work is split into blocks with
 fixed seeds, so the same --rounds always gives the same numbers, on any number of processors.
 Writes web/published-seats.json (the simulator page reads it).
 """

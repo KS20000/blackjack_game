@@ -1,12 +1,12 @@
 # Singapore, American or European: which table is kindest?
 
-The same player, the same basic strategy, three ready-made table styles. We played **60 million real hands at each** with the
+The same player, the same basic strategy, three ready-made sets of rules. We played **60 million real hands at each** with the
 game's own engine. Back to the [README](../README.md).
 
-**The short answer:** Singapore style is clearly the best for the player. American and European style cost about three times as
+**The short answer:** Singapore rules are clearly the best for the player. American and European rules cost about three times as
 much, and those two are as good as tied.
 
-![House edge of each table style: Singapore 0.18%, American 0.57%, European 0.56%](images/style-house-edge.png)
+![House edge by table rules: Singapore 0.18%, American 0.57%, European 0.56%](images/style-house-edge.png)
 
 | | Singapore | American | European |
 |---|---:|---:|---:|
@@ -35,15 +35,15 @@ it only costs half a bet, and it is used on hands that would lose most of the ti
 
 The same in all three: 6 decks reshuffled at 75%, blackjack pays 3:2, split by value, double any two cards and after a split, aces
 split once with one card each, insurance never taken. Real casinos vary, so these are typical versions; see
-[where they come from](rules.md#table-styles).
+[where they come from](rules.md#ready-made-rules).
 
 ## Which rules make the difference?
 
-We took Singapore style, changed **one rule at a time**, and played another 60 million hands of each.
+We took the Singapore rules, changed **one rule at a time**, and played another 60 million hands of each.
 
-![What one rule change does to Singapore style](images/style-rule-effects.png)
+![What one rule change does to Singapore rules](images/style-rule-effects.png)
 
-| Change to Singapore style | House edge | Change (±0.04) |
+| Change to Singapore rules | House edge | Change (±0.04) |
 |---|---:|---:|
 | No surrender | 0.42% | +0.24 |
 | Dealer blackjack takes doubles and splits too | 0.28% | +0.10 |
@@ -52,8 +52,8 @@ We took Singapore style, changed **one rule at a time**, and played another 60 m
 | Dealer hits soft 17 | 0.40% | +0.22 |
 | Blackjack pays 6 to 5 | 1.55% | **+1.37** |
 
-- **European style** is the first three changes together. Losing surrender is most of the difference.
-- **American style** is the next two. They add up to +0.41, close to the +0.39 we measured between the two styles.
+- **European rules** are the first three changes together. Losing surrender is most of the difference.
+- **American rules** are the next two. They add up to +0.41, close to the +0.39 we measured between the two tables.
 - **The 3-hand limit** made no difference we could measure: you rarely get a third pair.
 - **The payout matters more than all of it.** If blackjack pays 6 to 5, the best table here becomes the worst by a wide margin. Check
   the payout before anything else.
@@ -82,8 +82,8 @@ Flat $10 bets, starting with $1,000, replayed as thousands of imaginary sessions
 | Typical (median) | $605 | $5 | $5 |
 | Lucky (best 5% ended at or above) | $2,655 | $2,315 | $2,300 |
 
-Over one evening the style hardly shows: luck is far bigger than the rules. Play long enough and the small difference decides
-whether the typical player still has money left. No style gives the player an edge.
+Over one evening the rules hardly show: luck is far bigger. Play long enough and the small difference decides
+whether the typical player still has money left. None of the three gives the player an edge.
 
 ## How much to trust this
 
@@ -101,6 +101,6 @@ python3 docs/make_style_charts.py                     # redraw the charts (needs
 ```
 
 The random seeds are fixed, so the same number of hands gives the same results. The raw numbers are in
-[`web/published.json`](../web/published.json). To try one style with your own bankroll:
-`python3 montecarlo.py --style american --set starting_bankroll=2500`, or pick it on the
+[`web/published.json`](../web/published.json). To try one with your own bankroll:
+`python3 montecarlo.py --rules american --set starting_bankroll=2500`, or pick it on the
 [website](https://blackjack-game.kelvinnothere.workers.dev) and press **Run simulation**.

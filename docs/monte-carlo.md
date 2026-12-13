@@ -31,7 +31,7 @@ played first to learn how the game behaves, so it changes how trustworthy the ho
 
 ## Reading the report
 
-A real report (the default table, Singapore style; $1,000 start, flat $10 bet, 10,000 hands per session):
+A real report (the default table, Singapore rules; $1,000 start, flat $10 bet, 10,000 hands per session):
 
 ```
 

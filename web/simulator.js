@@ -55,7 +55,7 @@ function s(tag, attrs = {}, text) {
   return node;
 }
 
-// The published house edge of each table style, measured once with far more hands than a run here (scripts/compare_styles.py).
+// The published house edge of each set of table rules, measured once with far more hands than a run here (scripts/compare_styles.py).
 fetch("published.json").then((r) => r.json()).then(({ styles }) => {
   const names = Object.keys(styles);
   const parts = names.flatMap((name, i) => [i ? ", " : "", h("strong", { text: `${name[0].toUpperCase()}${name.slice(1)} ${pct(styles[name].edge)}` })]);
@@ -80,7 +80,7 @@ export const countingGain = (gain) => Math.abs(gain) < 0.005
 fetch("published-seats.json").then((r) => r.json()).then(({ rounds, seats, real, style }) => {
   if (real) return;                                   // the sentence below would not be true
   const edges = seats.map((x) => x.edge);
-  $("seats-published").textContent = `No. Over ${num(Math.round(rounds / 1e6))} million rounds at a full ${style[0].toUpperCase()}${style.slice(1)} style table, every seat's house edge came out between ${pct(Math.min(...edges))} and ${pct(Math.max(...edges))}: the gaps are only luck. Nobody knows which card comes next, so the players before you help as often as they hurt.`;
+  $("seats-published").textContent = `No. Over ${num(Math.round(rounds / 1e6))} million rounds at a full ${style[0].toUpperCase()}${style.slice(1)} rules table, every seat's house edge came out between ${pct(Math.min(...edges))} and ${pct(Math.max(...edges))}: the gaps are only luck. Nobody knows which card comes next, so the players before you help as often as they hurt.`;
 }).catch(() => {});
 
 export function createSimulator({ getRules, getChanges }) {

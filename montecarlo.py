@@ -527,7 +527,7 @@ def main():
     ap.add_argument("-n", "--hands", type=int, default=10_000, help=f"hands per session ({MIN_HANDS:,}-{MAX_HANDS:,})")
     ap.add_argument("--pool", type=int, default=POOL_HANDS, help=f"real hands to measure the game with ({MIN_POOL:,}-{MAX_POOL:,}, default {POOL_HANDS:,})")
     ap.add_argument("--sessions", type=int, default=None, help="imaginary sessions to simulate")
-    ap.add_argument("--style", choices=STYLES, default=None, help="start from a table style (default: singapore)")
+    ap.add_argument("--rules", "--style", dest="style", choices=STYLES, default=None, help="start from ready-made rules (default: singapore)")
     ap.add_argument("--set", action="append", default=[], metavar="RULE=VALUE", help="set a rule (repeatable)")
     ap.add_argument("--seats", nargs="?", type=int, const=SEAT_ROUNDS, default=None, metavar="ROUNDS",
                     help=f"compare every seat at a full table instead (default {SEAT_ROUNDS:,} rounds)")

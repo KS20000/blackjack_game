@@ -2,9 +2,9 @@
 rules.py - every customisable rule, how to change one, and the help screens.
 
 CONTENTS (press Ctrl+F and search the section name):
-  SECTION 1: THE RULES TABLE        <- to add / edit / remove a rule, change ONLY this table (and the styles under it)
+  SECTION 1: THE RULES TABLE        <- to add / edit / remove a rule, change ONLY this table (and the ready-made sets under it)
   SECTION 2: THE RULES OBJECT
-  SECTION 3: CHANGING RULES         (/set and its validation, /style, who sits where)
+  SECTION 3: CHANGING RULES         (/set and its validation, /rules <name>, who sits where)
   SECTION 4: SCREENS                (quick start, /rules, /?, command list)
 """
 
@@ -54,7 +54,7 @@ RULES = [
     ("MONEY", "max_bet", 500, (1, 100_000), "Table maximum bet"),
 ]
 
-# Table styles: ready-made sets of the rules a casino decides. A style lists only what differs from the defaults above,
+# Ready-made sets of the rules a casino decides (shown as "Singapore rules" and so on). A set lists only what differs from the defaults above,
 # so "singapore" IS the default table. Choosing one never touches your seats, bots, hands, bankroll or bet limits.
 STYLES = {
     "singapore": {},
@@ -100,7 +100,7 @@ def _options(name):
 
 
 # =====================================================================
-# SECTION 3: CHANGING RULES  (/set <rule> <value>, /style <name>)
+# SECTION 3: CHANGING RULES  (/set <rule> <value>, /rules <name>)
 # =====================================================================
 def set_rule(rules, name, raw):
     """Validate and apply one rule change. Returns an error message, or None on success."""
@@ -133,20 +133,20 @@ def set_rule(rules, name, raw):
 
 
 def style_values(style):
-    """Every rule a style decides, with its value."""
+    """Every rule a ready-made set decides, with its value."""
     return {name: STYLES[style].get(name, INFO[name][0]) for name in STYLE_RULES}
 
 
 def set_style(rules, style):
-    """Apply a ready-made table style. Returns an error message, or None on success."""
+    """Apply a ready-made set of rules. Returns an error message, or None on success."""
     if style.lower() not in STYLES:
-        return f"Unknown style '{style}'. Choose one of: {', '.join(STYLES)}."
+        return f"Unknown rules '{style}'. Choose one of: {', '.join(STYLES)}."
     vars(rules).update(style_values(style.lower()))
     return None
 
 
 def current_style(rules):
-    """The style these rules match, or "custom"."""
+    """The ready-made set these rules match, or "custom"."""
     return next((s for s in STYLES if all(getattr(rules, k) == v for k, v in style_values(s).items())), "custom")
 
 
@@ -227,7 +227,7 @@ def commands_help():
         "/start                  start a game (from the lobby)",
         "/end                    end the current game",
         "/set <rule> <value>     change a rule (between games only)",
-        f"/style <name>           switch to a table style: {', '.join(STYLES)}",
+        f"/rules <name>           play by ready-made rules: {', '.join(STYLES)}",
         "/rules                  re-read the current rules",
         "/?                      list the rules you can change",
         "/chart                  basic-strategy chart for the current rules",
@@ -249,7 +249,7 @@ def describe(r, in_game=False):
                 "AI players use basic strategy; their results never affect your bankroll."]
     blocks = [] if in_game else [quick_start(r)]
     blocks += [
-        _block("ROLE & TABLE", [f"Table style: {current_style(r)}."] + role),
+        _block("ROLE & TABLE", [f"Playing {current_style(r).title()} rules."] + role),
         _block("THE SHOE", [
             f"{r.decks} deck(s) in play.",
             "Reshuffled before every round." if r.shuffle_every_hand

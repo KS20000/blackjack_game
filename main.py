@@ -50,11 +50,11 @@ class Console:
         """Handle one slash-command. Returns 'start' when the lobby should begin a game."""
         parts = s.split(); cmd = parts[0].lower()
         print()
-        if cmd == "/rules": print(describe(self.rules, self.in_game))
+        if cmd == "/rules" and len(parts) > 1: self._rules_set(parts)
+        elif cmd == "/rules": print(describe(self.rules, self.in_game))
         elif cmd == "/?": print(list_rules(self.rules))
         elif cmd == "/chart": print("  " + strategy.chart(self.rules).replace("\n", "\n  "))
         elif cmd == "/set": self._set(parts)
-        elif cmd == "/style": self._style(parts)
         elif cmd == "/montecarlo": self._montecarlo(parts)
         elif cmd == "/end":
             if self.in_game: raise EndSession
@@ -75,13 +75,13 @@ class Console:
             print("  " + (set_rule(self.rules, parts[1].lower(), parts[2])
                           or f"OK: {parts[1].lower()} is now {parts[2].lower()}"))
 
-    def _style(self, parts):
+    def _rules_set(self, parts):
         if self.in_game:
             print("  Rules are locked during a game. Type /end to finish the current game first.")
         elif len(parts) != 2:
-            print(f"  Usage: /style <name>     ({', '.join(STYLES)})")
+            print(f"  Usage: /rules <name>     ({', '.join(STYLES)})")
         else:
-            print("  " + (set_style(self.rules, parts[1]) or f"OK: the table now plays {parts[1].lower()} style. Type /rules to see it."))
+            print("  " + (set_style(self.rules, parts[1]) or f"OK: the table now plays {parts[1].title()} rules. Type /rules to see it."))
 
     def _montecarlo(self, parts):
         if self.in_game:

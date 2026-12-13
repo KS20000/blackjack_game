@@ -51,12 +51,12 @@ def main():
     hands = f"{base['hands'] / 1e6:.0f} million hands"
     out = ROOT / "docs" / "images"
     bars(out / "style-house-edge.png", [(s.title(), 100 * r["edge"], 100 * r["ci"]) for s, r in styles.items()],
-         "House edge of each table style", f"{hands} each, basic strategy. Lower is better for you. Black lines show the 95% noise.",
+         "House edge by table rules", f"{hands} each, basic strategy. Lower is better for you. Black lines show the 95% noise.",
          False, 3.2)
     bars(out / "style-rule-effects.png",
          [(LABELS[k], 100 * (r["edge"] - base["edge"]), 100 * (r["ci"] ** 2 + base["ci"] ** 2) ** 0.5)
           for k, r in data["one_change"].items()],
-         "What one rule change does to Singapore style",
+         "What one rule change does to Singapore rules",
          f"Change in house edge, in percentage points. {hands} each. Black lines show the 95% noise.", True, 5.0)
     print("Saved docs/images/style-house-edge.png and style-rule-effects.png")
 

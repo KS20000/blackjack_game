@@ -1,5 +1,5 @@
-// lobby.js - what you set before a game: the Play page (your seat, Play now) and the Rules page (the table styles, then every
-// rule). Every control is one rule from rules.py; the felt on both pages reprints as they change.
+// lobby.js - what you set before a game: the Play page (your seat, Play now) and the Rules page (the ready-made rules, then
+// every rule). Every control is one rule from rules.py; the felt on both pages reprints as they change.
 
 import { engine } from "./engine.js";
 import { drawLayout, previewSeats } from "./layout.js";
@@ -81,7 +81,7 @@ export function createLobby({ rules, styles, ready, onStart }) {
     fields.append(chapter);
   }
 
-  // ----- the table styles: each one sets the rules a casino decides, and leaves seats, bots and money alone -----
+  // ----- the ready-made rules (Singapore, American, European): each set has the rules a casino decides, and leaves seats, bots and money alone -----
   for (const style of styles) {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -104,7 +104,7 @@ export function createLobby({ rules, styles, ready, onStart }) {
     if (match && match.name !== baseName) { baseName = match.name; base = { ...defaults, ...match.values }; }
     document.querySelectorAll('[name="table-style"]').forEach((i) => { i.checked = i.value === match?.name; });
     document.getElementById("style-note").textContent = match ? STYLE_NOTES[match.name]
-      : `Custom: ${titleCase(baseName)} style with your own changes.`;
+      : `Custom: ${titleCase(baseName)} rules with your own changes.`;
   }
 
   /** Make every control show the current values, and mark the rules that differ from the style. */
@@ -234,7 +234,7 @@ export function createLobby({ rules, styles, ready, onStart }) {
     document.getElementById("rules-live").hidden = !playing;
     // the Play page's words follow the rules too
     const style = styles.find((s) => Object.entries(s.values).every(([k, v]) => effective[k] === v));
-    document.getElementById("home-style").textContent = `${style ? `${titleCase(style.name)} style` : "Your own rules"}, ${money(effective.starting_bankroll)} to start.`;
+    document.getElementById("home-style").textContent = `${style ? `${titleCase(style.name)} rules` : "Your own rules"}, ${money(effective.starting_bankroll)} to start.`;
     document.getElementById("how-pays").textContent = effective.blackjack_payout.replace(":", " to ");
     document.getElementById("how-dealer").textContent = house && !effective.house_must_follow_rules
       ? "You are the dealer, so you decide when to stop." : "Then the dealer draws to at least 17.";

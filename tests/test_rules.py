@@ -108,7 +108,7 @@ def test_a_style_sets_the_casino_rules_and_leaves_your_seats_and_money_alone(sty
     assert set_style(r, style.upper()) is None
     assert current_style(r) == style
     assert (r.bots, r.starting_bankroll, r.min_bet, r.five_card_charlie, r.decks) == (2, 5000, 25, False, 6)
-    assert f"Table style: {style}" in describe(r)
+    assert f"Playing {style.title()} rules." in describe(r)
     set_rule(r, "decks", "1")
     assert current_style(r) == "custom"
 
@@ -118,7 +118,7 @@ def test_every_style_value_is_one_set_would_accept_and_unknown_styles_change_not
         for name, value in style_values(style).items():
             assert set_rule(Rules(), name, str(value)) is None, (style, name)
     r = Rules()
-    assert "Unknown style" in set_style(r, "martian") and vars(r) == vars(Rules())
+    assert "Unknown rules" in set_style(r, "martian") and vars(r) == vars(Rules())
 
 
 def test_the_published_comparison_was_measured_with_todays_style_rules():

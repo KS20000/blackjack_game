@@ -28,7 +28,7 @@ They work at any prompt.
 | `/start` | Start a game (from the lobby) |
 | `/end` | End the current game and return to the lobby |
 | `/set <rule> <value>` | Change a rule (**between games only** - end the game first) |
-| `/style <name>` | Switch to a ready-made table style: `singapore` (the default), `american` or `european` |
+| `/rules <name>` | Switch to ready-made rules: `singapore` (the default), `american` or `european` |
 | `/rules` | Re-read the current rules |
 | `/?` | List every rule you can change, with options and current value |
 | `/chart` | Basic-strategy chart for your current rules |

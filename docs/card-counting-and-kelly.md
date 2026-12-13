@@ -45,7 +45,7 @@ Example: the running count is **+6** and **3 decks** are left, so the true count
 The running count ends at **+1**. With 4 decks left the true count is +0.25, which is basically neutral.
 
 **What it is worth.** As a rule of thumb, each +1 of true count adds about **0.5%** to the player's edge. Many games cost the
-player roughly 0.5% at a true count of 0 (the default Singapore style costs less), so a true count of +2 or more is where the player is ahead. That is why the counter
+player roughly 0.5% at a true count of 0 (the default Singapore rules cost less), so a true count of +2 or more is where the player is ahead. That is why the counter
 bets more only when the count is high.
 
 ## The bet spread
@@ -158,7 +158,7 @@ python3 montecarlo.py -n 10000 --pool 1000000 --set starting_bankroll=10000 --se
 ```
 
 **The table matters more than the counting.** A counter only gains a little per hand, so a table with a bigger house edge can eat all
-of it. Add `--style american` or `--style european` (in the game: `/style american`) and compare.
+of it. Add `--rules american` or `--rules european` (in the game: `/rules american`) and compare.
 
 Read STEP 3 for flat vs counting, and STEP 4 for the four bet sizes. A bigger pool (the second number) makes the comparison
 clearer; at the default pool the gain from counting is often "within the noise".

@@ -53,7 +53,7 @@ a static house-edge table cannot truthfully claim both.
 
 - **Engine**: `game.py`, `rules.py`, `strategy.py`, `montecarlo.py` are the single source of truth. The website calls
   them through `web/web_api.py` and never reimplements game logic or statistics in JavaScript.
-- **Rules**: three table styles (Singapore is the default) and 27 rules with defaults and allowed values in `rules.py` (`RULES`, `INFO`); cross-checks reject clashing
+- **Rules**: three ready-made sets (Singapore is the default) and 27 rules with defaults and allowed values in `rules.py` (`RULES`, `INFO`); cross-checks reject clashing
   combinations (e.g. the house role needs bots and a deep bankroll).
 - **Monte Carlo**: house edge with its 95% noise range, win/lose/push rates, bankroll percentiles across imaginary
   sessions, chance of finishing ahead or going broke, comparison with the previous run, Hi-Lo counting with a bet spread,

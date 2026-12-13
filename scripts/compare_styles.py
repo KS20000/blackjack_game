@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-compare_styles.py - measures the Singapore, American and European table styles with a lot of hands, and shows
+compare_styles.py - measures the Singapore, American and European table rules with a lot of hands, and shows
 which single rules make the difference. Its numbers are in docs/style-comparison.md and on the simulator page.
 
     python3 scripts/compare_styles.py                     # 60 million hands per table (takes a while)
@@ -79,7 +79,7 @@ def sessions(job):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Compare the three table styles.")
+    ap = argparse.ArgumentParser(description="Compare the Singapore, American and European table rules.")
     ap.add_argument("--hands", type=int, default=60_000_000, help="hands per table (default 60,000,000)")
     ap.add_argument("--out", default=str(ROOT / "web" / "published.json"), help="where to write the results")
     a = ap.parse_args()
