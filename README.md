@@ -114,3 +114,6 @@ python3 -m pytest
 GitHub Actions runs the tests on Python 3.10-3.14 for every push and pull request. The file overview, CI details and how to
 add a rule are in **[docs/development.md](docs/development.md)**. How the website is built and deployed (Pyodide on
 Cloudflare) is in **[docs/website.md](docs/website.md)**.
+
+Built with [Claude Code](https://claude.com/claude-code). The website was designed with the [Impeccable](https://github.com/pbakaus/impeccable) skill; its notes are in
+[PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md).
