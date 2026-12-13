@@ -16,6 +16,7 @@ const PRESETS = {
   standard: { hands: 10_000, pool: 100_000, time: PHONE ? "under a minute" : "about 15 seconds" },
   deep: { hands: 10_000, pool: 1_000_000, time: PHONE ? "a few minutes on a phone" : "under a minute" },
 };
+const SEAT_ROUNDS = { quick: 10_000, standard: 50_000, deep: 250_000 };   // each round plays every seat at the table
 const STEPS = {
   measure: "Playing real hands by basic strategy",
   flat: "Replaying them as imaginary sessions",
@@ -75,9 +76,16 @@ export const countingGain = (gain) => Math.abs(gain) < 0.005
   ? "counting did about the same as flat betting per hand"
   : `counting ${gain > 0 ? "made" : "cost"} you ${dollars(Math.abs(gain), true)} more per hand than flat betting`;
 
+// A far longer run of "Does your seat matter?" on the default table (scripts/compare_seats.py).
+fetch("published-seats.json").then((r) => r.json()).then(({ rounds, seats, real, style }) => {
+  if (real) return;                                   // the sentence below would not be true
+  const edges = seats.map((x) => x.edge);
+  $("seats-published").textContent = `No. Over ${num(Math.round(rounds / 1e6))} million rounds at a full ${style[0].toUpperCase()}${style.slice(1)} style table, every seat's house edge came out between ${pct(Math.min(...edges))} and ${pct(Math.max(...edges))}: the gaps are only luck. Nobody knows which card comes next, so the players before you help as often as they hurt.`;
+}).catch(() => {});
+
 export function createSimulator({ getRules, getChanges }) {
   let prev = null, cur = null, running = false;
-  const form = $("sim-form"), runButton = $("run");
+  const form = $("sim-form"), runButton = $("run"), seatsButton = $("seats-button");
 
   // ----- run size -----
   function size() {
@@ -137,7 +145,7 @@ export function createSimulator({ getRules, getChanges }) {
     if (running) return;
     const z = size();
     running = true;
-    runButton.disabled = true;
+    runButton.disabled = seatsButton.disabled = true;
     $("sim-error").textContent = "";
     const bar = $("sim-bar"), status = $("sim-status");
     $("sim-progress").hidden = false;
@@ -169,9 +177,50 @@ export function createSimulator({ getRules, getChanges }) {
       $("sim-error").textContent = err.message;
     } finally {
       running = false;
-      runButton.disabled = false;
+      runButton.disabled = seatsButton.disabled = false;
     }
   });
+
+  // ----- does your seat matter? -----
+  seatsButton.addEventListener("click", async () => {
+    if (running) return;
+    const rounds = SEAT_ROUNDS[size().preset] || SEAT_ROUNDS.standard;
+    running = true;
+    runButton.disabled = seatsButton.disabled = true;
+    const status = $("seats-status"), playing = `Playing ${num(rounds)} rounds at a full table under your rules…`;
+    status.textContent = playing;
+    try {
+      const res = await engine("compare_seats", { rounds, changes: getChanges() }, { onProgress: (share) => { status.textContent = `${playing} ${Math.round(share * 100)}%`; } });
+      drawSeats(res);
+      status.textContent = `${num(rounds)} rounds in ${res.secs.toFixed(1)} seconds.${rounds < SEAT_ROUNDS.deep ? " Pick Deep above for a closer look." : ""}`;
+    } catch (err) {
+      status.textContent = err.message;
+    } finally {
+      running = false;
+      runButton.disabled = seatsButton.disabled = false;
+    }
+  });
+
+  /** One row per seat: its house edge, and how far luck could have moved it, drawn on one shared scale. */
+  function drawSeats(r) {
+    const lo = Math.min(0, ...r.seats.map((x) => x.edge - x.ci)), hi = Math.max(0, ...r.seats.map((x) => x.edge + x.ci));
+    const at = (v) => `${((v - lo) / (hi - lo || 1) * 100).toFixed(2)}%`;
+    const rows = r.seats.map((x) => h("tr", { class: x.seat === r.yours ? "seat-row--you" : null },
+      h("th", { scope: "row", text: `Seat ${x.seat}${x.seat === r.yours ? " (you)" : ""}` }),
+      h("td", { text: pct(x.edge) }), h("td", { text: `±${pct(x.ci)}` }),
+      h("td", { class: "range-cell", "aria-hidden": "true" }, h("div", { class: "range" },
+        h("i", { class: "range-mean", style: `left:${at(r.edge)}` }),
+        h("i", { class: "range-line", style: `left:${at(x.edge - x.ci)};right:${(100 - parseFloat(at(x.edge + x.ci))).toFixed(2)}%` }),
+        h("i", { class: "range-dot", style: `left:${at(x.edge)}` })))));
+    const odd = r.seats.reduce((a, b) => (Math.abs(b.diff) / (b.limit || 1) > Math.abs(a.diff) / (a.limit || 1) ? b : a));
+    const verdict = r.seats.length < 2 ? "This table has only one seat, so there is nothing to compare."
+      : r.real ? `Seat ${odd.seat} came out ${pct(Math.abs(odd.diff))} ${odd.diff > 0 ? "worse" : "better"} than the average, more than luck usually explains. About 1 run in 20 shows this by chance, so run it again and see whether the same seat stands out.`
+        : `Under your rules the seats average ${pct(r.edge)}. Seat ${odd.seat} is furthest from that, but luck alone could do it: no seat is better than another.`;
+    $("seats-result").replaceChildren(h("p", { text: verdict }),
+      h("table", { class: "sim-table seats-table" }, h("caption", { class: "visually-hidden", text: "House edge of every seat" }),
+        h("thead", {}, h("tr", {}, h("td"), h("th", { scope: "col", text: "House edge" }), h("th", { scope: "col", text: "Luck" }), h("td", { class: "range-cell", "aria-hidden": "true", text: "Line: the table's average" }))),
+        h("tbody", {}, rows)));
+  }
 
   // ----- what changed between two runs -----
   function changes(a, b) {
@@ -510,5 +559,5 @@ export function createSimulator({ getRules, getChanges }) {
   }
 
   drawSize();
-  return { refresh, enable() { runButton.disabled = false; } };
+  return { refresh, enable() { runButton.disabled = seatsButton.disabled = false; } };
 }

@@ -10,10 +10,10 @@ run a **Monte Carlo simulation** to see the house edge under your rules and what
 
 - **Two ways to play:** a website with a card table and a simulator page, and the original terminal game. Both run the same Python engine.
 - **Playable:** split, double, surrender, insurance, AI players, and a house (dealer) role.
-- **Configurable:** three table styles (Singapore, American, European) and 26 rules you can change one by one.
+- **Configurable:** three table styles (Singapore, American, European) and 27 rules you can change one by one.
 - **Simulated:** house edge and risk of going broke, plus silent Hi-Lo card counting and Kelly bet sizing.
 - **Validated:** the simulated house edge matches published figures for 6 rule sets ([details](docs/monte-carlo.md#does-it-match-published-figures)).
-- **Tested:** 221 pytest tests, run on Python 3.10-3.14 by GitHub Actions.
+- **Tested:** 235 pytest tests, run on Python 3.10-3.14 by GitHub Actions.
 
 ---
 
@@ -22,7 +22,7 @@ run a **Monte Carlo simulation** to see the house edge under your rules and what
 Open **[blackjack-game.kelvinnothere.workers.dev](https://blackjack-game.kelvinnothere.workers.dev)**. The first visit
 downloads the Python engine (about 10 MB), then everything runs on your own device.
 
-- **Table:** pick a style or set your own rules, take a seat and play hands on the felt.
+- **Table:** pick a style or set your own rules, click a spot to choose your seat and play hands on the felt.
 - **Simulator:** pick Quick, Standard or Deep, run it, then change a rule and run again to see what the change did to your money, with the noise marked on every number.
 
 ---
@@ -43,6 +43,7 @@ You start in the **lobby** (the `lobby>` prompt). Type `/start` to play with the
 |---|---|
 | `/set hands 2` | How many hands **you** play each round (optional) |
 | `/set bots 1` | How many AI players sit with you (optional) |
+| `/set your_seat 1` | Where you sit: seat 1 plays first (optional; [no seat is luckier](docs/monte-carlo.md#does-your-seat-matter)) |
 | `/start` | Start the game |
 | `/end` | Finish the game and return to the lobby, where you can change rules again |
 
@@ -64,7 +65,7 @@ The default table plays **Singapore style**. `/style american` or `/style europe
 | `surrender` | none / late / not-ace | not-ace | Give up half your bet: never, late, or any time except against an ace |
 | `role` | player / house | player | Play as the player or as the dealer (the house needs `/set bots 1` and a `starting_bankroll` of at least 5000) |
 
-All 26 rules, the three styles and the basic-strategy chart are in **[docs/rules.md](docs/rules.md)**.
+All 27 rules, the three styles and the basic-strategy chart are in **[docs/rules.md](docs/rules.md)**.
 
 ---
 

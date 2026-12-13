@@ -17,7 +17,7 @@ CONTENTS (press Ctrl+F and search the section name):
 import random
 from dataclasses import dataclass, field
 
-from rules import WIDTH
+from rules import WIDTH, seating
 from strategy import basic_action
 
 RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
@@ -150,8 +150,9 @@ class Game:
         n = 0 if self.house else rules.hands          # your betting spots (none if you ARE the house)
         self.spots = [Seat("You" if n == 1 else f"You {k + 1}", human=True) for k in range(n)]
         self.bots = [Seat(f"Bot {i + 1}") for i in range(rules.bots)]
-        k = random.randint(0, len(self.bots))          # where you sit among the bots (fixed per game)
-        self.order = self.bots[:k] + self.spots + self.bots[k:]   # left-to-right playing order
+        random.randint(0, len(self.bots))              # no longer used; kept so that old seeds still deal the same cards
+        you, bots = iter(self.spots), iter(self.bots)  # playing order: seat 1 first (see your_seat)
+        self.order = [next(you if who == "you" else bots) for who in seating(rules) if who]
         self.last_bets = [0] * n
         self.rounds = 0
         self.log = None   # set to [] to record every measured hand's result (used by montecarlo.py)

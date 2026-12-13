@@ -38,6 +38,7 @@ Type `/?` in the game for this list with your current values. Rules are locked d
 | `penetration` | 20-95 | 75 | Percent of the shoe dealt before reshuffling |
 | `shuffle_every_hand` | on / off | off | Reshuffle before every round |
 | `table_seats` | 1-7 | 7 | Betting spots at the table (bots + your hands must fit) |
+| `your_seat` | 1-7 | 4 | Where YOU sit: seat 1 plays first, the highest seat plays last (a smaller table gives you its last seat) |
 | `bots` | 0-6 | 0 | AI players sitting at the table (they play basic strategy) |
 | `hands` | 1-7 | 1 | Hands YOU play each round, each with its own bet (player role) |
 | **Dealer** | | | |

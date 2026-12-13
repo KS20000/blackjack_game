@@ -1,0 +1,74 @@
+{
+ "style": "singapore",
+ "rules": {
+  "decks": 6,
+  "dealer_hits_soft_17": false,
+  "dealer_peeks": false,
+  "dealer_bj_takes": "original",
+  "dealer_22_pushes": false,
+  "blackjack_payout": "3:2",
+  "insurance": true,
+  "five_card_charlie": false,
+  "surrender": "not-ace",
+  "double_on": "any",
+  "double_after_split": true,
+  "max_splits": 3,
+  "split_by": "value",
+  "resplit_aces": false,
+  "hit_split_aces": false
+ },
+ "rounds": 40000000,
+ "edge": 0.0019367267857142857,
+ "seats": [
+  {
+   "seat": 1,
+   "edge": 0.0018256125,
+   "ci": 0.00035050338588775366,
+   "diff": -0.00011111428571428248,
+   "limit": 0.00035469050841597724
+  },
+  {
+   "seat": 2,
+   "edge": 0.00205935,
+   "ci": 0.00035053820492395764,
+   "diff": 0.0001226232142857149,
+   "limit": 0.0003547071404263103
+  },
+  {
+   "seat": 3,
+   "edge": 0.0022066875,
+   "ci": 0.000350504571083428,
+   "diff": 0.00026996071428571925,
+   "limit": 0.0003546659108167743
+  },
+  {
+   "seat": 4,
+   "edge": 0.0018291125,
+   "ci": 0.0003505310987377301,
+   "diff": -0.0001076142857142824,
+   "limit": 0.0003547462171626608
+  },
+  {
+   "seat": 5,
+   "edge": 0.0018745375,
+   "ci": 0.00035055573511950114,
+   "diff": -6.218928571428693e-05,
+   "limit": 0.00035470322067454433
+  },
+  {
+   "seat": 6,
+   "edge": 0.0017771875,
+   "ci": 0.000350520637487231,
+   "diff": -0.00015953928571428472,
+   "limit": 0.0003547611555797144
+  },
+  {
+   "seat": 7,
+   "edge": 0.0019846,
+   "ci": 0.00035053756138648986,
+   "diff": 4.78732142857181e-05,
+   "limit": 0.0003546644219546419
+  }
+ ],
+ "real": false
+}

@@ -53,7 +53,7 @@ a static house-edge table cannot truthfully claim both.
 
 - **Engine**: `game.py`, `rules.py`, `strategy.py`, `montecarlo.py` are the single source of truth. The website calls
   them through `web/web_api.py` and never reimplements game logic or statistics in JavaScript.
-- **Rules**: three table styles (Singapore is the default) and 26 rules with defaults and allowed values in `rules.py` (`RULES`, `INFO`); cross-checks reject clashing
+- **Rules**: three table styles (Singapore is the default) and 27 rules with defaults and allowed values in `rules.py` (`RULES`, `INFO`); cross-checks reject clashing
   combinations (e.g. the house role needs bots and a deep bankroll).
 - **Monte Carlo**: house edge with its 95% noise range, win/lose/push rates, bankroll percentiles across imaginary
   sessions, chance of finishing ahead or going broke, comparison with the previous run, Hi-Lo counting with a bet spread,
@@ -77,7 +77,7 @@ a static house-edge table cannot truthfully claim both.
 ## Evidence on Hand
 
 - Validation against published house-edge figures for six rule sets: `docs/monte-carlo.md`, `tests/validate_house_edge.py`.
-- 221 pytest tests run on Python 3.10-3.14 in GitHub Actions.
+- 235 pytest tests run on Python 3.10-3.14 in GitHub Actions.
 - Guides: `docs/how-to-play.md`, `docs/rules.md`, `docs/monte-carlo.md`, `docs/card-counting-and-kelly.md`.
 - Example charts: `docs/images/bankroll-paths.png`, `final-bankroll.png`, `bet-sizing.png`.
 - Source: https://github.com/KS20000/blackjack_game

@@ -17,19 +17,22 @@ CONTENTS (press Ctrl+F and search the section name):
   SECTION 2: STEP 1 - MEASURE THE GAME
   SECTION 3: STEP 2 - REPLAY MANY SESSIONS
   SECTION 4: RUN IT                 run() collects every number (incl. STEP 3, the card counter) into one dictionary
+             4b: EVERY SEAT         compare_seats() plays a full table and measures each seat
   SECTION 5: THE REPORTS            report() prints one run, compare() shows two runs side by side
   SECTION 6: COMMAND LINE           python montecarlo.py -n 50000   (add --plot for PNG charts)
 """
 import argparse
+import copy
 import math
 import random
 import time
 from bisect import bisect
 from collections import Counter
 from itertools import accumulate, repeat
+from statistics import NormalDist
 
 from game import Game
-from rules import STYLES, Rules, dealer_text, set_rule, set_style, WIDTH
+from rules import STYLES, Rules, dealer_text, seating, set_rule, set_style, WIDTH
 
 
 # =====================================================================
@@ -44,6 +47,7 @@ SPREAD = [(5, 8), (4, 6), (3, 4), (2, 2)]
 # Kelly sizing needs the player's edge at each true count. Rule of thumb for Hi-Lo: each +1 of true count
 # is worth about +0.5% to the player, on top of the game's own edge at a true count of 0.
 EDGE_PER_COUNT = 0.005
+MIN_ROUNDS, MAX_ROUNDS, SEAT_ROUNDS = 1_000, 1_000_000, 50_000   # rounds for compare_seats(), and its default
 DRAW_BUDGET = 20_000_000                  # caps step 2: sessions * hands <= this, to keep runs short
 
 
@@ -205,7 +209,10 @@ def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None, keep_paths=Fals
     sign = -1 if rules.role == "house" else 1
     t0 = time.perf_counter()
 
-    results, tcs = measure_game(rules, pool, with_counts=True, progress=step("measure"))   # STEP 1
+    game = rules
+    if sign == 1:                                            # AI players beside you don't change your odds, only the time this takes
+        game = copy.copy(rules); game.bots = 0
+    results, tcs = measure_game(game, pool, with_counts=True, progress=step("measure"))   # STEP 1
     n = len(results)
     mean = sum(results) / n                                  # average result per hand, in bet units
     sd = math.sqrt(max(sum(u * u for u in results) / n - mean * mean, 0))
@@ -236,6 +243,58 @@ def run(rules, hands, pool=POOL_HANDS, sessions=None, seed=None, keep_paths=Fals
         "finals": finals, "count": count, "secs": time.perf_counter() - t0,
         "paths": {"every": _trace_every(hands), **{k: v for k, v in traces.items() if v}} if traces else None,
     }
+
+
+# ----- 4b. every seat -----
+def play_every_seat(rules, rounds, progress=None):
+    """
+    Play `rounds` rounds at a FULL table where every seat plays basic strategy, so one run measures every seat on the
+    very same rounds. Returns one list of sums per seat: [x, x*x, d, d*d], where x is the seat's result in bet units and
+    d is how much better that was than the table's average seat in the same round. Blocks of rounds can be added together.
+    """
+    r = copy.copy(rules)
+    r.role, r.hands, r.bots = "player", 1, rules.table_seats - 1
+    g = Game(r, NullConsole(), auto=True)
+    g.bank = 1e15
+    sums = [[0.0] * 4 for _ in g.order]
+    for i in range(rounds):
+        g.round()
+        xs = [sum(g.hand_net(h, g.dealer, g.dbj) for h in s.hands) / s.bet for s in g.order]
+        avg = sum(xs) / len(xs)
+        for t, x in zip(sums, xs):
+            d = x - avg
+            t[0] += x; t[1] += x * x; t[2] += d; t[3] += d * d
+        if progress and i % 200 == 0:
+            progress("seats", i / rounds)
+    return sums
+
+
+def summarise_seats(sums, rounds):
+    """
+    Turn the sums into each seat's house edge and its 95% noise, plus a verdict: does any seat differ from the table's
+    average by more than luck? With several seats, one of them will often look odd by chance, so the limit is stricter
+    the more seats there are (a 5% chance of a false alarm for the whole table, not for each seat).
+    """
+    def noise(total, squares, z):
+        return z * math.sqrt(max(squares / rounds - (total / rounds) ** 2, 0) / rounds)
+    z = NormalDist().inv_cdf(1 - 0.05 / (2 * len(sums)))
+    seats = [{"seat": i, "edge": -x / rounds, "ci": noise(x, xx, 1.96), "diff": -d / rounds, "limit": noise(d, dd, z)}
+             for i, (x, xx, d, dd) in enumerate(sums, 1)]
+    return {"rounds": rounds, "edge": sum(s["edge"] for s in seats) / len(seats), "seats": seats,
+            "real": len(seats) > 1 and any(abs(s["diff"]) > s["limit"] for s in seats)}
+
+
+def compare_seats(rules, rounds=SEAT_ROUNDS, seed=None, progress=None):
+    """Is any seat luckier? Measures every seat at a full table under these rules. Your own seat is in "yours" (None for the house)."""
+    if not MIN_ROUNDS <= rounds <= MAX_ROUNDS:
+        raise ValueError(f"rounds must be between {MIN_ROUNDS:,} and {MAX_ROUNDS:,}.")
+    if seed is not None:
+        random.seed(seed)
+    t0 = time.perf_counter()
+    res = summarise_seats(play_every_seat(rules, rounds, progress), rounds)
+    spots = seating(rules)
+    return {**res, "yours": spots.index("you") + 1 if "you" in spots else None, "rules": dict(vars(rules)),
+            "secs": time.perf_counter() - t0}
 
 
 # =====================================================================
@@ -386,6 +445,7 @@ def report(res):
         L += ["", "    Where sessions ended (final bankroll):"] + hist
     if res.get("count"):
         L += _counting_lines(res)
+    beside = ["    * The AI players are left out: they don't change your odds, only how long this takes."] if res["role"] == "player" and r["bots"] else []
     L += ["", "  HOW TO READ THIS",
           "    * The house edge is tiny per hand, but it is charged on every hand, so long sessions",
           "      drift downhill while short sessions are mostly luck - see the wide spread above.",
@@ -393,6 +453,7 @@ def report(res):
           f"+/-{res['ci']:.2%}. See the 95% range.",
           "    * Hands are treated as separate flat bets in a row. If you play several hands per",
           "      round they share one dealer, so real swings can be a little bigger than shown.",
+          *beside,
           f"    * Total run time: {res['secs']:.1f} s", ""]
     return "\n".join(L)
 
@@ -419,6 +480,22 @@ def compare(prev, res):
          f"    The house edge moved by {d:+.2%}; the measurement noise on that difference is about +/-{noise:.2%},",
          "    so this change is " + ("probably REAL." if abs(d) > noise else
                                     "within the noise - it may just be luck. Re-run it with a bigger pool, e.g. /montecarlo 10000 1000000.") , ""]
+    return "\n".join(L)
+
+
+def seats_report(res):
+    """Every seat's house edge as a small table, then the verdict."""
+    worst = max(res["seats"], key=lambda s: abs(s["diff"]) / (s["limit"] or 1))
+    L = ["", "=" * WIDTH, "  DOES YOUR SEAT MATTER?", "=" * WIDTH, "",
+         f"  {res['rounds']:,} rounds at a full table, every seat playing basic strategy.", "",
+         f"    {'seat':<16}{'house edge':>12}{'95% noise':>14}"]
+    for s in res["seats"]:
+        label = f"{s['seat']}" + (" (you)" if s["seat"] == res["yours"] else "")
+        L.append(f"    {label:<16}{s['edge']:>+12.2%}{'+/-' + format(s['ci'], '.2%'):>14}")
+    L += ["", f"    Furthest from the average: seat {worst['seat']}, by {worst['diff']:+.2%} (luck alone can reach about +/-{worst['limit']:.2%}).",
+          "    " + ("That is more than luck usually explains. Run it again with more rounds before you believe it." if res["real"]
+                    else "That is within the noise: no seat is better than another."),
+          f"    Total run time: {res['secs']:.1f} s", ""]
     return "\n".join(L)
 
 
@@ -452,6 +529,8 @@ def main():
     ap.add_argument("--sessions", type=int, default=None, help="imaginary sessions to simulate")
     ap.add_argument("--style", choices=STYLES, default=None, help="start from a table style (default: singapore)")
     ap.add_argument("--set", action="append", default=[], metavar="RULE=VALUE", help="set a rule (repeatable)")
+    ap.add_argument("--seats", nargs="?", type=int, const=SEAT_ROUNDS, default=None, metavar="ROUNDS",
+                    help=f"compare every seat at a full table instead (default {SEAT_ROUNDS:,} rounds)")
     ap.add_argument("--seed", type=int, default=None, help="fixed seed for repeatable results")
     ap.add_argument("--plot", nargs="?", const="plots", default=None, metavar="DIR",
                     help="also save charts as PNG files into DIR (default: plots). Needs matplotlib")
@@ -464,6 +543,12 @@ def main():
         err = set_rule(rules, name.strip(), value.strip())
         if err:
             ap.error(f"{item}: {err}")
+    if a.seats is not None:
+        try:
+            print(seats_report(compare_seats(rules, a.seats, a.seed)))
+        except ValueError as e:
+            ap.error(str(e))
+        return
     err = validate(rules, a.hands, a.pool)
     if err:
         ap.error(err)

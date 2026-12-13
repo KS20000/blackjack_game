@@ -88,6 +88,10 @@ class Console:
             print("  Monte Carlo runs from the lobby. Type /end to finish the current game first.")
             return
         r = self.rules
+        if [x.lower() for x in parts[1:]] == ["seats"]:
+            print(f"  Playing {montecarlo.SEAT_ROUNDS:,} rounds at a full table... a few seconds.", flush=True)
+            print(montecarlo.seats_report(montecarlo.compare_seats(r)))
+            return
         want_plot = any(x.lower() == "plot" for x in parts)
         parts = [x for x in parts if x.lower() != "plot"]
         try:
@@ -99,6 +103,7 @@ class Console:
                  f"    pool   real hands measured first, {montecarlo.MIN_POOL:,}-{montecarlo.MAX_POOL:,} "
                  f"(default {montecarlo.POOL_HANDS:,}); bigger = less noise but slower\n"
                  f"    plot   also save charts as PNG files into ./plots (needs matplotlib)\n"
+                 f"    /montecarlo seats   compare every seat at the table instead\n"
                  f"    Uses your current rules, starting_bankroll (${r.starting_bankroll:,}) and flat_bet (${r.flat_bet}).")
         if nums is None or len(parts) > 3:
             print(usage); return

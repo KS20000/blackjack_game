@@ -143,3 +143,8 @@ def test_progress_reports_every_step_in_order():
     montecarlo.run(Rules(), 1000, pool=10_000, seed=1, progress=lambda step, share: steps.append(step))
     seen = list(dict.fromkeys(steps))
     assert seen == ["measure", "flat", "spread", "half", "full"]
+
+
+def test_compare_seats_reports_every_seat_under_the_players_rules():
+    res = json.loads(web_api.call("compare_seats", json.dumps({"rounds": 1000, "seed": 1, "changes": {"your_seat": 5, "bots": 6}})))
+    assert len(res["seats"]) == 7 and res["yours"] == 5 and res["rounds"] == 1000

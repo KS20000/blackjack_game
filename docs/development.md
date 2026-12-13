@@ -36,6 +36,7 @@ Every code file starts with a CONTENTS list; search `SECTION` inside a file to j
 | `requirements-dev.txt`, `requirements-plot.txt` | What to install to run the tests, and for the optional charts |
 | `web/`, `scripts/build_web.sh` | The website (see [website.md](website.md)) |
 | `scripts/compare_styles.py` | Plays 60 million hands per table style and writes `web/published.json` (about 30 minutes on 8 cores) |
+| `scripts/compare_seats.py` | Plays 40 million rounds at a full table and writes `web/published-seats.json` (about 18 minutes on 8 cores) |
 | `docs/` | The guides; `docs/make_images.sh` and `docs/make_style_charts.py` regenerate the chart images |
 
 ## Add or change a rule

@@ -4,7 +4,7 @@ rules.py - every customisable rule, how to change one, and the help screens.
 CONTENTS (press Ctrl+F and search the section name):
   SECTION 1: THE RULES TABLE        <- to add / edit / remove a rule, change ONLY this table (and the styles under it)
   SECTION 2: THE RULES OBJECT
-  SECTION 3: CHANGING RULES         (/set and its validation, /style)
+  SECTION 3: CHANGING RULES         (/set and its validation, /style, who sits where)
   SECTION 4: SCREENS                (quick start, /rules, /?, command list)
 """
 
@@ -26,6 +26,7 @@ RULES = [
     ("TABLE & ROLE", "penetration", 75, (20, 95), "Percent of the shoe dealt before reshuffling"),
     ("TABLE & ROLE", "shuffle_every_hand", False, None, "Reshuffle before every round"),
     ("TABLE & ROLE", "table_seats", 7, (1, 7), "Betting spots at the table (bots + your hands must fit)"),
+    ("TABLE & ROLE", "your_seat", 4, (1, 7), "Where YOU sit: seat 1 plays first, the highest seat plays last (a smaller table gives you its last seat)"),
     ("TABLE & ROLE", "bots", 0, (0, 6), "AI players sitting at the table (they play basic strategy)"),
     ("TABLE & ROLE", "hands", 1, (1, 7), "Hands YOU play each round, each with its own bet (player role)"),
     # ---- dealer
@@ -64,7 +65,7 @@ STYLE_RULES = ["decks"] + [name for group, name, *_ in RULES if name != "house_m
                            and group in ("DEALER", "PAYOUTS & SIDE RULES", "DOUBLING & SPLITTING")]
 
 # Extra words that /set accepts for a rule (typed -> real name).
-ALIASES = {"players": "hands", "seats": "table_seats"}
+ALIASES = {"players": "hands", "seats": "table_seats", "seat": "your_seat"}
 
 # Handy lookup: name -> (default, allowed, description)
 INFO = {name: (default, allowed, desc) for _, name, default, allowed, desc in RULES}
@@ -167,6 +168,22 @@ def _cross_check(r):
     return None
 
 
+def seating(r):
+    """
+    Who sits where: one entry per betting spot, in playing order, each "you", "bot" or None (empty).
+    Your hands sit side by side starting at your_seat. The bots take the free spots closest to you.
+    (web/seating.js draws the same seats in the lobby; a test checks that the two agree.)
+    """
+    n, mine = r.table_seats, 0 if r.role == "house" else r.hands
+    first = min(r.your_seat, n - mine + 1) - 1 if mine else n // 2
+    last = first + max(mine, 1) - 1
+    spots = ["you" if mine and first <= i <= last else None for i in range(n)]
+    free = [i for i in range(n) if spots[i] is None]
+    for i in sorted(free, key=lambda i: (max(first - i, i - last), i))[:r.bots]:
+        spots[i] = "bot"
+    return spots
+
+
 # =====================================================================
 # SECTION 4: SCREENS
 # =====================================================================
@@ -197,6 +214,7 @@ def quick_start(r):
         row("  ", "Set seats at the table", "/set table_seats 5", f"(now: {r.table_seats})"),
         "     (bots + your hands must fit in the seats; /set players works too)",
         f"     To play as the dealer: /set bots 1, /set starting_bankroll {HOUSE_MIN_BANKROLL} (minimum), then /set role house",
+        row("  ", "Choose your seat", "/set your_seat 1", f"(now: {r.your_seat}; seat 1 plays first)"),
         row("4.", "See every rule you can change", "/?"),
         row("5.", "Re-read these rules any time", "/rules"),
         row("6.", "Finish a game (unlocks rules)", "/end"),
@@ -214,6 +232,7 @@ def commands_help():
         "/?                      list the rules you can change",
         "/chart                  basic-strategy chart for the current rules",
         "/montecarlo [hands] [pool] [plot]   simulate what could happen to your money (lobby only)",
+        "/montecarlo seats       check whether any seat is luckier (lobby only)",
         "/quit                   exit the program",
     ])
 
@@ -226,6 +245,7 @@ def describe(r, in_game=False):
     else:
         role = [f"You are the PLAYER, playing {r.hands} hand(s) per round.",
                 f"The table has {r.table_seats} seat(s); {r.bots} AI player(s) sit with you.",
+                f"You sit in seat {seating(r).index('you') + 1} (seat 1 plays first, seat {r.table_seats} last).",
                 "AI players use basic strategy; their results never affect your bankroll."]
     blocks = [] if in_game else [quick_start(r)]
     blocks += [

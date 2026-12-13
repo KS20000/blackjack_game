@@ -10,9 +10,11 @@ The website runs the **same Python engine** as the command-line game, inside the
 | `web/index.html`, `web/style.css` | The page: lobby (house rules), table, simulator |
 | `web/app.js` | Starts everything and switches between the lobby, the table and the simulator |
 | `web/published.json` | The measured house edge of each table style, shown on the simulator page (made by `scripts/compare_styles.py`) |
-| `web/lobby.js` | The house-rules sheet: the table-style buttons and one control per rule in `rules.py`, checked by the engine as you change it |
+| `web/published-seats.json` | The measured house edge of every seat, for "Does your seat matter?" on the simulator page (made by `scripts/compare_seats.py`) |
+| `web/seating.js` | Who sits where on the lobby's felt: the same as `seating()` in `rules.py`, which a test checks |
+| `web/lobby.js` | The house-rules sheet: the table-style buttons, clicking a spot to sit there, and one control per rule in `rules.py`, checked by the engine as you change it |
 | `web/table.js` | The table: draws the state the engine sends, turns clicks and keys (H, S, D, P, R, Enter) into answers |
-| `web/simulator.js` | The Monte Carlo page: Quick / Standard / Deep or an exact size, a progress bar, each run beside the previous one with what changed and whether it beats the noise, and the charts |
+| `web/simulator.js` | The Monte Carlo page: Quick / Standard / Deep or an exact size, a progress bar, each run beside the previous one with what changed and whether it beats the noise, the charts, and the comparison of every seat |
 | `web/layout.js` | Prints the rules along the felt's arcs; changing a rule reprints only that line |
 | `web/cards.js` | Cards, chips and money formatting |
 | `web/engine.js` | `engine("new_game", {...})` calls a Python function and returns its JSON result; `engine("simulate", {...}, { onProgress })` also reports progress; `onLoading(fn)` reports the two start-up steps for the loading message |

@@ -8,7 +8,7 @@ string, so the JavaScript side never has to touch Python objects.
 CONTENTS (press Ctrl+F and search the section name):
   SECTION 1: ENTRY POINT AND RULES   call(), info(), check_rules()
   SECTION 2: PLAYING A GAME          new_game(), answer(), end_game()
-  SECTION 3: SIMULATION              simulate(), quick_montecarlo()
+  SECTION 3: SIMULATION              simulate(), compare_seats(), quick_montecarlo()
 
 How play works without changing the engine: game.py asks for input through
 con.ask() and waits for the answer, which a web page cannot do. So the page
@@ -109,7 +109,7 @@ class _Session:
     """One game in the browser: the game as it was at the start of this round, and the answers given since."""
     def __init__(self, rules):
         self.rules = rules
-        self.base = Game(rules, None)          # Game() picks your seat at random, so save the random state after it
+        self.base = Game(rules, None)          # Game() shuffles the shoe, so save the random state after it
         self.base_random = random.getstate()
         self.answers = []
         self.last_round = None                 # results of the round that just finished
@@ -293,10 +293,10 @@ def rules_text(changes=None):
 PRESETS = {"quick": (1_000, 20_000), "standard": (10_000, 100_000), "deep": (10_000, 1_000_000)}
 # How long each step takes, roughly, as a share of a whole run (used only for the progress bar).
 _WEIGHTS = {"player": {"measure": 0.15, "flat": 0.1, "spread": 0.1, "half": 0.325, "full": 0.325},
-            "house": {"measure": 0.6, "flat": 0.4}}
+            "house": {"measure": 0.6, "flat": 0.4}, "seats": {"seats": 1}}
 
 
-def _progress_reporter(role):
+def _progress_reporter(kind):
     """
     In the browser, post {progress, step} to the page while a run is going (engine-worker.js sets js.currentId).
     In normal Python (the tests) there is no `js` module, so it does nothing.
@@ -305,7 +305,7 @@ def _progress_reporter(role):
         import js
     except ImportError:
         return None
-    weights = _WEIGHTS[role]
+    weights = _WEIGHTS[kind]
     order = list(weights)
     last = [-1]
 
@@ -380,6 +380,11 @@ def simulate(hands=10_000, pool=100_000, changes=None, seed=None):
     return json.dumps(out)
 
 
+def compare_seats(rounds=montecarlo.SEAT_ROUNDS, changes=None, seed=None):
+    """Every seat's house edge at a full table under these rules, and whether any seat differs by more than luck."""
+    return json.dumps(montecarlo.compare_seats(_rules(changes), rounds, seed, _progress_reporter("seats")))
+
+
 def quick_montecarlo(hands=1000, pool=10_000, seed=None, changes=None):
     """A small Monte Carlo run with only the headline numbers (kept for scripts; the page uses simulate)."""
     res = montecarlo.run(_rules(changes), hands, pool=pool, seed=seed)
@@ -390,4 +395,4 @@ def quick_montecarlo(hands=1000, pool=10_000, seed=None, changes=None):
     return json.dumps(out)
 
 
-PUBLIC = {f.__name__: f for f in (info, check_rules, new_game, answer, end_game, rules_text, simulate, quick_montecarlo)}
+PUBLIC = {f.__name__: f for f in (info, check_rules, new_game, answer, end_game, rules_text, simulate, compare_seats, quick_montecarlo)}

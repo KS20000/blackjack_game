@@ -6,7 +6,7 @@ The details behind the `/montecarlo` command. For a quick start, see the [README
 > results to imagine thousands of pretend sessions, so you see the whole *range* of what could happen to your money, not just
 > one lucky or unlucky night. The numbers come from a sample, so they wobble a little. Every report says how much (the "noise").
 
-**Contents:** [How to use it](#how-to-use-it) - [Reading the report](#reading-the-report) - [Card counting and Kelly (steps 3 and 4)](#card-counting-and-kelly-sizing-steps-3-and-4) - [Charts](#charts) - [How it works: the pool and the noise](#how-it-works-the-pool-and-the-noise) - [Does it match published figures?](#does-it-match-published-figures) - [Limits](#limits-to-know-about)
+**Contents:** [How to use it](#how-to-use-it) - [Reading the report](#reading-the-report) - [Card counting and Kelly (steps 3 and 4)](#card-counting-and-kelly-sizing-steps-3-and-4) - [Does your seat matter?](#does-your-seat-matter) - [Charts](#charts) - [How it works: the pool and the noise](#how-it-works-the-pool-and-the-noise) - [Does it match published figures?](#does-it-match-published-figures) - [Limits](#limits-to-know-about)
 
 ## How to use it
 
@@ -130,6 +130,38 @@ How to read it:
 **What Hi-Lo, the true count, the spread table and Kelly mean, with worked examples:
 [card-counting-and-kelly.md](card-counting-and-kelly.md).**
 
+## Does your seat matter?
+
+**No.** We played 40 million rounds at a full default table, with every seat playing basic strategy, and measured all seven seats
+on the same rounds:
+
+| Seat | House edge | 95% noise | From the table's average |
+|---|---:|---:|---:|
+| 1 | 0.18% | ±0.04 | -0.01 |
+| 2 | 0.21% | ±0.04 | +0.01 |
+| 3 | 0.22% | ±0.04 | +0.03 |
+| 4 | 0.18% | ±0.04 | -0.01 |
+| 5 | 0.19% | ±0.04 | -0.01 |
+| 6 | 0.18% | ±0.04 | -0.02 |
+| 7 | 0.20% | ±0.04 | +0.00 |
+
+The furthest is seat 3, 0.03 points worse than the average, and luck alone can move one of seven seats by about ±0.04. People often say the last seat can "take the
+dealer's bust card". It can, but it takes a good card from the dealer just as often: nobody knows which card comes next.
+
+Try it under your own rules:
+
+```
+/montecarlo seats                                    # inside the game
+python3 montecarlo.py --seats 200000 --seed 1        # from the command line (200,000 rounds)
+```
+
+or press **Compare every seat** on the website's simulator page. Short runs are noisy, and about 1 run in 20 will make some seat look
+special by chance (we checked: 19 of 400). Run it again and see whether the *same* seat stands out. The numbers above come from
+`python3 scripts/compare_seats.py`.
+
+The bots don't change your odds either: over 16 million hands each, playing alone and playing beside six bots gave the same house
+edge within the noise (0.18% and 0.16%, ±0.06). So the normal simulation leaves them out, which makes it about 5 times faster.
+
 ## Charts
 
 Add `plot` to a run to save three PNG charts (the folder is `./plots`):
@@ -230,6 +262,7 @@ Reproduce it yourself (about 3.5 minutes for all six rule sets at 1,000,000 hand
 
 ## Limits to know about
 
+- **You play alone in the simulation.** Bots are left out, because [they don't change your odds](#does-your-seat-matter).
 - **Hands are separate flat bets, one after another.** If you play several hands per round they share one dealer, so real swings
   are slightly bigger than shown.
 - **The flat-bet player is simple.** No bet spreading, no card counting, no insurance.

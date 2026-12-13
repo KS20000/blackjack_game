@@ -5,6 +5,8 @@
 // above) and the TABLE (flatter arcs, so the lettering stays large without pushing the cards down). On a phone both
 // crop to the middle of the felt and drop the small print, so every printed line stays readable.
 
+import { seating } from "./seating.js";
+
 const NS = "http://www.w3.org/2000/svg";
 const CX = 500;
 const phone = window.matchMedia("(max-width: 600px)");
@@ -81,7 +83,8 @@ phone.addEventListener("change", () => drawn.forEach((args, svg) => drawLayout(s
 
 /**
  * Draw (or update) a layout into an <svg>. options.kind is "preview" (default) or "table";
- * options.seats: [{label, kind: "you"|"bot"|"open"}] draws betting circles (preview only).
+ * options.seats: [{label, kind: "you"|"bot"|"open", say}] draws betting circles (preview only), seat 1 on the right:
+ * the dealer's left, where play starts. options.onPick(seat number) makes them buttons.
  */
 export function drawLayout(svg, rules, options = {}) {
   drawn.set(svg, [rules, options]);
@@ -95,7 +98,7 @@ export function drawLayout(svg, rules, options = {}) {
     for (const [y, w] of g.rules) svg.append(el("path", { d: arcPath(g.cy, y, w), class: "rule-line" }));
     g.lines.forEach(([y, w, cls], i) => {
       svg.append(el("path", { id: `${id}-arc${i}`, d: arcPath(g.cy, y, w), fill: "none" }));
-      const text = el("text", { class: `print ${cls}` });
+      const text = el("text", { class: `print ${cls}`, "aria-hidden": "true" });
       text.append(el("textPath", { href: `#${id}-arc${i}`, startOffset: "50%", "text-anchor": "middle" }));
       svg.append(text);
     });
@@ -115,6 +118,7 @@ export function drawLayout(svg, rules, options = {}) {
   svg.dataset.printed = "1";
 
   const spots = svg.querySelector(".spots");
+  const focused = [...spots.children].indexOf(document.activeElement);
   spots.replaceChildren();
   if (options.seats) {
     const n = options.seats.length, r = 1090;
@@ -125,21 +129,28 @@ export function drawLayout(svg, rules, options = {}) {
       const x = CX - r * Math.sin(a), y = g.cy + r * Math.cos(a);
       const spot = el("g", { class: `spot spot--${seat.kind}`, transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` });
       spot.append(el("circle", { r: phone.matches ? 34 : 38 }), el("text", { y: 6, "text-anchor": "middle" }, seat.label));
+      if (options.onPick) {
+        const pick = () => options.onPick(i + 1);
+        for (const [k, v] of Object.entries({ role: "button", tabindex: 0, "aria-label": seat.say, "aria-pressed": seat.kind === "you" })) spot.setAttribute(k, v);
+        spot.addEventListener("click", pick);
+        spot.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      }
       spots.append(spot);
     });
+    if (options.onPick && focused >= 0) spots.children[focused]?.focus({ preventScroll: true });   // the circles were redrawn: keep your place
   }
 }
 
-/** Seat labels for the lobby preview, in the order players sit (bots on both sides, like the real game). */
+/** The betting spots for the lobby's felt: what each one says, and what a screen reader hears. */
 export function previewSeats(r) {
-  const seats = [];
-  const yours = r.role === "house" ? 0 : r.hands;
-  const left = Math.floor(r.bots / 2);
-  for (let i = 0; i < r.table_seats; i++) {
-    if (i < left) seats.push({ label: "Bot", kind: "bot" });
-    else if (i < left + yours) seats.push({ label: yours > 1 ? `You ${i - left + 1}` : "You", kind: "you" });
-    else if (i < r.bots + yours) seats.push({ label: "Bot", kind: "bot" });
-    else seats.push({ label: "", kind: "open" });
-  }
-  return seats;
+  let you = 0;
+  return seating(r).map((who, i) => {
+    const seat = `Seat ${i + 1}`;
+    if (who === "you") {
+      you++;
+      return { label: r.hands > 1 ? `You ${you}` : "You", kind: "you", say: `${seat}: you sit here` };
+    }
+    return who === "bot" ? { label: "Bot", kind: "bot", say: `${seat}: sit here instead of this bot` }
+      : { label: String(i + 1), kind: "open", say: `${seat}: empty, sit here` };
+  });
 }

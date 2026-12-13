@@ -74,7 +74,7 @@ export function createTable({ onLeave, onBank }) {
       const col = document.createElement("div");
       col.className = `seat ${seat.human ? "seat--you" : "seat--bot"}`;
       const t = n > 1 ? (index - (n - 1) / 2) / ((n - 1) / 2) : 0;
-      col.style.setProperty("--lift", (t * t).toFixed(2));       // outer seats sit higher, along the felt's curve
+      col.style.setProperty("--lift", (t * t).toFixed(2));       // outer seats sit higher, along the felt's curve (style.css puts seat 1 on the right)
       col.setAttribute("role", "listitem");
       const name = document.createElement("h3");
       name.className = "spot-label";
@@ -111,8 +111,8 @@ export function createTable({ onLeave, onBank }) {
       col.append(betSpot(seat));
       seats.append(col);
     });
-    // On a narrow screen the seats scroll sideways: keep the hand being played in view.
-    const active = seats.querySelector(".hand--active");
+    // On a narrow screen the seats scroll sideways: keep the hand being played in view, or your seat between rounds.
+    const active = seats.querySelector(".hand--active") || seats.querySelector(".seat--you");
     if (active && seats.scrollWidth > seats.clientWidth) {
       seats.scrollTo({ left: active.offsetLeft - (seats.clientWidth - active.offsetWidth) / 2, behavior: "smooth" });
     }

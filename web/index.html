@@ -41,8 +41,11 @@
 
     <!-- LOBBY: set the rules, see them printed on the felt -->
     <section id="view-lobby" class="view lobby" aria-labelledby="lobby-title">
-      <div class="felt felt--preview" aria-hidden="true">
-        <svg class="layout" id="preview-layout" viewBox="0 0 1000 560" role="presentation"></svg>
+      <div class="lobby-table">
+        <div class="felt felt--preview">
+          <svg class="layout" id="preview-layout" viewBox="0 0 1000 560" role="group" aria-label="Choose your seat"></svg>
+        </div>
+        <p id="seat-hint" class="seat-hint">Click a spot to sit there. Bots fill the other seats.</p>
       </div>
 
       <form class="sheet" id="rules-form" novalidate>
@@ -202,6 +205,16 @@
           </section>
         </div>
       </div>
+
+      <section class="sim-panel sim-seats" aria-labelledby="sim-seats-title">
+        <h2 id="sim-seats-title">Does your seat matter?</h2>
+        <p id="seats-published" class="sim-answer"></p>
+        <div id="seats-result" aria-live="polite"></div>
+        <div class="seats-run">
+          <button id="seats-button" type="button" class="btn btn--table" disabled>Compare every seat</button>
+          <p id="seats-status"></p>
+        </div>
+      </section>
     </section>
   </main>
 

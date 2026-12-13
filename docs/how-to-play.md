@@ -33,6 +33,7 @@ They work at any prompt.
 | `/?` | List every rule you can change, with options and current value |
 | `/chart` | Basic-strategy chart for your current rules |
 | `/montecarlo [hands] [pool]` | Simulate what could happen to your money (lobby only) - see [Monte Carlo](monte-carlo.md) |
+| `/montecarlo seats` | Check whether any seat at the table is luckier (lobby only) |
 | `/quit` | Exit |
 
 ## What a round looks like
@@ -83,11 +84,12 @@ on the default table there are no bots, and the dealer takes the second card onl
 ## Rules and seats
 
 The table has `table_seats` betting spots. AI players (`bots`) and **your** hands (`hands`) share them, so
-`bots + hands <= table_seats`. The bots play basic strategy beside you and their results never touch your bankroll. To play as
+`bots + hands <= table_seats`. Choose your seat with `/set your_seat 1` (seat 1 plays first; on the website, click a spot on the
+table and bots fill the others). With fewer bots than empty seats, they sit next to you. The bots play basic strategy beside you and their results never touch your bankroll. To play as
 the **dealer**, type `/set bots 1`, `/set starting_bankroll 5000` and then `/set role house`: the bots bet against you and you make the
 dealer's decisions. The house needs at least $5,000 to start, and if you lose it all the game ends.
 
 `/?` lists every rule and `/set <rule> <value>` changes one (for example `/set decks 2` or `/set dealer_hits_soft_17 on`).
 Rules are **locked during a game**: type `/end`, change what you like, then `/start` again.
 
-All 26 rules, with options and defaults, are in [rules.md](rules.md).
+All 27 rules, with options and defaults, are in [rules.md](rules.md).

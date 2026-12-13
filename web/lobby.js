@@ -6,7 +6,7 @@ import { drawLayout, previewSeats } from "./layout.js";
 // Friendlier names for the sheet; the rule's own description from rules.py is shown under each one.
 const LABELS = {
   role: "You play as", decks: "Decks in the shoe", penetration: "Deal before reshuffling (%)",
-  shuffle_every_hand: "Shuffle every round", table_seats: "Seats at the table", bots: "AI players",
+  shuffle_every_hand: "Shuffle every round", table_seats: "Seats at the table", your_seat: "Your seat", bots: "AI players",
   hands: "Hands you play", dealer_hits_soft_17: "Dealer hits soft 17", dealer_peeks: "Dealer peeks for blackjack",
   dealer_bj_takes: "Dealer blackjack takes",
   dealer_22_pushes: "Dealer 22 pushes", house_must_follow_rules: "House follows dealer rules",
@@ -21,7 +21,8 @@ const HINTS = {
   role: "Play against the dealer, or be the dealer against AI players (needs at least 1 AI player and a $5,000 bankroll).",
   starting_bankroll: "Your money at the start of a game, and in the simulator.",
   flat_bet: "The bet per hand the simulator uses. At the table you choose each bet.",
-  hands: "Each hand has its own bet.",
+  hands: "Each hand has its own bet, side by side.",
+  your_seat: "Or click a spot on the table. Seat 1, on the right, plays first.",
   surrender: "Give up a hand on your first decision and get half your bet back. Late: a dealer blackjack still takes it all.",
   dealer_peeks: "On: the dealer checks a hidden second card for blackjack before you play. Off: that card is dealt after you play.",
   dealer_bj_takes: "When the dealer does not peek: only your first bet (plus any hands that bust), or your doubles and splits too.",
@@ -61,6 +62,8 @@ export function createLobby({ rules, styles, ready, onStart }) {
   let baseName = styles[0].name;
   let effective = { ...defaults };
   let checkId = 0;
+  let fillSeats = false;                             // after you click a spot, bots keep the other seats full...
+  let botsByHand = false;                            // ...unless you chose the number of AI players yourself
 
   // ----- build the sheet, one chapter per rule group -----
   const groups = [...new Set(rules.map((r) => r.group))];
@@ -178,7 +181,25 @@ export function createLobby({ rules, styles, ready, onStart }) {
 
   function update(name, value) {
     values[name] = value;
+    if (name === "bots") { botsByHand = true; fillSeats = false; }
+    if (name === "hands" || name === "table_seats") fitSeats();
     return check();
+  }
+
+  /** Keep your seat on the table and, when bots fill the rest, their number right. */
+  function fitSeats() {
+    values.your_seat = Math.max(1, Math.min(values.your_seat, values.table_seats - values.hands + 1));
+    if (fillSeats) values.bots = Math.max(0, Math.min(6, values.table_seats - values.hands));
+  }
+
+  /** A click on the felt: you sit there, and bots fill the other seats. */
+  function sitAt(seatNumber) {
+    values.your_seat = seatNumber;
+    fillSeats = !botsByHand;
+    fitSeats();
+    effective = { ...effective, your_seat: values.your_seat, bots: values.bots };
+    render();                                        // at once: the engine's check may still be waiting for Python to load
+    check();
   }
 
   async function check() {
@@ -199,12 +220,15 @@ export function createLobby({ rules, styles, ready, onStart }) {
   }
 
   function render() {
-    drawLayout(svg, effective, { seats: previewSeats(effective) });
+    const house = effective.role === "house";
+    drawLayout(svg, effective, { seats: previewSeats(effective), onPick: house ? null : sitAt });
+    document.getElementById("seat-hint").hidden = house;
     seat.textContent = effective.role === "house" ? "Run the house" : "Take a seat";
   }
 
   document.getElementById("rules-reset").addEventListener("click", () => {
     Object.assign(values, defaults);
+    fillSeats = botsByHand = false;
     check();
   });
 
