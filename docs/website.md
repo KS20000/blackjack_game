@@ -13,7 +13,7 @@ The website runs the **same Python engine** as the command-line game, inside the
 | `web/published-seats.json` | The measured house edge of every seat, for "Does your seat matter?" on the simulator page (made by `scripts/compare_seats.py`) |
 | `web/seating.js` | Who sits where on the Play and Rules pages: the same as `seating()` in `rules.py`, which a test checks |
 | `web/lobby.js` | Everything before a game: the Play page's seat and **Play now**, and the Rules page with the table-style buttons, clicking a spot to sit there, and one control per rule in `rules.py`, checked by the engine as you change it |
-| `web/table.js` | The table: draws the state the engine sends, turns clicks and keys (H, S, D, P, R, Enter) into answers |
+| `web/table.js` | The table: draws the state the engine sends, turns clicks and keys (H, S, D, P, R, Enter) into answers. While you bet, chips land in your circle |
 | `web/simulator.js` | The Monte Carlo page: Quick / Standard / Deep or an exact size, a progress bar, each run beside the previous one with what changed and whether it beats the noise, the charts, and the comparison of every seat |
 | `web/layout.js` | Prints the rules along the felt's arcs; changing a rule reprints only that line |
 | `web/cards.js` | Cards, chips and money formatting |

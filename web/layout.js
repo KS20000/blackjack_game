@@ -23,7 +23,7 @@ const GEOMETRY = {
     cy: -1500,
     lines: [[64, 420, "print-1"], [114, 400, "print-2"], [170, 380, "print-3"]],
     rules: [[138, 395], [190, 385]],
-    viewBox: "0 -34 1000 232", phoneViewBox: "170 -34 660 232",
+    viewBox: "0 10 1000 186", phoneViewBox: "170 10 660 186",
   },
 };
 

@@ -66,6 +66,13 @@ export function chipStack(amount, max = 5) {
   return out;
 }
 
+/** An amount as chips, largest first: 135 is [100, 25, 5, 5]. */
+export function breakIntoChips(amount) {
+  const out = [];
+  for (const [value] of CHIPS) for (; amount >= value; amount -= value) out.push(value);
+  return out;
+}
+
 /** The chip values offered as bet buttons at a table with these limits. */
 export const chipValues = (min, max) => CHIPS.map(([v]) => v).filter((v) => v <= max && v >= Math.min(min, 5)).reverse();
 

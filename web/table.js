@@ -2,7 +2,7 @@
 
 import { engine } from "./engine.js";
 import { drawLayout, ruleItems } from "./layout.js";
-import { cardEl, cardName, inlineCard, chipStack, chipValues, chipClass, money, signed } from "./cards.js";
+import { cardEl, cardName, inlineCard, breakIntoChips, chipStack, chipValues, chipClass, money, signed } from "./cards.js";
 
 const MOVES = { h: "Hit", s: "Stand", d: "Double", p: "Split", r: "Surrender" };
 const $ = (id) => document.getElementById(id);
@@ -29,6 +29,13 @@ export function createTable({ onLeave, onBank }) {
   let state = null, rules = null, busy = false;
   let seen = new Map();          // cards already on the table, so only new ones play the deal animation
   let betAmount = 0;
+  let placed = [];               // the chips in your circle while you bet, in the order they landed
+
+  // The chips and the moves sit on the felt. On a phone they are a bar under it that stays at the bottom of the screen.
+  const phone = window.matchMedia("(max-width: 600px)");
+  const placeControls = () => (phone.matches ? document.querySelector(".table-main") : document.querySelector(".felt--table")).append($("controls"));
+  phone.addEventListener("change", placeControls);
+  placeControls();
 
   async function send(value) {
     if (busy) return;
@@ -70,6 +77,8 @@ export function createTable({ onLeave, onBank }) {
     const seats = $("seats");
     seats.replaceChildren();
     const n = state.seats.length;
+    const q = state.question;
+    const bettingSeat = q.kind === "bet" ? state.seats.filter((s) => s.human)[q.hand - 1] : null;
     seats.classList.toggle("seats--full", n >= 6);               // smaller cards, so a full table stays on one row
     state.seats.forEach((seat, index) => {
       const col = document.createElement("div");
@@ -109,11 +118,11 @@ export function createTable({ onLeave, onBank }) {
       });
       const ins = res.find((x) => x.insurance);
       if (ins) col.append(resultTag(ins));
-      col.append(betSpot(seat));
+      col.append(seat === bettingSeat ? myBetSpot(seat) : betSpot(seat));
       seats.append(col);
     });
-    // On a narrow screen the seats scroll sideways: keep the hand being played in view, or your seat between rounds.
-    const active = seats.querySelector(".hand--active") || seats.querySelector(".seat--you");
+    // On a narrow screen the seats scroll sideways: keep the hand being played, or the seat you are betting on, in view.
+    const active = seats.querySelector(".hand--active") || $("my-bet")?.closest(".seat") || seats.querySelector(".seat--you");
     if (active && seats.scrollWidth > seats.clientWidth) {
       seats.scrollTo({ left: active.offsetLeft - (seats.clientWidth - active.offsetWidth) / 2, behavior: "smooth" });
     }
@@ -124,12 +133,50 @@ export function createTable({ onLeave, onBank }) {
     const spot = document.createElement("div");
     spot.className = "bet-spot";
     spot.setAttribute("aria-hidden", "true");
-    const staked = seat.hands.reduce((a, h) => a + h.bet, 0) || (seat.bet || 0);
+    const betting = state.question.kind === "bet" && seat.human;        // your cards on show are last round's; the circle holds the next bet
+    const staked = (!betting && seat.hands.reduce((a, h) => a + h.bet, 0)) || seat.bet || 0;
     const stack = document.createElement("span");
     stack.className = "stack";
     chipStack(staked, 3).forEach((c) => { const chip = document.createElement("i"); chip.className = `chip ${c}`; stack.append(chip); });
     spot.append(stack);
     return spot;
+  }
+
+  /** Your circle while you bet: chips land here, and a click takes the last one back. drawMyBet() fills it. */
+  function myBetSpot(seat) {
+    const spot = document.createElement("button");
+    spot.type = "button";
+    spot.id = "my-bet";
+    spot.className = "bet-spot bet-spot--live";
+    spot.dataset.seat = seat.name;
+    return spot;
+  }
+
+  function setBet(amount, chips = breakIntoChips(amount)) {
+    betAmount = amount;
+    placed = chips;
+    $("bet-amount").value = amount;
+    drawMyBet();
+  }
+
+  function drawMyBet(landing = false) {
+    const spot = $("my-bet");
+    const pile = document.createElement("span");
+    pile.className = "pile";
+    placed.slice(-8).forEach((v, i, all) => {
+      const chip = document.createElement("i");
+      chip.className = `chip ${chipClass(v)}${landing && i === all.length - 1 ? " chip--landing" : ""}`;
+      chip.style.setProperty("--i", i);
+      if (i === all.length - 1) chip.textContent = v.toLocaleString("en-US");
+      pile.append(chip);
+    });
+    const amount = document.createElement("span");
+    amount.className = "spot-amount";
+    amount.textContent = money(betAmount);
+    spot.replaceChildren(pile, amount);
+    const bet = `${spot.dataset.seat === "You" ? "Your bet" : `${spot.dataset.seat}, bet`}: ${money(betAmount)}`;
+    spot.setAttribute("aria-label", placed.length ? `${bet}. Take the last chip back` : bet);
+    spot.title = placed.length ? "Take the last chip back" : "";
   }
 
   function resultTag(r) {
@@ -208,25 +255,31 @@ export function createTable({ onLeave, onBank }) {
       prompt.textContent = `${summary}${q.of > 1 ? `Bet for hand ${q.hand} of ${q.of}` : "Place your bet"} (${money(q.min)} to ${money(q.max)}).`;
       betAmount = Math.min(Math.max(q.last ?? betAmount ?? q.min, q.min), q.max);
       const input = document.createElement("input");
-      Object.assign(input, { type: "number", min: q.min, max: q.max, step: 1, value: betAmount, id: "bet-amount", inputMode: "numeric" });
+      Object.assign(input, { type: "number", min: q.min, max: q.max, step: 1, id: "bet-amount", inputMode: "numeric" });
       const label = document.createElement("label");
       label.htmlFor = "bet-amount";
       label.className = "visually-hidden";
       label.textContent = "Bet amount in dollars";
-      input.addEventListener("input", () => { betAmount = Number(input.value); });
+      input.addEventListener("input", () => {          // a typed bet turns into chips too
+        betAmount = Math.max(0, Math.min(Math.floor(Number(input.value)) || 0, q.max));
+        placed = breakIntoChips(betAmount);
+        drawMyBet();
+      });
       const chips = document.createElement("div");
       chips.className = "chip-row";
       chips.setAttribute("role", "group");
       chips.setAttribute("aria-label", "Add chips to the bet");
       for (const v of chipValues(q.min, q.max)) {
-        const chip = button(v.toLocaleString("en-US"), () => {
-          betAmount = Math.min((Number(input.value) || 0) + v, q.max);
-          input.value = betAmount;
+        const chip = button(v.toLocaleString("en-US"), (e) => {
+          const sum = betAmount + v;
+          if (sum > q.max) setBet(q.max); else setBet(sum, [...placed, v]);
+          drawMyBet(true);
+          if (e.detail) place.focus({ preventScroll: true });       // after a mouse click, Enter deals
         }, { cls: `chip-btn ${chipClass(v)}` });
         chip.setAttribute("aria-label", `Add ${money(v)}`);
         chips.append(chip);
       }
-      const clear = button("Clear", () => { input.value = q.min; betAmount = q.min; }, { cls: "btn--quiet" });
+      const clear = button("Clear", (e) => { setBet(0); if (e.detail) place.focus({ preventScroll: true }); }, { cls: "btn--quiet" });
       const place = button(q.hand < q.of ? "Place bet" : "Deal", () => {
         const n = Number(input.value);
         if (!Number.isInteger(n) || n < q.min || n > q.max) {
@@ -241,6 +294,13 @@ export function createTable({ onLeave, onBank }) {
       amount.className = "bet-amount";
       amount.append(label, "$", input);
       row.append(chips, amount, clear, place);
+      $("my-bet").addEventListener("click", (e) => {
+        if (!placed.length || busy) return;
+        const last = placed.at(-1);
+        setBet(betAmount - last, placed.slice(0, -1));
+        if (e.detail) place.focus({ preventScroll: true });
+      });
+      setBet(betAmount);
     } else if (q.kind === "insurance") {
       prompt.textContent = `The dealer shows an Ace. Insurance costs ${money(q.cost, q.cost % 1 !== 0)}${q.all_hands ? " for all your hands" : ""} and pays 2 to 1 if the dealer has blackjack.`;
       row.append(button(`Take insurance`, () => send("y"), { key: "y" }), button("No insurance", () => send("n"), { primary: true, key: "n" }));
@@ -283,6 +343,7 @@ export function createTable({ onLeave, onBank }) {
     if ($("view-table").hidden || busy || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.matches?.("input, textarea, select")) return;
     const key = e.key === "Enter" ? "enter" : e.key.toLowerCase();
+    if (key === "enter" && e.target.closest?.("button, a")) return;       // Enter presses the button you are on
     const b = $("control-row").querySelector(`[data-key="${key}"]`);
     if (b && !b.disabled) { e.preventDefault(); b.click(); }
   });
