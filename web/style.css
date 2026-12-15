@@ -257,6 +257,15 @@ input[type="number"]:invalid { border-color: var(--red); }
   .seats--full .seat--bot .hands:has(.hand + .hand) .card + .card { margin-left: -1.3rem; }
   .seats--full .seat--bot .hands:has(.hand + .hand) :is(.face, .corner--br) { display: none; }
   .seats--full .seat--bot .hands:has(.hand + .hand) .corner { font-size: 0.8rem; left: 0.18rem; }
+  /* A split card is smaller, so everything printed on it shrinks with it (cqi: a share of the card's width; 4rem = 64px). */
+  .seats--full .seat--you .hands:has(.hand + .hand) .card { container-type: inline-size; }
+  .seats--full .seat--you .hands:has(.hand + .hand) .corner { font-size: 23.75cqi; }
+  .seats--full .seat--you .hands:has(.hand + .hand) .corner--tl { top: 7.5cqi; left: 7.5cqi; }
+  .seats--full .seat--you .hands:has(.hand + .hand) .corner--br { bottom: 7.5cqi; right: 7.5cqi; }
+  .seats--full .seat--you .hands:has(.hand + .hand) .pip { width: 17.5cqi; height: 17.5cqi; }
+  .seats--full .seat--you .hands:has(.hand + .hand) .face-suit { width: 42.5cqi; height: 42.5cqi; }
+  .seats--full .seat--you .hands:has(.hand + .hand) .face--court { font-size: 37.5cqi; }
+  .seats--full .seat--you .hands:has(.hand + .hand) .face--court .face-suit { width: 23.75cqi; height: 23.75cqi; }
 }
 .seats--full .cards { min-height: 4.4rem; }
 .bet-spot { width: 3.6rem; height: 3.6rem; border-radius: 50%; border: 2.5px solid var(--print); display: grid; place-items: center; background: rgb(0 0 0 / 0.08); }
@@ -508,7 +517,9 @@ input[type="number"]:invalid { border-color: var(--red); }
   .seats--full .hands:not(:has(.hand + .hand)) .cards:has(.card:nth-child(4)) .card + .card { margin-left: calc(-2rem - 0.6rem * var(--roomy, 0)); }      /* long hands overlap more */
   .seats--full .hands:not(:has(.hand + .hand)) .cards:has(.card:nth-child(5)) .card + .card { margin-left: calc(-2rem - 0.95rem * var(--roomy, 0)); }
   .seats--tight .seat--you .hands:has(.hand + .hand) .hand-meta { flex-flow: row wrap; gap: 0 0.4rem; }      /* a line less each, so the buttons stay on the screen */
-  .seats--full .seat--you .hands:has(.hand + .hand) .card + .card { margin-left: calc(-1.65rem + 0.35rem * var(--roomy, 0)); }
+  .seats--full .seat--you .hands:has(.hand + .hand):not(:has(.hand ~ .hand ~ .hand)) .card { width: calc(2.7rem + 0.5rem * var(--roomy, 0)); }      /* two hands sit in one row: bigger where there is room */
+  .seats--full .seat--you .hands:has(.hand + .hand):not(:has(.hand ~ .hand ~ .hand)) .card + .card { margin-left: calc(-1.65rem - 0.15rem * var(--roomy, 0)); }
+  .seats--full .seat--you .hands:has(.hand + .hand):not(:has(.hand ~ .hand ~ .hand)) .cards:has(.card:nth-child(4)) .card + .card { margin-left: calc(-1.65rem - 0.75rem * var(--roomy, 0)); }      /* long hands overlap more */
 }
 /* A big monitor: the lettering stops growing, and what you play with grows instead. table.js sets --grow from the window (1 = laptop size). */
 @media (min-width: 1441px) {
